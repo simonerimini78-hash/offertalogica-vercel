@@ -1,5 +1,5 @@
 {
-  "versioneDati": "provider-brand-2026-11-28-v49-mandati",
+  "versioneDati": "provider-brand-2026-11-28-v51-mandati-loghi-completi",
   "fonte": "Registro brand OffertaLogica. I marchi sono usati solo per identificare offerte e fornitori confrontati; preferire asset ufficiali o di affiliazione quando disponibili.",
   "aggiornatoIl": "2026-11-28",
   "providers": {
@@ -152,9 +152,9 @@
     },
     "nova": {
       "label": "Nova Aeg",
-      "logo": "/assets/providers/nova.svg",
-      "source": "https://www.novaaeg.it/wp-content/uploads/sites/3/2022/08/logoPortaleOfferte.svg",
-      "usageStatus": "asset_pubblico_recuperato_da_sito_fornitore",
+      "logo": "/assets/providers/nova-user.webp",
+      "source": "immagine fornita in chat OffertaLogica il 2026-11-28 alle 21:08:43",
+      "usageStatus": "asset_fornito_da_titolare",
       "mandatoOffertaLogica": true
     },
     "octopus": {
@@ -256,79 +256,79 @@
     },
     "ovenergy": {
       "label": "OV Energy",
-      "logo": null,
-      "source": "CTE OV Energy ricevute dal partner il 2026-10-05",
-      "usageStatus": "brand_da_cte_partner",
+      "logo": "/assets/providers/ovenergy-official.webp",
+      "source": "https://ovenergy.portaleclienti.energycrm.it/media/config/logo_consortium.png",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "agn": {
       "label": "AGN Energia",
-      "logo": null,
-      "source": "https://www.agnenergia.com/it",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/agn-official.webp",
+      "source": "https://www.agnenergia.com/it (SVG inline)",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "audax": {
       "label": "Audax Energia",
-      "logo": null,
-      "source": "https://www.audaxenergy.it/it/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/audax-official.webp",
+      "source": "https://www.audaxenergy.it/wp-content/uploads/2026/03/AUDAX-LOGO-COLOR-RGB-300x109.png",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "bpower": {
       "label": "BPower Energia",
-      "logo": null,
-      "source": "https://www.bpowerenergia.com/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/bpower-official.webp",
+      "source": "https://www.bpowerenergia.com/wp-content/themes/bpowerenergia.it/assets/img/share/logo.svg",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "duferco": {
       "label": "Duferco Energia",
-      "logo": null,
-      "source": "https://dufercoenergia.com/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/duferco-user.webp",
+      "source": "immagine fornita in chat OffertaLogica il 2026-11-28 alle 21:02:12",
+      "usageStatus": "asset_fornito_da_titolare",
       "mandatoOffertaLogica": true
     },
     "estra": {
       "label": "Estra Energie",
-      "logo": null,
-      "source": "https://www.estra.it/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/estra-user.webp",
+      "source": "immagine fornita in chat OffertaLogica il 2026-11-28 alle 21:05:42",
+      "usageStatus": "asset_fornito_da_titolare",
       "mandatoOffertaLogica": true
     },
     "forini": {
       "label": "Forini (Acton Energia)",
-      "logo": null,
-      "source": "https://actonenergia.forini.com/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/forini-user.webp",
+      "source": "immagine fornita in chat OffertaLogica il 2026-11-28 alle 21:07:35",
+      "usageStatus": "asset_fornito_da_titolare",
       "mandatoOffertaLogica": true
     },
     "freeenergia": {
       "label": "Free Energia",
-      "logo": null,
-      "source": "https://www.freeenergia.it/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/freeenergia-official.webp",
+      "source": "https://www.freeenergia.it/wp-content/uploads/2020/12/FreeEnergia.png",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "met": {
       "label": "MET Energia Italia",
-      "logo": null,
-      "source": "https://it.met.com/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/met-user.webp",
+      "source": "immagine fornita in chat OffertaLogica il 2026-11-28 alle 21:04:48",
+      "usageStatus": "asset_fornito_da_titolare",
       "mandatoOffertaLogica": true
     },
     "nuovenergie": {
       "label": "Nuovenergie",
-      "logo": null,
-      "source": "https://www.nuovenergiespa.it/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/nuovenergie-official.webp",
+      "source": "https://www.nuovenergiespa.it/wp-content/uploads/2025/11/logo-nuovenergie-con-payoff.png",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     },
     "wow": {
       "label": "WOW Energia",
-      "logo": null,
-      "source": "https://www.wow360.it/",
-      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "logo": "/assets/providers/wow-official.webp",
+      "source": "https://wowenergia.portaleclienti.energycrm.it/media/config/logo_wowenergia.png",
+      "usageStatus": "asset_ufficiale_verificato_visivamente",
       "mandatoOffertaLogica": true
     }
   }
