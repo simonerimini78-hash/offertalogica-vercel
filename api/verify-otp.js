@@ -9,7 +9,7 @@ import {
   protectionIsActive,
   protectionUserFromRequest,
 } from "../lib/protectionAuth.js";
-import { checkTwilioVerify, otpHashMatches } from "../lib/otp.js";
+import { checkTwilioVerify, otpHashMatches, hashOtp } from "../lib/otp.js";
 import { enforceRateLimit, rateLimitConfig } from "../lib/rateLimit.js";
 import { del, getJson, setJson } from "../lib/store.js";
 
@@ -183,6 +183,7 @@ export default async function handler(req, res) {
       ? String(lead.email || "").trim().toLowerCase()
       : String(lead.phone || "").trim();
     let valid = lead.status === "verified" && Boolean(lead.verifiedAt);
+    if (valid && lead.calculation?.requestType === "mandate_consulting") valid = otpHashMatches(otpIdentifier, normalizedCode, otp.hash);
     if (!valid && otp.provider === "twilio-verify") {
       const twilioResult = await checkTwilioVerify(lead.phone, normalizedCode);
       valid = twilioResult.approved;
@@ -200,7 +201,14 @@ export default async function handler(req, res) {
       verifiedAt: lead.verifiedAt || new Date().toISOString(),
       verificationChannel,
     };
-    const notificationEvent = updatedLead.calculation?.requestType === "alternative_offer"
+    const isMandate = updatedLead.calculation?.requestType === "mandate_consulting";
+    if (isMandate) {
+      if (verificationChannel !== "email") return json(res, 400, { ok: false, error: "Verifica email necessaria" });
+      updatedLead.contactReference = lead.contactReference || `OL-${hashOtp(`contact-reference:${normalizedLeadId}`, "v1").slice(0, 16).toUpperCase()}`;
+      // Salva il riferimento prima della consegna; riutilizza lo stesso nei retry.
+      await setJson(`lead:${normalizedLeadId}`, updatedLead, Number(process.env.LEAD_RETENTION_DAYS || 30) * 24 * 3600);
+    }
+    const notificationEvent = isMandate ? "mandate_consulting_request" : updatedLead.calculation?.requestType === "alternative_offer"
       ? "alternative_offer_request"
       : updatedLead.calculation?.requestType === "photovoltaic_consulting"
       ? "photovoltaic_consulting_request"
@@ -233,6 +241,10 @@ export default async function handler(req, res) {
     const customerDb = await persistLeadSnapshot(updatedLead, "lead_verified");
     if (!customerDb.ok && !customerDb.skipped) {
       console.warn("customer_db_lead_verified_failed", customerDb.error);
+    }
+
+    if (isMandate && (!updatedLead.notification?.emailSent || notificationFailed)) {
+      return json(res, 503, { ok: false, error: "Email verificata, ma la consegna della richiesta non è riuscita. Riprova con lo stesso codice." });
     }
 
     if (notificationEvent === "alternative_offer_request"

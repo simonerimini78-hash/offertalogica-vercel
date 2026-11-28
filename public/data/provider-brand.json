@@ -1,13 +1,14 @@
 {
-  "versioneDati": "provider-brand-2026-10-06-v48-partner-menu",
+  "versioneDati": "provider-brand-2026-11-28-v49-mandati",
   "fonte": "Registro brand OffertaLogica. I marchi sono usati solo per identificare offerte e fornitori confrontati; preferire asset ufficiali o di affiliazione quando disponibili.",
-  "aggiornatoIl": "2026-10-06",
+  "aggiornatoIl": "2026-11-28",
   "providers": {
     "a2a": {
       "label": "A2A",
       "logo": "/assets/providers/a2a-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "accendi": {
       "label": "Accendi luce & gas Coop",
@@ -55,7 +56,8 @@
       "label": "Dolomiti Energia",
       "logo": "/assets/providers/dolomiti-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "eco": {
       "label": "E.CO Energia Corrente",
@@ -79,19 +81,22 @@
       "label": "Edison",
       "logo": "/assets/providers/edison-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "eni": {
       "label": "Plenitude",
       "logo": "/assets/providers/plenitude-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "enel": {
       "label": "Enel",
       "logo": "/assets/providers/enel.png",
       "source": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Enel_logo_2026.png",
-      "usageStatus": "marchio_pubblico_tracciato"
+      "usageStatus": "marchio_pubblico_tracciato",
+      "mandatoOffertaLogica": true
     },
     "enercom": {
       "label": "Enercom",
@@ -103,7 +108,8 @@
       "label": "Engie",
       "logo": "/assets/providers/engie-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "eja": {
       "label": "Eja Energia",
@@ -115,7 +121,8 @@
       "label": "Hera Comm",
       "logo": "/assets/providers/hera-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "illum": {
       "label": "Illumia",
@@ -127,13 +134,15 @@
       "label": "Iren Luce e Gas",
       "logo": "/assets/providers/iren-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "magis": {
       "label": "Magis Energia",
       "logo": "/assets/providers/magis-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "nen": {
       "label": "NeN",
@@ -145,7 +154,8 @@
       "label": "Nova Aeg",
       "logo": "/assets/providers/nova.svg",
       "source": "https://www.novaaeg.it/wp-content/uploads/sites/3/2022/08/logoPortaleOfferte.svg",
-      "usageStatus": "asset_pubblico_recuperato_da_sito_fornitore"
+      "usageStatus": "asset_pubblico_recuperato_da_sito_fornitore",
+      "mandatoOffertaLogica": true
     },
     "octopus": {
       "label": "Octopus Energy",
@@ -181,7 +191,8 @@
       "label": "Sorgenia",
       "logo": "/assets/providers/sorgenia-user.png",
       "source": "asset fornito dal titolare OffertaLogica il 2026-07-07",
-      "usageStatus": "asset_fornito_da_titolare"
+      "usageStatus": "asset_fornito_da_titolare",
+      "mandatoOffertaLogica": true
     },
     "tate": {
       "label": "Plenitude",
@@ -247,7 +258,78 @@
       "label": "OV Energy",
       "logo": null,
       "source": "CTE OV Energy ricevute dal partner il 2026-10-05",
-      "usageStatus": "brand_da_cte_partner"
+      "usageStatus": "brand_da_cte_partner",
+      "mandatoOffertaLogica": true
+    },
+    "agn": {
+      "label": "AGN Energia",
+      "logo": null,
+      "source": "https://www.agnenergia.com/it",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "audax": {
+      "label": "Audax Energia",
+      "logo": null,
+      "source": "https://www.audaxenergy.it/it/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "bpower": {
+      "label": "BPower Energia",
+      "logo": null,
+      "source": "https://www.bpowerenergia.com/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "duferco": {
+      "label": "Duferco Energia",
+      "logo": null,
+      "source": "https://dufercoenergia.com/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "estra": {
+      "label": "Estra Energie",
+      "logo": null,
+      "source": "https://www.estra.it/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "forini": {
+      "label": "Forini (Acton Energia)",
+      "logo": null,
+      "source": "https://actonenergia.forini.com/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "freeenergia": {
+      "label": "Free Energia",
+      "logo": null,
+      "source": "https://www.freeenergia.it/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "met": {
+      "label": "MET Energia Italia",
+      "logo": null,
+      "source": "https://it.met.com/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "nuovenergie": {
+      "label": "Nuovenergie",
+      "logo": null,
+      "source": "https://www.nuovenergiespa.it/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
+    },
+    "wow": {
+      "label": "WOW Energia",
+      "logo": null,
+      "source": "https://www.wow360.it/",
+      "usageStatus": "logo_non_recuperato_fallback_riquadro",
+      "mandatoOffertaLogica": true
     }
   }
 }

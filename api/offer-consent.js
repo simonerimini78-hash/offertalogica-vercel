@@ -439,6 +439,7 @@ export default async function handler(req, res) {
     const lead = await getJson(`lead:${leadId}`);
     if (!lead) return json(res, 404, { ok: false, error: "Lead non trovato" });
     if (lead.status !== "verified") return json(res, 403, { ok: false, error: "Lead non verificato" });
+    if (lead.calculation?.requestType === "mandate_consulting") return json(res, 403, { ok: false, error: "La richiesta di consulenza non autorizza l’attivazione" });
 
     selectedOffer.rankingContext = {
       ...selectedOffer.rankingContext,

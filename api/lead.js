@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createId } from "@paralleldrive/cuid2";
 import { clientIp, json, method, readJson, requireAllowedBrowserOrigin } from "../lib/http.js";
 import {
@@ -326,6 +327,22 @@ export default async function handler(req, res) {
     const calculation = sanitizeLeadCalculation(body.calculation);
     const proofSource = String(body?.consentProof?.source || "").trim().toLowerCase();
     const isAlternative = calculation?.requestType === "alternative_offer";
+    const isMandate = calculation?.requestType === "mandate_consulting";
+    if (isMandate) {
+      const brands = JSON.parse(readFileSync(new URL("../public/data/provider-brand.json", import.meta.url), "utf8")).providers;
+      const offer = calculation.requestedOffer;
+      if (proofSource !== "mandate_consulting" || !offer?.id || !offer?.name || !Object.hasOwn(brands, offer.providerKey)
+        || brands[offer.providerKey].mandatoOffertaLogica !== true || !lead.email || lead.consentPartners || lead.consentMarketing) {
+        throw new Error("Richiesta consulente non valida");
+      }
+      const keys = offer.providerKeys.length ? offer.providerKeys : [offer.providerKey];
+      if (!keys.includes(offer.providerKey) || !keys.every(key => Object.hasOwn(brands, key) && brands[key].mandatoOffertaLogica === true)) throw new Error("Fornitore non autorizzato");
+      offer.provider = keys.map(key => brands[key].label).join(" + ");
+      calculation.pdfData = null;
+      calculation.pdfDocuments = [];
+      calculation.dataStewardship.internalImprovement = false;
+      calculation.dataStewardship.anonymizedInsight = false;
+    } else if (proofSource === "mandate_consulting") throw new Error("Richiesta consulente non valida");
     if (isAlternative && (proofSource !== "alternative_offer_request"
       || !calculation.requestedOffer?.id || !calculation.requestedOffer?.name
       || !calculation.requestedOffer?.provider || !lead.email
@@ -351,9 +368,9 @@ export default async function handler(req, res) {
       calculation,
       // Per una richiesta di alternativa la card originale è un riferimento di
       // confronto, non un'offerta che OffertaLogica può attivare.
-      ...(isAlternative ? { selectedOffer: {
+      ...((isAlternative || isMandate) ? { selectedOffer: {
         ...calculation.requestedOffer,
-        destinationStatus: "solo_confronto",
+        destinationStatus: isMandate ? "offertalogica_consulting" : "solo_confronto",
       } } : {}),
       consents: {
         service: lead.consentService,
