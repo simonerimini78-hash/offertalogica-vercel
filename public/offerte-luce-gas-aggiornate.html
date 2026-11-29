@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <!-- OL catalogo e menu fornitori: UI 1.0.3 -->
+    <!-- OL catalogo e menu fornitori: UI 1.0.4 -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <script>window._iub=window._iub||[];window._iub.csConfiguration=window._iub.csConfiguration||{};window._iub.csConfiguration.floatingPreferencesButtonDisplay=false;</script>
@@ -226,6 +226,95 @@
       }
       @media(max-width:360px){body.ol-offers-page .catalog-page-buttons{grid-template-columns:minmax(0,1fr)}body.ol-offers-page .catalog-meta span{font-size:16px;padding:3px 8px}body.ol-offers-page .catalog-disclosure>summary{font-size:17px;padding-left:32px;padding-right:32px}}
     </style>
+
+    <style id="ol-catalogo-brand">
+      body.ol-offers-page{--bg:#f8fcf4;--surface:#fff;--surface-soft:#eff8e6;--text:#123044;--muted:#365648;--border:#c9e3bc;--primary:#197633;--primary-dark:#195e2d;--ol-green:#197633;--ol-lime:#8fc722;--ol-grad:linear-gradient(115deg,#197633,#287d30);background:var(--bg);color:var(--text)}
+      body.ol-offers-page .topbar{border-color:#c9e3bc}
+      body.ol-offers-page .ol-breadcrumbs{color:#365648;margin-top:12px}
+      body.ol-offers-page .ol-breadcrumbs :is(a,[aria-current]){color:#365648}
+      body.ol-offers-page .hero{background:radial-gradient(ellipse at 100% 0%,#cceba7 0%,transparent 55%),linear-gradient(135deg,#f8fcf4,#e3f4d1);border-radius:0 0 28px 28px;padding:16px 0 20px}
+      body.ol-offers-page .hero h1{color:#123044}
+      body.ol-offers-page .hero p{color:#365648}
+      body.ol-offers-page .hero .catalog-date{font-size:16px;font-weight:750;color:#195e2d;margin:9px auto 0;line-height:1.4}
+      body.ol-offers-page .panel{border-color:#c9e3bc;border-radius:20px;box-shadow:0 4px 15px #234d2210}
+      body.ol-offers-page .panel :is(h2,h3,h4){color:#123044}
+      body.ol-offers-page .panel :is(p,li){color:#365648}
+      body.ol-offers-page .catalog-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px;margin:10px auto 14px;gap:0;border-bottom:1px solid #d3e8c8;padding-bottom:12px}
+      body.ol-offers-page .catalog-meta span{color:#195e2d;background:none;border:0;border-radius:0;font-size:clamp(17px,4.6vw,21px);padding:4px 6px;line-height:1.35}
+      body.ol-offers-page .catalog-meta span+span{border-left:1px solid #c9e3bc}
+      body.ol-offers-page .catalog-meta span:only-child{grid-column:1/-1}
+      body.ol-offers-page .catalog-picker{display:block;margin:10px auto 8px;background:#fff;border:2px solid #287d30;border-radius:15px}
+      body.ol-offers-page .catalog-picker>summary{min-height:58px;color:#195e2d;font-size:18px;padding:12px 30px;gap:8px}
+      body.ol-offers-page .catalog-picker>summary svg{flex:none}
+      body.ol-offers-page .catalog-picker>summary span{min-width:0;overflow-wrap:anywhere}
+      body.ol-offers-page .catalog-picker-content{display:grid;gap:8px;padding:12px;min-width:0}
+      body.ol-offers-page .catalog-picker input,body.ol-offers-page .catalog-filters select{border-color:#66945a;font-size:17px;border-radius:12px;color:#123044}
+      body.ol-offers-page .catalog-picker input::placeholder{color:#365648}
+      body.ol-offers-page .catalog-provider-list{max-height:min(280px,35vh);overflow-y:auto;overscroll-behavior-y:contain;display:grid;gap:4px;padding:4px;scrollbar-color:#66945a #eff8e6}
+      body.ol-offers-page .catalog-provider-option{display:grid;justify-items:center;gap:2px;width:100%;min-height:56px;padding:10px;border:1px solid #c9e3bc;border-radius:10px;background:#f8fcf4;color:#123044;font:inherit;font-size:17px;font-weight:750;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+      body.ol-offers-page .catalog-provider-option:is(:hover,[aria-pressed=true]){background:#e3f4d1;border-color:#287d30}
+      body.ol-offers-page .catalog-option-count{font-size:16px;font-weight:500;color:#365648}
+      body.ol-offers-page .catalog-disclosure{border-color:#c9e3bc;border-radius:14px}
+      body.ol-offers-page .catalog-disclosure>summary{color:#195e2d}
+      body.ol-offers-page .catalog-disclosure>summary::after{border-color:#195e2d}
+      body.ol-offers-page .catalog-disclosure[open]>summary{border-bottom-color:#d3e8c8}
+      body.ol-offers-page .catalog-data,body.ol-offers-page #catalog-filter-details,body.ol-offers-page .catalog-index .catalog-disclosure{background:transparent;border-color:transparent;box-shadow:none;margin-top:4px}
+      body.ol-offers-page .catalog-data>summary,body.ol-offers-page #catalog-filter-details>summary,body.ol-offers-page .catalog-index summary{font-size:17px;min-height:48px;text-decoration:underline;text-underline-offset:3px}
+      body.ol-offers-page .catalog-filters{background:#eff8e6}
+      body.ol-offers-page .catalog-control{border-color:#287d30;color:#195e2d;border-radius:14px}
+      body.ol-offers-page main .button.primary{background:var(--ol-grad);color:#fff;border-radius:14px;font-size:18px;min-height:54px}
+      body.ol-offers-page main .button.primary:hover{background:#195e2d}
+      body.ol-offers-page main :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid #195e2d;outline-offset:3px}
+      body.ol-offers-page .catalog-card{border-color:#c9e3bc;border-radius:18px;border-top:4px solid #8fc722;box-shadow:0 3px 12px #234d2210}
+      body.ol-offers-page .catalog-tag{background:#eff8e6;color:#195e2d}
+      body.ol-offers-page .catalog-tag.partial{background:#fff7ed;color:#9a3412}
+      body.ol-offers-page .catalog-card :is(details,.catalog-economics){border-top-color:#d3e8c8}
+      body.ol-offers-page .catalog-note{color:#7c2d12}
+      body.ol-offers-page #criterio{background:linear-gradient(145deg,#fff,#eef8e4)}
+      body.ol-offers-page .catalog-tip{padding:14px;background:#fff;border:1px solid #d3e8c8;border-radius:14px;margin:0 0 12px}
+      body.ol-offers-page .catalog-tip h3{font-size:19px;line-height:1.4;margin:0 0 8px}
+      body.ol-offers-page #criterio .catalog-disclosure{background:#e8f5dd}
+      body.ol-offers-page #confronto-rapido{background:radial-gradient(ellipse at 100% 0%,#d0eca9,transparent 55%),linear-gradient(135deg,#eff9e7,#e1f1d3);border-color:#a8d694}
+      body.ol-offers-page .catalog-main-cta{display:flex;width:100%;max-width:430px;margin:18px auto 12px}
+      body.ol-offers-page #catalog-compare-options{background:#fff}
+      body.ol-offers-page .catalog-compare .ol-fast-entry-option.is-recommended{background:var(--ol-grad)!important;color:#fff!important}
+      body.ol-offers-page .catalog-compare .ol-fast-entry-option.is-recommended :is(strong,small){color:#fff!important}
+      body.ol-offers-page .catalog-compare .ol-fast-entry-option:not(.is-recommended){background:#fff!important;color:#195e2d!important;border-color:#66945a!important}
+      body.ol-offers-page .catalog-compare .ol-fast-entry-option:not(.is-recommended) :is(strong,small){color:#195e2d!important}
+      body.ol-offers-page .catalog-compare .ol-fast-entry-personalized-panel{background:#eff8e6!important}
+      body.ol-offers-page .method{background:#f0f8e9;border-color:#c9e3bc}
+      body.ol-offers-page .catalog-faq .catalog-disclosure{border:0;border-bottom:1px solid #d3e8c8;border-radius:0;margin:0;background:transparent}
+      body.ol-offers-page .catalog-index-links a,body.ol-offers-page .catalog-reading .mini-card{background:#eff8e6;border-color:#d3e8c8}
+      body.ol-offers-page #calcola.catalog-final{background:#e8f5dd;color:#123044;border:1px solid #c9e3bc;border-radius:20px;box-shadow:none}
+      body.ol-offers-page #calcola.catalog-final p{color:#365648}
+      body.ol-offers-page .catalog-text-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;font-weight:800;color:#195e2d;text-decoration:underline;font-size:17px}
+      body.ol-offers-page .footer{color:#365648;border-color:#d3e8c8}
+      body.ol-offers-page .footer p{color:#365648!important;font-size:16px!important}
+      @media(max-width:700px){body.ol-offers-page .hero{padding:6px 0 10px!important}body.ol-offers-page .hero>.shell{padding:8px 16px!important}body.ol-offers-page .hero .catalog-date{font-size:16px!important}body.ol-offers-page .catalog-picker>summary{font-size:17px;padding-left:24px;padding-right:30px}body.ol-offers-page .catalog-shell{padding-top:10px}body.ol-offers-page .catalog-meta{margin:6px auto 9px;padding-bottom:8px}body.ol-offers-page .catalog-data>summary,body.ol-offers-page #catalog-filter-details>summary{min-height:44px}}
+      /* Override solo locale delle superfici Fluid Glass condivise: niente grigio o petrolio nelle azioni. */
+      body.ol-offers-page{background:radial-gradient(ellipse at 95% 8%,#e0f4c8 0%,transparent 36%),linear-gradient(160deg,#f8fcf4,#eef8e6 54%,#f8fcf4)!important;background-attachment:scroll!important}
+      body.ol-offers-page .hero>.shell{background:transparent!important;box-shadow:none!important;border:0!important;padding:12px 22px!important;backdrop-filter:none!important}
+      body.ol-offers-page .hero .catalog-date{color:#195e2d!important}
+      body.ol-offers-page main .panel{background:#fff!important;border:1px solid #c9e3bc!important;box-shadow:0 4px 15px #234d2210!important;border-radius:20px!important;backdrop-filter:none!important}
+      body.ol-offers-page main #criterio{background:linear-gradient(145deg,#fff,#eef8e4)!important}
+      body.ol-offers-page main #confronto-rapido{background:radial-gradient(ellipse at 100% 0%,#d0eca9,transparent 55%),linear-gradient(135deg,#eff9e7,#e1f1d3)!important}
+      body.ol-offers-page main #metodo{background:#f0f8e9!important}
+      body.ol-offers-page main .button.primary{background:var(--ol-grad)!important;border-color:#195e2d!important;color:#fff!important;box-shadow:0 5px 12px #195e2d20!important}
+      body.ol-offers-page main .button.primary:is(:hover,:focus-visible){background:#195e2d!important}
+      body.ol-offers-page .catalog-picker{border:2px solid #287d30!important}
+      body.ol-offers-page #calcola.catalog-final{background:#e8f5dd!important;color:#123044!important;border:1px solid #c9e3bc!important;box-shadow:none!important}
+      body.ol-offers-page #calcola.catalog-final :is(h2,strong){color:#123044!important}
+      body.ol-offers-page #calcola.catalog-final p{color:#365648!important}
+      body.ol-offers-page .ol-simulator-entry{background:#fff!important;border-color:#c9e3bc!important;box-shadow:none!important;text-align:center}
+      body.ol-offers-page .ol-simulator-entry-copy{text-align:center}
+      body.ol-offers-page .ol-simulator-entry p{font-size:17px!important;color:#365648!important}
+      body.ol-offers-page .ol-simulator-entry-kicker{font-size:16px!important;color:#195e2d!important;line-height:1.4!important}
+      body.ol-offers-page .ol-simulator-entry-actions a{min-height:54px;font-size:17px!important;white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+      body.ol-offers-page .ol-simulator-entry-primary{background:#fff!important;border:2px solid #287d30!important;color:#195e2d!important}
+      body.ol-offers-page .ol-simulator-entry-secondary{background:transparent!important;border:0!important;color:#195e2d!important;text-decoration:underline!important}
+      @media(max-width:700px){body.ol-offers-page .hero>.shell{padding:8px 16px!important}body.ol-offers-page .catalog-picker input{font-size:17px!important}}
+      @media(prefers-reduced-motion:reduce){body.ol-offers-page main{scroll-behavior:auto}}
+    </style>
 </head>
 <body class="ol-offers-page">
 <a class="skip-link" href="#main-content">Vai al contenuto principale</a>
@@ -233,20 +322,21 @@
 <section class="ol-app-access-bar" aria-label="Accessi alle app OffertaLogica"><div class="ol-app-access-inner"><a class="ol-app-access-link ol-app-access-free" href="https://app.offertalogica.it/app.html">App gratuita</a><a class="ol-app-access-link ol-app-access-premium" href="https://premium.offertalogica.it/app.html">Area Premium</a></div></section>
 <main id="main-content">
 <nav class="ol-breadcrumbs" aria-label="Percorso di navigazione"><a href="/">Home</a><span class="ol-breadcrumb-separator" aria-hidden="true">›</span><span aria-current="page">Offerte luce e gas aggiornate</span></nav>
-<section class="hero"><div class="shell"><h1>Offerte luce e gas aggiornate</h1><p>Consulta le offerte per fornitore, per casa e impresa.</p></div></section>
+<section class="hero"><div class="shell"><h1>Offerte luce e gas aggiornate</h1><p>Consulta le offerte per fornitore, per casa e impresa.</p><p id="catalog-date" class="catalog-date" hidden></p></div></section>
 <div class="shell catalog-shell"><section class="panel catalog-panel" id="attivabili" aria-labelledby="catalog-title">
   <h2 id="catalog-title">Trova un fornitore</h2>
   <div class="catalog-meta" id="catalog-meta" aria-live="polite"><span>Caricamento cataloghi…</span></div>
   <p class="catalog-note" id="catalog-warning" role="status" hidden></p>
-  <div class="catalog-picker">
-    <label for="catalog-search">Cerca per nome o codice</label>
-    <input id="catalog-search" type="search" placeholder="Es. Enel, Plenitude, Edison" autocomplete="off" aria-describedby="catalog-matches">
-    <label for="catalog-provider">Tutti i fornitori</label>
-    <select id="catalog-provider" aria-describedby="catalog-matches" disabled><option value="">Caricamento fornitori…</option></select>
-    <p id="catalog-matches" role="status" aria-live="polite"></p>
-    <button type="button" class="button primary" id="catalog-single-match" hidden></button>
-  </div>
-  <p id="catalog-date" class="catalog-date" hidden></p>
+  <details class="catalog-disclosure catalog-picker" id="catalog-picker-details">
+    <summary id="catalog-picker-summary"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span id="catalog-picker-label">Cerca tra tutti i fornitori</span></summary>
+    <div class="catalog-picker-content">
+      <label for="catalog-search">Cerca per nome o codice</label>
+      <input id="catalog-search" type="search" placeholder="Es. Enel, Plenitude, Edison" autocomplete="off" aria-describedby="catalog-matches">
+      <select id="catalog-provider" aria-label="Fornitore selezionato" disabled hidden><option value="">Caricamento fornitori…</option></select>
+      <p id="catalog-matches" role="status" aria-live="polite"></p>
+      <div id="catalog-provider-list" class="catalog-provider-list" role="group" aria-label="Fornitori disponibili" tabindex="0"></div>
+    </div>
+  </details>
   <details class="catalog-disclosure" id="catalog-filter-details"><summary>Filtra le offerte</summary>
     <div class="catalog-filters" aria-label="Filtri catalogo">
     <label>Fornitura<select id="catalog-commodity"><option value="">Tutte le forniture</option><option value="luce">Luce</option><option value="gas">Gas</option><option value="dual">Dual luce e gas</option></select></label>
@@ -258,7 +348,7 @@
   </details>
   <div id="catalog-selection" hidden>
     <div class="catalog-toolbar"><div><h3 id="catalog-view-title" tabindex="-1">Offerte del fornitore</h3><p id="catalog-count" role="status" aria-live="polite"></p></div><button class="catalog-control" type="button" id="catalog-back">Cambia fornitore</button></div>
-    <div id="catalog-result-action" hidden><a class="button primary" href="#confronto-rapido">Confronta sui tuoi consumi</a><p>Confronto generale delle offerte calcolabili.</p></div>
+    <div id="catalog-result-action" hidden><a class="button primary" href="/?landing=0&amp;from=offerte-aggiornate-consumi&amp;compare_start=manual#mobile-private-input-flow">Confronta sui tuoi consumi</a><p>Confronto generale delle offerte calcolabili.</p></div>
     <div id="radar"><div class="catalog-grid" id="catalog-results" aria-labelledby="catalog-view-title"></div></div>
     <div class="catalog-pagination" id="catalog-pagination" hidden><span id="catalog-page"></span><div class="catalog-page-buttons"><button class="catalog-control" type="button" id="catalog-prev">Precedenti</button><button class="catalog-control" type="button" id="catalog-next">Altre offerte</button></div></div>
   </div>
@@ -270,8 +360,8 @@
 </section></div>
 <div class="shell layout catalog-journey"><nav class="catalog-index" aria-label="Indice pagina"><details class="catalog-disclosure"><summary>In questa pagina</summary><div class="catalog-index-links"><a href="#attivabili">Fornitori e offerte</a><a href="#criterio">Come scegliere</a><a href="#confronto-rapido">Confronto</a><a href="#consulente">Offerte Partner</a><a href="#metodo">Metodo e fonti</a><a href="#faq-offerte">Domande frequenti</a><a href="#approfondimenti">Approfondimenti</a></div></details></nav>
 <div class="content">
-<section class="panel" id="criterio"><h2>Il criterio corretto: migliore per quale profilo?</h2><p>Una tariffa con prezzo energia basso puo diventare meno conveniente se ha quote fisse alte e consumi ridotti. Al contrario, una quota fissa piu alta puo pesare meno su consumi elevati. Per questo OffertaLogica non tratta le offerte come una classifica fissa: le ricalcola sul profilo dell'utente.</p><div class="catalog-topic-list"><details class="catalog-disclosure"><summary>Consumi: kWh e Smc cambiano il risultato</summary><p>Lo stesso prezzo unitario produce effetti diversi su famiglie, seconde case, riscaldamento autonomo o consumi bassi.</p></details><details class="catalog-disclosure"><summary>Tipo offerta: fisso e variabile</summary><p>Il fisso protegge dal cambiamento del prezzo, il variabile segue indici e spread. Il confronto deve tenerli separati.</p></details><details class="catalog-disclosure"><summary>Quote fisse: non conta solo il prezzo al kWh</summary><p>La quota vendita annua puo spostare la convenienza, soprattutto quando i consumi sono contenuti.</p></details></div></section>
-<section class="panel catalog-compare" id="confronto-rapido"><h2>Confronta sui tuoi consumi</h2><p>Ora che conosci le offerte, verifica la convenienza sul tuo profilo.</p><details class="catalog-disclosure" id="catalog-compare-options"><summary>Inizia il confronto</summary>
+<section class="panel" id="criterio"><h2>Il criterio corretto: migliore per quale profilo?</h2><p>Una tariffa con prezzo energia basso puo diventare meno conveniente se ha quote fisse alte e consumi ridotti. Al contrario, una quota fissa piu alta puo pesare meno su consumi elevati. Per questo OffertaLogica non tratta le offerte come una classifica fissa: le ricalcola sul profilo dell'utente.</p><div class="catalog-topic-list"><div class="catalog-tip"><h3>Consumi: kWh e Smc cambiano il risultato</h3><p>Lo stesso prezzo unitario produce effetti diversi su famiglie, seconde case, riscaldamento autonomo o consumi bassi.</p></div><details class="catalog-disclosure"><summary>Tipo offerta: fisso e variabile</summary><p>Il fisso protegge dal cambiamento del prezzo, il variabile segue indici e spread. Il confronto deve tenerli separati.</p></details><details class="catalog-disclosure"><summary>Quote fisse: non conta solo il prezzo al kWh</summary><p>La quota vendita annua puo spostare la convenienza, soprattutto quando i consumi sono contenuti.</p></details></div></section>
+<section class="panel catalog-compare" id="confronto-rapido"><h2>Confronta sui tuoi consumi</h2><p>Ora che conosci le offerte, verifica la convenienza sul tuo profilo.</p><a class="button primary catalog-main-cta" href="/?landing=0&amp;from=offerte-aggiornate-consumi&amp;compare_start=manual#mobile-private-input-flow">Confronta sui tuoi consumi</a><details class="catalog-disclosure" id="catalog-compare-options"><summary>Altri modi per confrontare</summary>
 <section class="ol-interactive ol-fast-entry" data-ol-fast-entry aria-labelledby="offers-start-question">
   <div class="ol-fast-entry-heading">
     <h2 id="offers-start-question">Inizia il confronto</h2>
@@ -322,16 +412,16 @@
   </div>
 
   <div class="ol-fast-entry-help" data-ol-fast-entry-help hidden role="status" aria-live="polite"></div>
-  <p style="margin:12px auto 0;max-width:820px;text-align:center;color:#64748b;font-size:13px">Hai già una bolletta emessa e vuoi sapere quanto sarebbe costata con un’altra offerta disponibile nello stesso periodo? Usa il <a href="/simulatore-bolletta.html"><strong>confronto storico della bolletta</strong></a>.</p>
+  <p style="margin:12px auto 0;max-width:820px;text-align:center;color:#64748b;font-size:17px">Hai già una bolletta emessa e vuoi sapere quanto sarebbe costata con un’altra offerta disponibile nello stesso periodo? Usa il <a href="/simulatore-bolletta.html"><strong>confronto storico della bolletta</strong></a>.</p>
 </section>
 </details></section>
 
-<section class="panel" id="consulente"><h2>Offerte Partner e consulenza</h2><details class="catalog-disclosure"><summary>Leggi come funzionano le offerte Partner</summary><div class="catalog-reading"><p>Le CTE Partner provengono dal catalogo dedicato. Le offerte parziali mostrano soltanto le componenti documentate e richiedono una verifica prima del confronto economico completo. La presenza nel catalogo non garantisce l'attivazione online né l'inclusione nella classifica. Le offerte business seguono le regole del confronto aziendale.</p><p><a href="#attivabili"><strong>Consulta le offerte nel catalogo</strong></a>.</p></div></details></section>
+<section class="panel" id="consulente"><h2>Offerte Partner e consulenza</h2><p>Le CTE Partner provengono dal catalogo dedicato.</p><details class="catalog-disclosure"><summary>Leggi come funzionano le offerte Partner</summary><div class="catalog-reading"><p>Le offerte parziali mostrano soltanto le componenti documentate e richiedono una verifica prima del confronto economico completo. La presenza nel catalogo non garantisce l'attivazione online né l'inclusione nella classifica. Le offerte business seguono le regole del confronto aziendale.</p><p><a href="#attivabili"><strong>Consulta le offerte nel catalogo</strong></a>.</p></div></details></section>
 
 <section class="panel method" id="metodo"><h2>Metodo, fonti e limiti del confronto</h2><details class="catalog-disclosure"><summary>Leggi il metodo e le fonti</summary><div class="catalog-reading"><ul><li>Il catalogo non è una classifica: ordina i fornitori alfabeticamente e mostra le condizioni pubblicate. Il confronto personalizzato utilizza il calcolatore e i consumi dell’utente.</li><li>La convenienza reale dipende da consumi annui, potenza, zona, prezzo fisso o variabile, fornitura dual/separata e quote fisse.</li><li>Per offerte variabili, indici e spread possono cambiare nel tempo: il risultato va sempre ricalcolato.</li><li>Le condizioni ufficiali del fornitore, scheda sintetica e contratto prevalgono sempre sulla stima informativa.</li></ul><p class="catalog-source-links"><strong>Fonti e guide:</strong> <a href="https://www.ilportaleofferte.it/portaleOfferte/">Portale Offerte</a> · <a href="/come-funziona.html">Metodo OffertaLogica</a> · <a href="/fornitori/">Indice dei fornitori di energia</a>.</p></div></details></section>
 <section class="panel catalog-faq" id="faq-offerte"><h2>Domande frequenti sulle offerte luce e gas</h2><details class="catalog-disclosure catalog-faq-item"><summary><h3>Qual è la migliore offerta luce e gas?</h3></summary><p>Non esiste una migliore offerta valida per tutti. La convenienza dipende dai consumi annui, dalla quota fissa, dal prezzo dell’energia e dalle condizioni della fornitura.</p></details><details class="catalog-disclosure catalog-faq-item"><summary><h3>Come posso vedere le offerte di un singolo fornitore?</h3></summary><p>Seleziona il nome del fornitore nel catalogo oppure cercalo nel menu. Puoi filtrare per luce, gas, cliente domestico o business e prezzo fisso o variabile.</p></details><details class="catalog-disclosure catalog-faq-item"><summary><h3>Qual è la differenza tra offerte ARERA e offerte Partner?</h3></summary><p>Le offerte ARERA derivano dai dati pubblici del Portale Offerte; le offerte Partner provengono dalle condizioni tecnico-economiche dei fornitori. Le due fonti sono distinte e i codici duplicati vengono esclusi dal catalogo.</p></details><details class="catalog-disclosure catalog-faq-item"><summary><h3>Perché alcune offerte sono fuori classifica?</h3></summary><p>Per alcune offerte Partner sono documentati solo alcuni corrispettivi. Puoi consultarli nel catalogo, ma la spesa complessiva non è determinata e queste offerte non partecipano al confronto automatico.</p></details><details class="catalog-disclosure catalog-faq-item"><summary><h3>Il prezzo fisso conviene più del variabile?</h3></summary><p>Dipende dai consumi e dall’andamento degli indici. Il prezzo fisso stabilizza la componente contrattuale prevista; quello variabile segue gli indici e le condizioni dell’offerta.</p></details><details class="catalog-disclosure catalog-faq-item"><summary><h3>Perché caricare la bolletta?</h3></summary><p>La bolletta aiuta a leggere consumi reali, fornitore e dati tecnici. In questo modo il confronto è più aderente alla fornitura dell’utente rispetto a una stima media.</p></details></section>
 <section class="panel" id="approfondimenti"><h2>Approfondimenti per leggere meglio le offerte</h2><details class="catalog-disclosure"><summary>Consulta le guide</summary><div class="catalog-reading"><p>Per interpretare correttamente prezzo, formula e passaggio a un nuovo venditore, puoi approfondire i tre elementi che incidono più spesso sul confronto.</p><div class="grid-3" style="margin-top:14px"><div class="mini-card"><strong><a href="/prezzo-fisso-o-variabile-luce-gas.html">Prezzo fisso o variabile</a></strong><p>Come cambiano prevedibilità, durata delle condizioni e confronto del costo annuo.</p></div><div class="mini-card"><strong><a href="/pun-psv-spread-luce-gas.html">PUN, PSV e spread</a></strong><p>Come leggere le formule indicizzate e separare indice, spread e quote fisse.</p></div><div class="mini-card"><strong><a href="/come-cambiare-fornitore-luce-gas.html">Cambiare fornitore</a></strong><p>Cosa verificare prima del cambio e quali informazioni servono per confrontare correttamente.</p></div><div class="mini-card"><strong><a href="/energia-aziende-agricole.html">Energia per aziende agricole</a></strong><p>Consumi, potenza, fasce, prezzo e quota fissa: come leggere il costo energetico di un'attività agricola prima del confronto.</p></div></div><p style="margin-top:14px">Se hai consumi ridotti, approfondisci anche <a href="/quota-fissa-luce-gas-consumi-bassi.html"><strong>come incide la quota fissa luce e gas</strong></a>: può cambiare il risultato anche quando il prezzo per kWh o Smc sembra conveniente.</p></div></details></section>
-<section class="cta" id="calcola"><div><h2>Scopri cosa conviene davvero sul tuo profilo.</h2><p>Inserisci i consumi o carica la bolletta: OffertaLogica confronta le offerte sul tuo profilo e segnala anche quando il cambio non sembra conveniente.</p></div><a class="button primary" href="#confronto-rapido">Confronta sui tuoi consumi</a></section>
+<section class="cta catalog-final" id="calcola"><div><h2>Scopri cosa conviene davvero sul tuo profilo.</h2><p>Inserisci i consumi o carica la bolletta: OffertaLogica confronta le offerte sul tuo profilo e segnala anche quando il cambio non sembra conveniente.</p></div><a class="catalog-text-link" href="#confronto-rapido">Torna al confronto</a></section>
 </div></div>
 </main>
 <footer class="footer"><div class="ol-app-access-footer" aria-label="Accessi alle app OffertaLogica"><a class="ol-app-access-link ol-app-access-free" href="https://app.offertalogica.it/app.html">App gratuita</a><a class="ol-app-access-link ol-app-access-premium" href="https://premium.offertalogica.it/app.html">Area Premium</a></div><p style="margin-bottom:8px;font-weight:bold">&copy; 2026 OffertaLogica.it - Calcolatore Energetico</p><p style="margin-bottom:15px;color:#999">Confronto trasparente delle offerte luce e gas per privati. Analisi preliminare dedicata alle aziende.</p><p style="margin:-5px auto 15px;color:#777;max-width:780px;font-size:12px;line-height:1.45">Le stime sono informative e non sostituiscono scheda sintetica, condizioni economiche e contratto del fornitore.</p><div><a href="/">Calcolatore</a> | <a href="/offerte-luce-gas-aggiornate.html">Offerte aggiornate</a> | <a href="/come-funziona.html">Come funziona</a> | <a href="/come-leggere-bolletta-luce-gas.html">Guida bolletta</a> | <a href="/partner.html">Partner</a> | <a href="/termini-condizioni.html">Termini e condizioni</a> | <a href="/casa-smart.html">Casa smart</a> | <a href="/internet-casa.html">Internet casa</a> | <a href="https://www.iubenda.com/privacy-policy/36565194" class="iubenda-white iubenda-noiframe iubenda-embed">Privacy Policy</a> | <a href="https://www.iubenda.com/privacy-policy/36565194/cookie-policy" class="iubenda-white iubenda-noiframe iubenda-embed">Cookie Policy</a> | <a href="https://www.iubenda.com/privacy-policy/36565194/cookie-policy" class="iubenda-cs-preferences-link">Modifica preferenze cookie</a></div><script type="text/javascript">function apriPreferenzeCookie(event){if(event)event.preventDefault();var officialButton=document.querySelector('.iubenda-tp-btn.iubenda-cs-preferences-link');if(officialButton){officialButton.click();return;}window.location.href='https://www.iubenda.com/privacy-policy/36565194/cookie-policy';}</script><script type="text/javascript">(function(w,d){var loader=function(){var s=d.createElement('script'),tag=d.getElementsByTagName('script')[0];s.src='https://cdn.iubenda.com/iubenda.js';tag.parentNode.insertBefore(s,tag);};if(w.addEventListener){w.addEventListener('load',loader,false);}else if(w.attachEvent){w.attachEvent('onload',loader);}else{w.onload=loader;}})(window,document);</script>
@@ -426,6 +516,7 @@
   }
   function selectProvider(k,mode='push',focus=false){
     $('catalog-provider').value=providers.has(k)?k:'';page=1;syncProviderUrl($('catalog-provider').value,mode);render();
+    if($('catalog-provider').value)$('catalog-picker-details').open=false;
     if(focus&&$('catalog-provider').value){$('catalog-view-title').focus({preventScroll:true});$('catalog-view-title').scrollIntoView({block:'start'});}
   }
   function refreshOptions(){
@@ -438,8 +529,12 @@
     select.value=providers.has(chosen)?chosen:'';
     select.disabled=!keys.length;
     $('catalog-matches').textContent=counts.size===providers.size&&counts.size?'':counts.size?`${counts.size} ${counts.size===1?'fornitore trovato':'fornitori trovati'}`:'Nessun fornitore. Modifica la ricerca o i filtri.';
-    const single=$('catalog-single-match');single.hidden=counts.size!==1||!!select.value;
-    if(!single.hidden){const k=counts.keys().next().value;single.dataset.provider=k;single.textContent='Vedi offerte di '+providers.get(k);}
+    $('catalog-picker-label').textContent=select.value?providers.get(select.value):'Cerca tra tutti i fornitori';
+    const list=$('catalog-provider-list');list.replaceChildren(...keys.map(k=>{
+      const b=h('button',undefined,'catalog-provider-option');b.type='button';b.dataset.provider=k;b.setAttribute('aria-pressed',String(k===select.value));
+      b.append(h('span',providers.get(k)),h('span',`${counts.get(k)||0} offerte`,'catalog-option-count'));return b;
+    }));
+    list.hidden=!keys.length;
   }
   function render(){
     if(!loaded)return;
@@ -479,10 +574,16 @@
   }
   $('catalog-provider').addEventListener('change',()=>selectProvider($('catalog-provider').value,'push',true));
   $('catalog-search').addEventListener('input',()=>{if($('catalog-provider').value){$('catalog-provider').value='';syncProviderUrl('','replace');}page=1;render();});
-  $('catalog-search').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('catalog-single-match').hidden){e.preventDefault();selectProvider($('catalog-single-match').dataset.provider,'push',true);}});
-  $('catalog-single-match').addEventListener('click',()=>selectProvider($('catalog-single-match').dataset.provider,'push',true));
+  $('catalog-search').addEventListener('keydown',e=>{
+    const choices=$('catalog-provider-list').querySelectorAll('button');
+    if(e.key==='Enter'&&choices.length===1){e.preventDefault();selectProvider(choices[0].dataset.provider,'push',true);}
+    if(e.key==='ArrowDown'&&choices.length){e.preventDefault();choices[0].focus();}
+  });
+  $('catalog-provider-list').addEventListener('click',e=>{const b=e.target.closest('button[data-provider]');if(b)selectProvider(b.dataset.provider,'push',true);});
+  $('catalog-provider-list').addEventListener('keydown',e=>{const b=e.target.closest('button[data-provider]');if(!b)return;const next=e.key==='ArrowDown'?b.nextElementSibling:e.key==='ArrowUp'?b.previousElementSibling:null;if(next){e.preventDefault();next.focus();}else if(e.key==='ArrowUp'){e.preventDefault();$('catalog-search').focus();}});
+  $('catalog-picker-details').addEventListener('keydown',e=>{if(e.key==='Escape'){$('catalog-picker-details').open=false;$('catalog-picker-summary').focus();}});
   for(const id of fields.slice(2))$(id).addEventListener('change',()=>{page=1;render();});
-  $('catalog-back').addEventListener('click',()=>{$('catalog-search').value='';selectProvider('','push');$('catalog-provider').focus();});
+  $('catalog-back').addEventListener('click',()=>{$('catalog-search').value='';selectProvider('','push');$('catalog-picker-details').open=true;$('catalog-search').focus();});
   window.addEventListener('popstate',()=>{const k=key(new URLSearchParams(location.search).get('fornitore'));$('catalog-search').value='';fields.slice(2).forEach(id=>$(id).value='');$('catalog-provider').value='';refreshOptions();$('catalog-provider').value=providers.has(k)?k:'';page=1;render();});
   $('catalog-reset').addEventListener('click',()=>{fields.slice(2).forEach(id=>$(id).value='');$('catalog-search').value='';page=1;render();});
   function changePage(delta){page+=delta;render();$('catalog-view-title').focus({preventScroll:true});$('catalog-view-title').scrollIntoView({block:'start'});}
