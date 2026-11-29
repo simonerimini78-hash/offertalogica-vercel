@@ -15192,22 +15192,18 @@ window.avviaComparazioneDati = function avviaComparazioneDati(options = {}) {
   if (a11yUserRequestedResults) {
     window.setTimeout(() => {
       const group = document.getElementById("offerte-ranking-group");
-      if (!group || group.style.display === "none") return;
+      if (!group || group.style.display === "none") {
+        const empty = document.getElementById("offerte-empty-message");
+        if (empty?.getClientRects().length) empty.scrollIntoView({ behavior: "auto", block: "start" });
+        return;
+      }
       const count = group.querySelectorAll(".partner-vertical-card:not([style*='display: none'])").length;
       group.setAttribute("aria-label", `Risultati del confronto. ${count || ""} offerte disponibili`.trim());
       group.focus({ preventScroll: true });
-      // For the guided path, bring the first actual offer into view,
-      // not the header above the results. All other paths keep their target.
-      const firstGuidedOffer = isGuidedView()
-        ? [...group.querySelectorAll(".offer-group-cards .partner-vertical-card")]
-            .find(card => window.getComputedStyle(card).display !== "none")
-        : null;
-      const directAverage = percorsoMediaDirettoLanding() && modalitaCalcolo === "media" && !isGuidedView();
-      const firstLandingOffer = directAverage ? primaCardMediaLanding() : null;
-      const firstAction = firstLandingOffer?.querySelector('[id^="link-partner-"]');
-      const viewportHeight = window.visualViewport?.height || window.innerHeight;
-      const target = firstAction && firstAction.getBoundingClientRect().bottom - group.getBoundingClientRect().top > viewportHeight
-        ? firstLandingOffer : (firstGuidedOffer || group);
+      // Tutti i confronti sul profilo medio, da qualsiasi pagina o CTA,
+      // arrivano alla prima card economica reale, non al selettore dei filtri.
+      const directAverage = modalitaCalcolo === "media" && !isGuidedView();
+      const target = ((directAverage || isGuidedView()) ? primaCardMediaLanding() : null) || group;
       target.scrollIntoView({
         behavior: directAverage ? "instant" : (movimentoRidottoAttivo() ? "auto" : "smooth"),
         block: "start"
@@ -22015,7 +22011,7 @@ function ottimizzaRisultatiMobile() {
     window.__OL_MOBILE_FAST_RESULTS_PENDING__ = false;
     // Three-question results use the dedicated scroll to the first offer card.
     // Do not start a competing scroll to the ranking header.
-    if (!isGuidedView() && !(percorsoMediaDirettoLanding() && modalitaCalcolo === "media")) {
+    if (modalitaCalcolo !== "media") {
       window.setTimeout(() => group.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     }
   }
@@ -22059,13 +22055,14 @@ function nascondiPromptMediaLanding(stop = false) {
 }
 
 function aggiornaPromptBollettaDopoOfferte() {
-  if (!percorsoMediaDirettoLanding()) return;
   const average = !SOCIAL_ENTRY_STATE.active && LEAD_STATE.customerType === "privato"
     && modalitaCalcolo === "media" && !isGuidedView();
   const first = average ? primaCardMediaLanding() : null;
+  // Stesso ordine del risultato per tutti gli ingressi; la campagna di recupero
+  // automatico resta limitata alla landing, come prima.
   riordinaBlocchiMediaLanding(Boolean(first));
-  document.body.classList.toggle("ol-landing-average-results", Boolean(first));
-  if (!first) return;
+  document.body.classList.toggle("ol-landing-average-results", Boolean(first) && percorsoMediaDirettoLanding());
+  if (!first || !percorsoMediaDirettoLanding()) return;
   document.getElementById("ol-external-average-status")?.remove();
   if (new URLSearchParams(location.search).get("ol_personalize") === "1" && !OL_LANDING_RECOVERY_RETURN_HANDLED) {
     OL_LANDING_RECOVERY_RETURN_HANDLED = true;
@@ -23673,6 +23670,8 @@ if (document.readyState === "loading") {
         attempts += 1;
         if (typeof DATI_UFFICIALI_CONFRONTO_PRONTI !== "undefined" && DATI_UFFICIALI_CONFRONTO_PRONTI) {
           btnMedi?.click();
+          const setup = document.getElementById("average-ranking-filters-setup");
+          if (setup) setup.hidden = true;
           window.setTimeout(() => {
             window.__OL_A11Y_RESULTS_PENDING__ = true;
             window.__OL_MOBILE_FAST_RESULTS_PENDING__ = true;
@@ -23963,30 +23962,28 @@ if (document.readyState === "loading") {
         }, 90);
       } else if (externalFastStart === "average") {
         const directLanding = percorsoMediaDirettoLanding();
-        if (directLanding) {
-          document.body.classList.add("ol-landing-average-loading");
-          setMobileFastMode("average", "average");
-        }
+        document.body.classList.add("ol-landing-average-loading");
+        setMobileFastMode("average", "average");
         let attempts = 0;
         const startAverageComparison = () => {
           attempts += 1;
           if (typeof DATI_UFFICIALI_CONFRONTO_PRONTI !== "undefined" && DATI_UFFICIALI_CONFRONTO_PRONTI) {
             btnMedi?.click();
+            const setup = document.getElementById("average-ranking-filters-setup");
+            if (setup) setup.hidden = true;
             window.setTimeout(() => {
-              if (directLanding) tracciaSceltaPercorsoConfronto("average", "comparison_method_choice");
+              tracciaSceltaPercorsoConfronto("average", "comparison_method_choice");
               // Il rientro esplicito alla personalizzazione non deve avviare uno scroll concorrente alla classifica.
               window.__OL_A11Y_RESULTS_PENDING__ = !(directLanding && new URLSearchParams(location.search).get("ol_personalize") === "1");
               try { window.avviaComparazioneDati?.(); }
               finally {
-                if (directLanding) {
-                  document.body.classList.remove("ol-landing-average-loading");
-                  document.getElementById("ol-external-average-status")?.remove();
-                }
+                document.body.classList.remove("ol-landing-average-loading");
+                document.getElementById("ol-external-average-status")?.remove();
               }
             }, 40);
             return;
           }
-          if (attempts === 80 || (directLanding && attempts === 1)) {
+          if (attempts === 1 || attempts === 80) {
             let status = document.getElementById("ol-external-average-status");
             if (!status) {
               status = document.createElement("p");
@@ -24001,7 +23998,7 @@ if (document.readyState === "loading") {
             window.setTimeout(startAverageComparison, 125);
             return;
           }
-          if (directLanding) document.body.classList.remove("ol-landing-average-loading");
+          document.body.classList.remove("ol-landing-average-loading");
           const status = document.getElementById("ol-external-average-status");
           if (status) status.textContent = "Il caricamento sta richiedendo più del previsto. Tocca Usa il profilo medio per riprovare senza perdere la pagina.";
           scrollFast(btnAverage || submit, "center");
