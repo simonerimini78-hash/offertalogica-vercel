@@ -4936,6 +4936,177 @@
   ],
   "offerteParziali": [
     {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "GAS_VAR_DOMESTICO_SMART_0426",
+      "codice": "028620GNVML01XXGDOMXSMAXAGEX0426",
+      "codiciAlternativi": [],
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "eligible": false,
+      "economicCompleteness": "partial",
+      "prezzo": null,
+      "prezzoParziale": null,
+      "quotaFissaAnnua": 108.0,
+      "indiceRiferimento": "psv",
+      "maggiorazioneVariabileNota": null,
+      "componentiNonValorizzate": [
+        "Costo complessivo e condizioni di applicazione non certificati"
+      ],
+      "componentiVariabiliNote": [
+        {
+          "name": "Spread materia prima CTE",
+          "value": 0.099,
+          "unit": "EUR/Smc",
+          "rankingTreatment": "detail_only"
+        }
+      ],
+      "componentiFisseNote": [
+        {
+          "name": "Quota commerciale annua lorda CTE",
+          "value": 108.0,
+          "unit": "EUR/anno",
+          "rankingTreatment": "annual_fixed_fee"
+        }
+      ],
+      "projectionRule": "componenti note separate; totale parziale non aggregato",
+      "exclusionReason": "Solo condizioni commerciali documentate. Sconti, PCS e costo complessivo non modellati; esclusa dal ranking.",
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "partners": [
+        {
+          "partnerKey": "forini",
+          "partnerLabel": "FORINI"
+        }
+      ],
+      "commercialFamily": "GAS_VAR_DOMESTICO_SMART_0426",
+      "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXSMAXAGEX0426",
+      "sourceFile": "GAS_VAR_DOM_SMART_0426.pdf",
+      "sourceHash": "36efece5d4b7df3c521e950d354e6f4a3bef25f2deb173b1ddfbb7cf26c7599b"
+    },
+    {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "GAS_VAR_DOMESTICO_GOLD_0426",
+      "codice": "028620GSVML01XXGDOMXGOLXFORX0426",
+      "codiciAlternativi": [],
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "eligible": false,
+      "economicCompleteness": "partial",
+      "prezzo": null,
+      "prezzoParziale": null,
+      "quotaFissaAnnua": 144.0,
+      "indiceRiferimento": "psv",
+      "maggiorazioneVariabileNota": null,
+      "componentiNonValorizzate": [
+        "Costo complessivo e condizioni di applicazione non certificati"
+      ],
+      "componentiVariabiliNote": [
+        {
+          "name": "Spread materia prima CTE",
+          "value": 0.06,
+          "unit": "EUR/Smc",
+          "rankingTreatment": "detail_only"
+        }
+      ],
+      "componentiFisseNote": [
+        {
+          "name": "Quota commerciale annua lorda CTE",
+          "value": 144.0,
+          "unit": "EUR/anno",
+          "rankingTreatment": "annual_fixed_fee"
+        }
+      ],
+      "projectionRule": "componenti note separate; totale parziale non aggregato",
+      "exclusionReason": "Solo condizioni commerciali documentate. Sconti, PCS e costo complessivo non modellati; esclusa dal ranking.",
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "partners": [
+        {
+          "partnerKey": "forini",
+          "partnerLabel": "FORINI"
+        }
+      ],
+      "commercialFamily": "GAS_VAR_DOMESTICO_GOLD_0426",
+      "canonicalKey": "00148360548|gas|028620GSVML01XXGDOMXGOLXFORX0426",
+      "sourceFile": "GAS_VAR_DOM_GOLD_0426.pdf",
+      "sourceHash": "c43c99f510a1e21117d35ba1dc955947034070e317061b7557b3e8098a51c4af"
+    },
+    {
+      "providerKey": "nuovenergie",
+      "providerLabel": "NUOVENERGIE SPA",
+      "fornitore": "NUOVENERGIE SPA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "SEMPLICE GAS NEXT",
+      "codice": "000535GSVML02XXSEMPLNEXT2026V107",
+      "codiciAlternativi": [],
+      "pivaVenditore": "03757680966",
+      "dataInizio": "2026-11-07",
+      "dataFine": "2026-12-06",
+      "customerType": "domestico",
+      "eligible": false,
+      "economicCompleteness": "partial",
+      "prezzo": null,
+      "prezzoParziale": null,
+      "quotaFissaAnnua": 120.0,
+      "indiceRiferimento": "psv",
+      "maggiorazioneVariabileNota": null,
+      "componentiNonValorizzate": [
+        "Costo complessivo e condizioni di applicazione non certificati"
+      ],
+      "componentiVariabiliNote": [
+        {
+          "name": "Spread materia prima CTE",
+          "value": 0.08,
+          "unit": "EUR/Smc",
+          "rankingTreatment": "detail_only"
+        }
+      ],
+      "componentiFisseNote": [
+        {
+          "name": "Quota commerciale annua lorda CTE",
+          "value": 120.0,
+          "unit": "EUR/anno",
+          "rankingTreatment": "annual_fixed_fee"
+        }
+      ],
+      "projectionRule": "componenti note separate; totale parziale non aggregato",
+      "exclusionReason": "Solo condizioni commerciali documentate. Sconti, PCS e costo complessivo non modellati; esclusa dal ranking.",
+      "sourceType": "partner_direct",
+      "partnerKey": "nuovenergie",
+      "partnerKeys": [
+        "nuovenergie"
+      ],
+      "partners": [
+        {
+          "partnerKey": "nuovenergie",
+          "partnerLabel": "NUOVENERGIE"
+        }
+      ],
+      "commercialFamily": "SEMPLICE GAS NEXT",
+      "canonicalKey": "03757680966|gas|000535GSVML02XXSEMPLNEXT2026V107",
+      "sourceFile": "1794218355526_GASCTE_SEMPLICE GAS NEXT_000535GSVML02XXSEMPLNEXT2026V107_202611041419.pdf",
+      "sourceHash": "94fa0b4b8076a15f3010908a8c25b44dde76ba6f23511475b0e1009fe81b5353"
+    },
+    {
       "providerKey": "ondapiu",
       "providerLabel": "Onda Più",
       "fornitore": "Onda Più",
@@ -5257,10 +5428,10 @@
     }
   ],
   "statistiche": {
-    "fileAttiviLetti": 56,
+    "fileAttiviLetti": 59,
     "offertePrivateAttive": 20,
     "offerteBusinessAttive": 25,
-    "offerteParzialiAttive": 4,
+    "offerteParzialiAttive": 7,
     "offerteScaduteEscluse": 7
   }
 }
