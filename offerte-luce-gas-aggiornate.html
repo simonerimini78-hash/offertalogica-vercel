@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <!-- OL catalogo e menu fornitori: UI 1.0.0 -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <script>window._iub=window._iub||[];window._iub.csConfiguration=window._iub.csConfiguration||{};window._iub.csConfiguration.floatingPreferencesButtonDisplay=false;</script>
@@ -30,7 +31,7 @@
         "name":"Offerte luce e gas aggiornate: confronto sui consumi reali",
         "url":"https://offertalogica.it/offerte-luce-gas-aggiornate.html",
         "description":"Pagina informativa per confrontare offerte luce e gas aggiornate usando consumi reali, bolletta o profilo medio.",
-        "dateModified":"2026-11-04",
+        "dateModified":"2026-11-29",
         "isPartOf":{"@id":"https://offertalogica.it/#website"},
         "publisher":{"@id":"https://offertalogica.it/#organization"},
         "inLanguage":"it-IT",
@@ -66,6 +67,10 @@
       @media(max-width:580px){.ol-breadcrumbs{padding:0 14px;margin-top:14px}}
     </style>
   <link rel="stylesheet" href="/assets/ol-mobile-journey.css?v=0.10.71">
+
+    <style id="ol-catalogo-ui">
+      .hero{padding:36px 0 24px}.hero h1{max-width:880px}.catalog-shell{padding-top:14px;padding-bottom:22px}.catalog-panel{padding:clamp(16px,3vw,28px)}.catalog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}.catalog-head p{max-width:640px}.catalog-kicker{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--primary-dark)}.catalog-meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.catalog-meta span{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:700;font-size:13px;padding:7px 11px}.catalog-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}.catalog-filters label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:800;color:var(--dark);min-width:0}.catalog-filters input,.catalog-filters select{width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;font-weight:500;color:var(--text);background:#fff;border:1px solid #94a3b8;border-radius:7px;padding:9px}.catalog-filters input:focus-visible,.catalog-filters select:focus-visible,.catalog-control:focus-visible,.catalog-card summary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.catalog-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 12px;flex-wrap:wrap}.catalog-control{font:inherit;font-weight:800;font-size:14px;border:1px solid #94a3b8;color:var(--dark);background:#fff;border-radius:7px;padding:9px 15px;min-height:44px;cursor:pointer}.catalog-control:disabled{opacity:.45;cursor:default}.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.catalog-card{background:#fff;border:1px solid #dbe4ee;border-radius:10px;padding:16px;min-width:0;overflow-wrap:anywhere}.catalog-card h3{font-size:16px;margin:6px 0 10px;line-height:1.35}.catalog-provider{font-weight:900;color:#14532d;font-size:14px}.catalog-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.catalog-tag{font-size:12px;background:#f1f5f9;border-radius:5px;padding:3px 7px;font-weight:700;color:#334155}.catalog-tag.partial{background:#fff7ed;color:#9a3412}.catalog-economics{display:grid;gap:9px;padding:10px 0;border-top:1px solid #e2e8f0}.catalog-economics p{margin:0;font-size:14px}.catalog-economics strong{color:var(--text)}.catalog-card details{border-top:1px solid #e2e8f0;padding-top:9px;margin-top:7px;font-size:13px;color:var(--muted)}.catalog-card summary{cursor:pointer;font-weight:800;color:var(--dark);min-height:32px}.catalog-card details ul{padding-left:17px;gap:3px;display:grid}.catalog-card details li{font-size:13px}.catalog-pagination{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:18px}.catalog-empty{grid-column:1/-1;padding:24px;border:1px dashed #cbd5e1;border-radius:8px;text-align:center}.catalog-note{font-size:13px!important;color:var(--muted)}.catalog-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.catalog-links a{font-weight:700;color:#14532d}.catalog-panel [hidden]{display:none!important}@media(max-width:700px){.catalog-grid,.catalog-filters{grid-template-columns:1fr}.catalog-shell{padding-top:10px}.catalog-panel{padding:14px}.catalog-card{padding:14px}.catalog-meta span{font-size:12px}.catalog-toolbar{margin:12px 0}.hero{padding:28px 0 18px}}
+    </style>
 </head>
 <body class="ol-offers-page">
 <a class="skip-link" href="#main-content">Vai al contenuto principale</a>
@@ -83,7 +88,7 @@
 
   <div class="ol-fast-entry-options">
     <div class="ol-fast-entry-card ol-fast-entry-card-average" data-choice="profilo">
-      <a class="ol-fast-entry-option is-recommended" href="/?landing=0&amp;from=offerte-aggiornate-profilo&amp;compare_start=average">
+      <a class="ol-fast-entry-option is-recommended" href="/?landing=0&amp;from=offerte-aggiornate-profilo&amp;compare_start=average#mobile-fast-start">
         <strong>Vedi subito le offerte</strong>
         <small>Offerte su profilo medio</small>
       </a>
@@ -127,14 +132,30 @@
   <div class="ol-fast-entry-help" data-ol-fast-entry-help hidden role="status" aria-live="polite"></div>
   <p style="margin:12px auto 0;max-width:820px;text-align:center;color:#64748b;font-size:13px">Hai già una bolletta emessa e vuoi sapere quanto sarebbe costata con un’altra offerta disponibile nello stesso periodo? Usa il <a href="/simulatore-bolletta.html"><strong>confronto storico della bolletta</strong></a>.</p>
 </section>
-<div class="notice" id="arera-update-note"><strong>Dati ARERA aggiornati al 04/11/2026.</strong> Il calcolatore usa 585 offerte censite nel file aggiornato e ricalcola la convenienza sul profilo inserito.</div>
+<div class="notice" id="arera-update-note"><strong>Dati ARERA aggiornati al 29/11/2026.</strong> Il calcolatore usa 609 offerte censite nel file aggiornato e ricalcola la convenienza sul profilo inserito.</div>
 </div>
-<div class="shell layout"><aside class="toc" aria-label="Indice pagina"><strong>In questa pagina</strong><a href="#criterio">Perche non esiste una migliore assoluta</a><a href="#attivabili">Partner attivabili online</a><a href="#consulente">Offerte da verificare</a><a href="#radar">Fornitori monitorati</a><a href="#metodo">Metodo e limiti</a><a href="#approfondimenti">Approfondimenti</a><a href="#calcola">Sul tuo profilo</a></aside>
+<div class="shell catalog-shell"><section class="panel catalog-panel" id="attivabili" aria-labelledby="catalog-title">
+  <div class="catalog-head"><div><div class="catalog-kicker">Catalogo OffertaLogica</div><h2 id="catalog-title">Cerca le offerte per fornitore</h2><p>Esplora le offerte ARERA e le CTE Partner, per casa o impresa. I corrispettivi riportati non sono una stima della bolletta né una classifica.</p></div><a class="button primary" href="/?landing=0&amp;from=offerte-aggiornate-profilo&amp;compare_start=average#mobile-fast-start">Confronta sui tuoi consumi</a></div>
+  <div class="catalog-meta" id="catalog-meta" aria-live="polite"><span>Caricamento cataloghi…</span></div>
+  <div class="catalog-filters" aria-label="Filtri catalogo">
+    <label>Fornitore<select id="catalog-provider"><option value="">Tutti i fornitori</option></select></label>
+    <label>Cerca per nome o codice<input id="catalog-search" type="search" placeholder="Es. Forini, MET, offerta…" autocomplete="off"></label>
+    <label>Fornitura<select id="catalog-commodity"><option value="">Luce e gas</option><option value="luce">Luce</option><option value="gas">Gas</option><option value="dual">Dual luce e gas</option></select></label>
+    <label>Cliente<select id="catalog-customer"><option value="">Privati e aziende</option><option value="privato">Privati</option><option value="business">Aziende / altri usi</option></select></label>
+    <label>Tariffa<select id="catalog-type"><option value="">Fisso e variabile</option><option value="fisso">Prezzo fisso</option><option value="variabile">Prezzo variabile</option></select></label>
+    <label>Catalogo<select id="catalog-source"><option value="">ARERA e Partner</option><option value="arera">ARERA</option><option value="partner">CTE Partner</option><option value="partial">CTE Partner da verificare</option></select></label>
+  </div>
+  <div class="catalog-toolbar"><p id="catalog-count" role="status" aria-live="polite">Caricamento offerte…</p><button class="catalog-control" type="button" id="catalog-reset">Azzera filtri</button></div>
+  <p class="catalog-note" id="catalog-warning" role="status" hidden></p>
+  <div class="catalog-grid" id="catalog-results"></div>
+  <div class="catalog-pagination" id="catalog-pagination" hidden><button class="catalog-control" type="button" id="catalog-prev">Precedente</button><span id="catalog-page"></span><button class="catalog-control" type="button" id="catalog-next">Successiva</button></div>
+  <noscript><p>Per consultare il catalogo dinamico abilita JavaScript. Puoi utilizzare il calcolatore dalla homepage.</p></noscript>
+</section></div>
+<div class="shell layout"><aside class="toc" aria-label="Indice pagina"><strong>In questa pagina</strong><a href="#criterio">Perche non esiste una migliore assoluta</a><a href="#attivabili">Catalogo offerte</a><a href="#consulente">Offerte Partner</a><a href="#radar">Tutti i fornitori</a><a href="#metodo">Metodo e limiti</a><a href="#approfondimenti">Approfondimenti</a><a href="#calcola">Sul tuo profilo</a></aside>
 <div class="content">
 <section class="panel" id="criterio"><h2>Il criterio corretto: migliore per quale profilo?</h2><p>Una tariffa con prezzo energia basso puo diventare meno conveniente se ha quote fisse alte e consumi ridotti. Al contrario, una quota fissa piu alta puo pesare meno su consumi elevati. Per questo OffertaLogica non tratta le offerte come una classifica fissa: le ricalcola sul profilo dell'utente.</p><div class="grid-3" style="margin-top:14px"><div class="mini-card"><span class="badge">Consumi</span><strong>kWh e Smc cambiano il risultato</strong><p>Lo stesso prezzo unitario produce effetti diversi su famiglie, seconde case, riscaldamento autonomo o consumi bassi.</p></div><div class="mini-card"><span class="badge blue">Tipo offerta</span><strong>Fisso e variabile non sono equivalenti</strong><p>Il fisso protegge dal cambiamento del prezzo, il variabile segue indici e spread. Il confronto deve tenerli separati.</p></div><div class="mini-card"><span class="badge orange">Quote fisse</span><strong>Non conta solo il prezzo al kWh</strong><p>La quota vendita annua puo spostare la convenienza, soprattutto quando i consumi sono contenuti.</p></div></div></section>
-<section class="panel" id="attivabili"><h2>Partner attivabili online monitorati</h2><p>Queste sono proposte attivabili online che OffertaLogica tiene sotto osservazione. Non sono dichiarate come migliori in assoluto: il calcolatore le confronta con i consumi reali dell'utente e le mostra solo quando sono coerenti con il profilo selezionato.</p><div class="table-wrap"><table><thead><tr><th>Fornitore</th><th>Offerta</th><th>Tipo</th><th>Fornitura</th><th>Luce</th><th>Gas</th><th>Quote fisse</th><th>Aggiornamento</th></tr></thead><tbody id="online-offers"><tr><td colspan="8" class="loading">Caricamento dati offerte...</td></tr></tbody></table></div></section>
-<section class="panel" id="consulente"><h2>Offerte monitorate e da verificare</h2><p>Questa tabella include offerte che richiedono una verifica consulenziale o una destinazione commerciale ancora da definire. Le offerte partner direttamente attivabili restano nella tabella dedicata ai partner online.</p><div class="table-wrap"><table><thead><tr><th>Fornitore</th><th>Offerta</th><th>Tipo</th><th>Fornitura</th><th>Luce</th><th>Gas</th><th>Stato</th><th>Aggiornamento</th></tr></thead><tbody id="consultant-offers"><tr><td colspan="8" class="loading">Caricamento dati offerte...</td></tr></tbody></table></div></section>
-<section class="panel" id="radar"><h2>Fornitori monitorati</h2><p>OffertaLogica osserva anche fornitori che possono risultare interessanti per specifici profili di consumo. La presenza in questa sezione non significa che siano sempre i piu convenienti: il confronto reale va calcolato sui dati dell'utente.</p><div class="grid-3" style="margin-top:14px"><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/eon.html">E.ON Energia</a></strong><p>Fornitore monitorato nel confronto luce e gas: la convenienza va verificata sui consumi reali dell'utente.</p></div><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/alperia.html">Alperia</a></strong><p>Fornitore partner con offerte fisse e variabili: il calcolo reale dipende da consumi e profilo di fornitura.</p></div><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/octopus.html">Octopus Energy</a></strong><p>Fornitore monitorato tra le proposte attivabili online e da confrontare sui consumi reali.</p></div><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/a2a.html">A2A Energia</a></strong><p>Fornitore partner nel radar OffertaLogica, con convenienza da verificare sul profilo dell'utente.</p></div><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/enel.html">Enel Energia</a></strong><p>Fornitore attivabile online: il calcolatore lo confronta con le alternative aggiornate.</p></div><div class="mini-card"><span class="badge">Partner attivabile</span><strong><a href="/fornitori/plenitude.html">Eni Plenitude</a></strong><p>Fornitore partner con offerte monitorate nel confronto luce e gas di OffertaLogica.</p></div><div class="mini-card"><span class="badge">Nel confronto</span><strong>Dolomiti Energia</strong><p>Fornitore presente tra le proposte da valutare, con offerte utili per confronti a prezzo fisso e variabile.</p></div><div class="mini-card"><span class="badge blue">Da monitorare</span><strong>Acea Energia</strong><p>Fornitore monitorato perche alcune proposte possono essere rilevanti in base al profilo di consumo.</p></div><div class="mini-card"><span class="badge orange">Candidato</span><strong>Lene</strong><p>Fornitore in osservazione: prima di inserirlo stabilmente nel confronto servono dati completi e verificabili.</p></div></div></section>
+<section class="panel" id="consulente"><h2>Offerte Partner e consulenza</h2><p>Le CTE Partner provengono dal catalogo dedicato. Le offerte parziali mostrano soltanto le componenti documentate e richiedono una verifica prima del confronto economico completo. La presenza nel catalogo non garantisce l'attivazione online né l'inclusione nella classifica. Le offerte business seguono le regole del confronto aziendale.</p><p><a href="#attivabili"><strong>Consulta le offerte nel catalogo</strong></a>.</p></section>
+<section class="panel" id="radar"><h2>Tutti i fornitori disponibili</h2><p>Elenco aggiornato dai cataloghi, senza duplicati per fornitore. Seleziona un nome per vedere le sue offerte.</p><div class="catalog-links" id="catalog-provider-links" aria-label="Fornitori disponibili"></div><h3>Guide ai fornitori</h3><div class="catalog-links"><a href="/fornitori/eon.html">E.ON Energia</a><a href="/fornitori/alperia.html">Alperia</a><a href="/fornitori/octopus.html">Octopus Energy</a><a href="/fornitori/a2a.html">A2A Energia</a><a href="/fornitori/enel.html">Enel Energia</a><a href="/fornitori/plenitude.html">Eni Plenitude</a></div></section>
 <section class="panel method" id="metodo"><h2>Metodo e limiti del confronto</h2><ul><li>Le tabelle non sostituiscono il calcolatore: servono a orientare l'utente prima del confronto personalizzato sui suoi consumi.</li><li>La convenienza reale dipende da consumi annui, potenza, zona, prezzo fisso o variabile, fornitura dual/separata e quote fisse.</li><li>Per offerte variabili, indici e spread possono cambiare nel tempo: il risultato va sempre ricalcolato.</li><li>Le condizioni ufficiali del fornitore, scheda sintetica e contratto prevalgono sempre sulla stima informativa.</li></ul></section>
 <section class="panel" id="approfondimenti"><h2>Approfondimenti per leggere meglio le offerte</h2><p>Per interpretare correttamente prezzo, formula e passaggio a un nuovo venditore, puoi approfondire i tre elementi che incidono più spesso sul confronto.</p><div class="grid-3" style="margin-top:14px"><div class="mini-card"><strong><a href="/prezzo-fisso-o-variabile-luce-gas.html">Prezzo fisso o variabile</a></strong><p>Come cambiano prevedibilità, durata delle condizioni e confronto del costo annuo.</p></div><div class="mini-card"><strong><a href="/pun-psv-spread-luce-gas.html">PUN, PSV e spread</a></strong><p>Come leggere le formule indicizzate e separare indice, spread e quote fisse.</p></div><div class="mini-card"><strong><a href="/come-cambiare-fornitore-luce-gas.html">Cambiare fornitore</a></strong><p>Cosa verificare prima del cambio e quali informazioni servono per confrontare correttamente.</p></div><div class="mini-card"><strong><a href="/energia-aziende-agricole.html">Energia per aziende agricole</a></strong><p>Consumi, potenza, fasce, prezzo e quota fissa: come leggere il costo energetico di un'attività agricola prima del confronto.</p></div></div><p style="margin-top:14px">Se hai consumi ridotti, approfondisci anche <a href="/quota-fissa-luce-gas-consumi-bassi.html"><strong>come incide la quota fissa luce e gas</strong></a>: può cambiare il risultato anche quando il prezzo per kWh o Smc sembra conveniente.</p></section>
 <section class="cta" id="calcola"><div><h2>Scopri cosa conviene davvero sul tuo profilo.</h2><p>Inserisci i consumi o carica la bolletta: OffertaLogica confronta le offerte sul tuo profilo e segnala anche quando il cambio non sembra conveniente.</p></div><a class="button primary" href="#confronto-rapido">Scopri quanto puoi risparmiare</a></section>
@@ -145,56 +166,118 @@
         <a href="/articoli.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:9px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800">OffertaLogica Informa</a>
     </nav>
 </footer>
+
 <script>
-    const formatter = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 4 });
-    function formatNumber(value,suffix){const number=Number(value);if(!Number.isFinite(number)||number<=0)return "n.d.";return formatter.format(number)+" "+suffix;}
-    function finiteNumberOrNull(value){if(value===null||value===undefined||value==="")return null;const number=Number(value);return Number.isFinite(number)?number:null;}
-    function formulaSpread(commodity,economics){const formula=commodity&&commodity.formula?commodity.formula:{},provenance=commodity&&commodity.provenienzaPrezzo&&typeof commodity.provenienzaPrezzo==="object"?commodity.provenienzaPrezzo:{};let spread=finiteNumberOrNull(formula.spread);if(spread===null)spread=finiteNumberOrNull(economics.spread);if(spread===null&&(provenance.indiceApplicato||String(provenance.ruolo||"").includes("spread")))spread=finiteNumberOrNull(provenance.valore);if(spread===null&&commodity&&commodity.qualitaPrezzo==="indice_piu_spread_semantico"){const price=finiteNumberOrNull(commodity.prezzo),indexValue=finiteNumberOrNull(provenance.valoreIndice);if(price!==null&&indexValue!==null)spread=price-indexValue;}return spread;}
-    function formatFormula(commodity,suffix){if(!commodity)return "n.d.";const economics=commodity.dettagliTecnici&&commodity.dettagliTecnici.economics?commodity.dettagliTecnici.economics:{},provenance=commodity.provenienzaPrezzo&&typeof commodity.provenienzaPrezzo==="object"?commodity.provenienzaPrezzo:{},indice=commodity.formula&&commodity.formula.indice?commodity.formula.indice:(commodity.indiceRiferimento||economics.indexName||provenance.indiceApplicato||"");if(!indice)return "";const spread=formulaSpread(commodity,economics),spreadText=spread===null?" + spread n.d.":" + "+formatter.format(spread)+(suffix?" "+suffix:""),capValue=finiteNumberOrNull(economics.cap&&economics.cap.value),cap=economics.cap&&economics.cap.enabled&&capValue!==null?" (cap "+formatter.format(capValue)+(suffix?" "+suffix:"")+")":"";return String(indice).toUpperCase()+spreadText+cap;}
-    function formatCommodity(commodity,suffix){const formula=formatFormula(commodity,suffix);if(formula)return formula;return formatNumber(commodity&&(commodity.prezzoVariabile??commodity.prezzo),suffix);}
-    function formatFixed(offer){const luce=Number(offer&&offer.luce&&offer.luce.quotaFissaAnnua);const gas=Number(offer&&offer.gas&&offer.gas.quotaFissaAnnua);const values=[];if(Number.isFinite(luce))values.push("luce "+luce.toLocaleString("it-IT",{maximumFractionDigits:2})+" euro/anno");if(Number.isFinite(gas))values.push("gas "+gas.toLocaleString("it-IT",{maximumFractionDigits:2})+" euro/anno");return values.length?values.join("<br>"):"n.d.";}
-    function statusLabel(offer){const status=offer.destinationStatus||"";if(status==="attiva")return "Attivabile online";if(status==="da_contattare")return "Richiede consulente";if(status==="in_attesa_approvazione")return "In attesa accordo";if(status==="da_cercare")return "Destinazione da definire";if(status==="partner_direct")return "CTE partner verificata";return status||"Da verificare";}
-    function offerRow(offer,includeFixed){
-      const provider=escapeHtml(offer.provider||"n.d."), name=escapeHtml(offer.nome||"n.d."),type=escapeHtml(offer.tipo||"n.d."),supply=escapeHtml(offer.fornitura||"n.d.");
-      const overview='<strong class="ol-offer-desktop-provider">'+provider+'</strong><button type="button" class="ol-offer-toggle" aria-expanded="false"><span class="ol-offer-toggle-provider">'+provider+'</span><span class="ol-offer-toggle-name">'+name+'</span><span class="ol-offer-toggle-tags">'+type+' · '+supply+'</span><span class="ol-offer-toggle-more" aria-hidden="true">Mostra dettagli <span class="ol-offer-toggle-chevron">⌄</span></span></button>';
-      const cells=["<td>"+overview+"</td>","<td>"+name+"</td>","<td>"+type+"</td>","<td>"+supply+"</td>","<td>"+formatCommodity(offer.luce,"euro/kWh")+"</td>","<td>"+formatCommodity(offer.gas,"euro/Smc")+"</td>"];
-      if(includeFixed){cells.push("<td>"+formatFixed(offer)+"</td>");}else{cells.push("<td>"+escapeHtml(statusLabel(offer))+"</td>");}
-      cells.push("<td>"+escapeHtml(offer.aggiornataIl||"n.d.")+"</td>");
-      return '<tr class="ol-offer-compact">'+cells.join("")+"</tr>";
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('it-IT',{maximumFractionDigits:6});
+  const money = new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cmp = (a,b) => String(a).localeCompare(String(b),'it',{sensitivity:'base'});
+  const norm = x => String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const text = x => String(x??'').trim();
+  const num = x => x===null||x===undefined||x===''?null:(Number.isFinite(Number(x))?Number(x):null);
+  const rows = (d,k) => Array.isArray(d?.[k])?d[k]:[];
+  const key = x => norm(x)==='tate'?'eni':norm(x);
+  const code = x => text(x).toUpperCase();
+  const date = x => {const t=text(x), iso=t.match(/^(\d{4})-(\d{2})-(\d{2})/),it=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return iso?`${iso[1]}-${iso[2]}-${iso[3]}`:it?`${it[3]}-${it[2]}-${it[1]}`:'';};
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const dateIt = x => date(x).split('-').reverse().join('/');
+  const active = r => {const start=date(r.dataInizio),end=date(r.dataFine);return (!start||start<=today)&&(!end||end>=today);};
+  const h=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+  let all=[], page=1;const pageSize=24;
+  const fields=['catalog-provider','catalog-search','catalog-commodity','catalog-customer','catalog-type','catalog-source'];
+  function prepare(arera,partner){
+    const seen=new Set(), areraCodes=new Set(),out=[];
+    function add(r,source,partial,customer,dual){
+      if(!r||typeof r!=='object'||!active(r))return;
+      const provider=key(r.providerKey),name=text(r.nome),id=code(r.codice),commodity=dual?'dual':r.commodity;
+      if(!provider||!name||!id||!['luce','gas','dual'].includes(commodity))return;
+      const unique=commodity+'|'+id;
+      if(seen.has(unique)||source==='partner'&&areraCodes.has(unique))return;
+      seen.add(unique);
+      if(source==='arera'){
+        areraCodes.add(unique);
+        if(dual){for(const c of ['luce','gas']){const child=code(r[c]?.codice||r[c==='luce'?'codiceOffertaLuce':'codiceOffertaGas']);if(child)areraCodes.add(c+'|'+child);}}
+      }
+      out.push({row:r,provider,label:provider==='eni'?'Plenitude':text(r.providerLabel||r.fornitore||provider),name,id,commodity,source,partial:partial||r.economicCompleteness==='partial'||r.eligible===false,customer:norm(r.customerType)==='business'?'business':customer,type:text(r.tipo)});
     }
-    document.addEventListener("click",function(event){
-      const toggle=event.target.closest&&event.target.closest(".ol-offer-toggle");
-      if(!toggle)return;
-      const row=toggle.closest("tr.ol-offer-compact");
-      if(!row)return;
-      const expanded=row.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded",String(expanded));
-      const more=toggle.querySelector(".ol-offer-toggle-more");
-      if(more)more.innerHTML=expanded?'Nascondi dettagli <span class="ol-offer-toggle-chevron">⌃</span>':'Mostra dettagli <span class="ol-offer-toggle-chevron">⌄</span>';
-    });
-    function escapeHtml(value){return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
-    function sortOffers(a,b){const scoreA=Number(a.totalScore),scoreB=Number(b.totalScore);if(Number.isFinite(scoreA)&&Number.isFinite(scoreB)&&scoreA!==scoreB)return scoreA-scoreB;return String(a.provider||"").localeCompare(String(b.provider||""),"it")||String(a.tipo||"").localeCompare(String(b.tipo||""),"it")||String(a.nome||"").localeCompare(String(b.nome||""),"it");}
-    function providerKey(value){const normalized=String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(normalized.includes("greenius"))return "greenius";if(normalized.includes("plenitude")||normalized.includes("eni"))return "eni";if(normalized.includes("e.on")||normalized.includes("eon"))return "eon";if(normalized.includes("enel"))return "enel";if(normalized.includes("alperia"))return "alperia";if(normalized.includes("octopus"))return "octopus";if(normalized.includes("a2a"))return "a2a";if(normalized.includes("dolomiti"))return "dolomiti";if(normalized.includes("acea"))return "acea";if(normalized.includes("nen"))return "nen";if(normalized.includes("edison"))return "edison";if(normalized.includes("sorgenia"))return "sorgenia";if(normalized.includes("magis"))return "magis";if(normalized.includes("e.co")||normalized.includes("energia corrente"))return "eco";if(normalized.includes("axpo"))return "axpo";if(normalized.includes("engie"))return "engie";if(normalized.includes("iren"))return "iren";if(normalized.includes("pulsee"))return "pulsee";if(normalized.includes("vivi"))return "vivi";if(normalized.includes("hera"))return "hera";return normalized.replace(/[^a-z0-9]+/g,"");}
-    function areraScore(row){if(!row)return 999999;const score=Number(row&&row.score);if(Number.isFinite(score))return score;const price=Number(row&&row.prezzo),fixed=Number(row&&row.quotaFissaAnnua);return (Number.isFinite(price)?price*10000:999999)+(Number.isFinite(fixed)?fixed:999999);}
-    function testoFornitoreNormalizzato(value){return String(value||"").toLowerCase().replace(/&/g," e ").replace(/[^a-z0-9.]+/g," ").replace(/\s+/g," ").trim();}
-    const PROVIDER_MATCHERS_SEO=[["a2a",["a2a"]],["acea",["acea"]],["alperia",["alperia"]],["axpo",["axpo"]],["dolomiti",["dolomiti"]],["eco",["e co","e.co","eco energia","energia corrente"]],["eon",["e on","e.on","eon"]],["edison",["edison"]],["enel",["enel"]],["eni",["eni","plenitude"]],["engie",["engie"]],["hera",["hera","heracomm"]],["iren",["iren"]],["lene",["lene"]],["magis",["magis"]],["nen",["nen","nen energia"]],["octopus",["octopus"]],["pulsee",["pulsee"]],["segnoverde",["segnoverde","segno verde","sogno verde"]],["sorgenia",["sorgenia"]],["vivi",["vivi energia","vivi"]],["greenius",["greenius"]]];
-    function providerMenzionatoDaNomeOfferta(nome){const normalized=testoFornitoreNormalizzato(nome);if(!normalized)return "";const exact=PROVIDER_MATCHERS_SEO.find(([key])=>normalized===key);if(exact)return exact[0];const match=PROVIDER_MATCHERS_SEO.find(([,aliases])=>aliases.some(alias=>normalized.includes(alias)));return match?match[0]:"";}
-    function isBrandCompatible(offer,key){const mentioned=providerMenzionatoDaNomeOfferta(offer&&offer.nome);return !mentioned||mentioned===key;}
-    function bestAreraOffer(areraOffers,key,commodity,tipo){return areraOffers.filter(offer=>(offer.providerKey||providerKey(offer.providerLabel||offer.fornitore))===key).filter(offer=>offer.commodity===commodity).filter(offer=>!tipo||offer.tipo===tipo).filter(offer=>Number(offer.prezzo)>0).filter(offer=>isBrandCompatible(offer,key)).sort((a,b)=>areraScore(a)-areraScore(b)||String(a.nome||"").localeCompare(String(b.nome||""),"it"))[0]||null;}
-    function recordFromArera(luce,gas,options){const first=luce||gas||{},second=gas||luce||{},tipo=options.tipo||first.tipo||second.tipo||"n.d.",provider=options.provider||first.providerLabel||second.providerLabel||first.fornitore||second.fornitore||"n.d.",luceName=luce&&luce.nome?luce.nome:"",gasName=gas&&gas.nome?gas.nome:"",sameName=luceName&&gasName&&luceName.toLowerCase()===gasName.toLowerCase(),nome=options.nome||(sameName?luceName:[luceName,gasName].filter(Boolean).join(" + "))||"Offerta aggiornata ARERA";return {provider,nome,tipo,fornitura:options.fornitura||(luce&&gas?"luce e gas":(luce?"luce":"gas")),luce,gas,destinationStatus:options.destinationStatus||"da_contattare",aggiornataIl:options.aggiornataIl||"",totalScore:areraScore(luce)+areraScore(gas)};}
-    function buildOnlineOffers(areraOffers,commercialOffers,areraDate){return commercialOffers.filter(offer=>offer.destinationStatus==="attiva").map(offer=>{const key=providerKey(offer.provider),tipo=offer.tipo||"",luce=bestAreraOffer(areraOffers,key,"luce",tipo),gas=bestAreraOffer(areraOffers,key,"gas",tipo);if(!luce&&!gas)return null;return recordFromArera(luce,gas,{provider:offer.provider,tipo,fornitura:offer.fornitura,destinationStatus:"attiva",aggiornataIl:areraDate});}).filter(Boolean).sort(sortOffers);}
-    function buildConsultantOffers(areraOffers,commercialOffers,areraDate){const activeKeys=new Set(commercialOffers.filter(offer=>offer.destinationStatus==="attiva").map(offer=>providerKey(offer.provider))),preferredKeys=["dolomiti","acea","nen","edison","sorgenia","magis","eco","axpo","engie","iren","pulsee","vivi","hera"],rows=[];preferredKeys.forEach(key=>{if(activeKeys.has(key))return;["fisso","variabile"].forEach(tipo=>{const luce=bestAreraOffer(areraOffers,key,"luce",tipo),gas=bestAreraOffer(areraOffers,key,"gas",tipo);if(!luce&&!gas)return;rows.push(recordFromArera(luce,gas,{tipo,destinationStatus:"da_contattare",aggiornataIl:areraDate}));});});return rows.sort(sortOffers).slice(0,12);}
-    function offerCodes(offer){return [offer&&offer.luce&&offer.luce.codice,offer&&offer.gas&&offer.gas.codice].filter(Boolean);}
-    function partnerCanonicalKey(row){const explicit=String(row&&row.canonicalKey||"").trim();if(explicit)return explicit;const piva=String(row&&row.pivaVenditore||"").trim(),commodity=String(row&&row.commodity||"").trim(),code=String(row&&row.codice||"").trim();return [piva,commodity,code].join("|");}
-    function referenceCommodityScore(row,commodity){if(!row)return 0;const price=finiteNumberOrNull(row.prezzoVariabile??row.prezzo),fixed=finiteNumberOrNull(row.quotaFissaAnnua),consumption=commodity==="gas"?1400:2700;if(price===null)return Number.POSITIVE_INFINITY;return price*consumption+(fixed===null?0:fixed);}
-    function partnerRecordScore(record){const luce=record&&record.luce?referenceCommodityScore(record.luce,"luce"):0,gas=record&&record.gas?referenceCommodityScore(record.gas,"gas"):0;return luce+gas;}
-    function buildPartnerDirectOffers(areraOffers,partnerOffers,partnerDate){const areraByCode=new Map(areraOffers.filter(row=>row&&row.codice).map(row=>[String(row.codice),row])),seen=new Set(),groups=new Map();partnerOffers.forEach(row=>{if(!row||row.customerType==="business")return;const canonical=partnerCanonicalKey(row);if(!canonical||seen.has(canonical))return;seen.add(canonical);const provider=row.providerKey||providerKey(row.providerLabel||row.fornitore),family=String(row.commercialFamily||row.nome||row.codice||canonical).trim().toLowerCase(),tipo=String(row.tipo||"").trim();const groupKey=[provider,tipo,family].join("|");const group=groups.get(groupKey)||{provider,tipo,family,label:row.providerLabel||row.fornitore||provider,luce:[],gas:[]};group[row.commodity==="gas"?"gas":"luce"].push(row);groups.set(groupKey,group);});const candidates=[];groups.forEach(group=>{const resolve=(items)=>items.map(row=>areraByCode.get(String(row.codice||""))||row).sort((a,b)=>referenceCommodityScore(a,a.commodity||"luce")-referenceCommodityScore(b,b.commodity||"luce"))[0]||null,luce=resolve(group.luce),gas=resolve(group.gas);if(!luce&&!gas)return;const record=recordFromArera(luce,gas,{provider:group.label,tipo:group.tipo,fornitura:luce&&gas?"luce e gas":(luce?"luce":"gas"),destinationStatus:"attiva",aggiornataIl:partnerDate||""});record.totalScore=partnerRecordScore(record);candidates.push(record);});const completeTypes=new Set(candidates.filter(row=>row.luce&&row.gas).map(row=>providerKey(row.provider)+"|"+row.tipo)),best=new Map();candidates.forEach(row=>{const key=providerKey(row.provider)+"|"+row.tipo;if(completeTypes.has(key)&&!(row.luce&&row.gas))return;const current=best.get(key);if(!current||partnerRecordScore(row)<partnerRecordScore(current))best.set(key,row);});return [...best.values()].sort(sortOffers);}
-    function mergeWithoutDuplicateCodes(baseRows,extraRows){const used=new Set(baseRows.flatMap(offerCodes));const merged=[...baseRows];extraRows.forEach(row=>{const codes=offerCodes(row);if(codes.length&&codes.some(code=>used.has(code)))return;merged.push(row);codes.forEach(code=>used.add(code));});return merged;}
-    function formatDateIt(value){if(!value)return "";const date=new Date(value+"T00:00:00");if(Number.isNaN(date.getTime()))return "";return date.toLocaleDateString("it-IT",{day:"2-digit",month:"long",year:"numeric"});}
-    async function loadAreraMeta(){const note=document.getElementById("arera-update-note");if(!note)return;try{const response=await fetch("/data/offerte-arera-menu.json",{cache:"no-store"});if(!response.ok)throw new Error("Dati ARERA non disponibili");const data=await response.json(),updated=formatDateIt(data.aggiornatoIl),count=Array.isArray(data.offerte)?data.offerte.length:0;if(updated)note.innerHTML="<strong>Dati ARERA aggiornati al "+escapeHtml(updated)+".</strong> Il calcolatore usa "+escapeHtml(String(count||"le"))+" offerte censite nel file aggiornato e ricalcola la convenienza sul profilo inserito.";}catch(error){note.innerHTML="<strong>Offerte e prezzi non sono statici.</strong> Il calcolatore usa l'ultimo riferimento ARERA disponibile nel sistema e ricalcola la convenienza sul profilo inserito.";}}
-    async function loadOffers(){const onlineTarget=document.getElementById("online-offers"),consultantTarget=document.getElementById("consultant-offers");try{const [areraResponse,commercialResponse,partnerResponse]=await Promise.all([fetch("/data/offerte-arera-menu.json",{cache:"no-store"}),fetch("/data/offerte-proposte.json",{cache:"no-store"}),fetch("/data/offerte-partner.json",{cache:"no-store"}).catch(()=>null)]);if(!areraResponse.ok)throw new Error("Dati ARERA non disponibili");if(!commercialResponse.ok)throw new Error("Dati partner non disponibili");const areraData=await areraResponse.json(),commercialData=await commercialResponse.json(),partnerData=partnerResponse&&partnerResponse.ok?await partnerResponse.json():{},areraOffers=Array.isArray(areraData.offerte)?areraData.offerte:[],commercialOffers=Array.isArray(commercialData.offerte)?commercialData.offerte:[],partnerOffers=Array.isArray(partnerData.offerte)?partnerData.offerte:[],areraDate=areraData.aggiornatoIl||"",partnerDate=partnerData.aggiornatoIl||areraDate,onlineBase=buildOnlineOffers(areraOffers,commercialOffers,areraDate),partnerRows=buildPartnerDirectOffers(areraOffers,partnerOffers,partnerDate),online=mergeWithoutDuplicateCodes(onlineBase,partnerRows).sort(sortOffers),onlineCodes=new Set(online.flatMap(offerCodes)),consultantBase=buildConsultantOffers(areraOffers,commercialOffers,areraDate),consultant=consultantBase.filter(row=>!offerCodes(row).some(code=>onlineCodes.has(code)));onlineTarget.innerHTML=online.length?online.map(offer=>offerRow(offer,true)).join(""):'<tr><td colspan="8">Nessuna offerta attivabile online censita.</td></tr>';consultantTarget.innerHTML=consultant.length?consultant.map(offer=>offerRow(offer,false)).join(""):'<tr><td colspan="8">Nessuna offerta monitorata disponibile.</td></tr>';}catch(error){const message='<tr><td colspan="8">Le offerte non sono disponibili in questo momento. Riprova piu tardi o usa il calcolatore.</td></tr>';onlineTarget.innerHTML=message;consultantTarget.innerHTML=message;}}
-    loadAreraMeta();loadOffers();
+    for(const [k,customer,dual] of [['offerte','privato',false],['offerteBusiness','business',false],['offerteDual','privato',true],['offerteDualBusiness','business',true]])rows(arera,k).forEach(r=>add(r,'arera',false,customer,dual));
+    rows(partner,'offerte').forEach(r=>add(r,'partner',false,'privato',false));
+    rows(partner,'offerteBusiness').forEach(r=>add(r,'partner',false,'business',false));
+    rows(partner,'offerteParziali').forEach(r=>add(r,'partner',true,'privato',false));
+    return out.sort((a,b)=>cmp(a.label,b.label)||cmp(a.name,b.name)||cmp(a.id,b.id));
+  }
+  function displayEconomics(parent,r,c,partial){
+    if(!r)return;
+    const unit=c==='gas'?'€/Smc':'€/kWh', label=c==='gas'?'Gas':'Luce';
+    const wrap=h('div',undefined,'catalog-economics');
+    const p=h('p');p.append(h('strong',label+' · '));
+    const e=r.dettagliTecnici?.economics||{}, f=r.formula||{}, provenance=r.provenienzaPrezzo||{};
+    const index=text(r.indiceRiferimento||f.indice||e.indexName||provenance.indiceApplicato).toUpperCase();
+    let spread=num(f.spread??e.spread);
+    if(spread===null&&r.qualitaPrezzo==='indice_piu_spread_semantico'&&num(r.prezzo)!==null&&num(provenance.valoreIndice)!==null)spread=num(r.prezzo)-num(provenance.valoreIndice);
+    const price=num(r.prezzo??r.prezzoVariabile);
+    if(partial){p.append(document.createTextNode(index?'Indice '+index+' · componenti documentate':'Condizioni parziali documentate'));}
+    else if(r.tipo==='variabile'&&index&&spread!==null){p.append(document.createTextNode(index+(spread<0?' − ':' + ')+fmt.format(Math.abs(spread))+' '+unit));}
+    else if(price!==null){p.append(document.createTextNode(fmt.format(price)+' '+unit+(r.tipo==='variabile'?' · valore indicativo del catalogo':'')));}
+    else p.append(document.createTextNode('Prezzo non disponibile'));
+    wrap.append(p);
+    const fixed=num(r.quotaFissaAnnua);wrap.append(h('p',(partial?'Quota annua dichiarata: ':'Quota fissa annua: ')+(fixed===null?'n.d.':money.format(fixed)+' €')));
+    if(partial){const known=rows(r,'componentiVariabiliNote');for(const item of known){if(num(item?.value)!==null)wrap.append(h('p',`${text(item.name)||'Componente nota'}: ${fmt.format(num(item.value))} ${text(item.unit)}`));}wrap.append(h('p','Costo complessivo non determinato. Non confrontabile automaticamente.','catalog-note'));}
+    parent.append(wrap);
+  }
+  function card(x){
+    const r=x.row,article=h('article',undefined,'catalog-card');
+    article.append(h('div',x.label,'catalog-provider'),h('h3',x.name));
+    const tags=h('div',undefined,'catalog-tags');
+    for(const label of [x.source==='arera'?'ARERA':'CTE Partner',x.commodity==='dual'?'Luce + gas':x.commodity==='gas'?'Gas':'Luce',x.customer==='business'?'Business':'Privati',x.type==='fisso'?'Fisso':x.type==='variabile'?'Variabile':x.type||'Tariffa n.d.'])tags.append(h('span',label,'catalog-tag'));
+    if(x.partial)tags.append(h('span','Da verificare · fuori classifica','catalog-tag partial'));
+    article.append(tags);
+    if(x.commodity==='dual'){displayEconomics(article,r.luce,'luce',x.partial);displayEconomics(article,r.gas,'gas',x.partial);}else displayEconomics(article,r,x.commodity,x.partial);
+    const detail=h('details');detail.append(h('summary','Codice e condizioni'));
+    detail.append(h('p','Codice: '+x.id));
+    detail.append(h('p','Validità offerta: '+(date(r.dataFine)?'fino al '+dateIt(r.dataFine):'termine non indicato nel catalogo')));
+    if(num(r.durataMesi)>0)detail.append(h('p','Durata condizioni: '+fmt.format(num(r.durataMesi))+' mesi'));
+    if(x.partial){const notes=rows(r,'componentiNonValorizzate').map(item=>typeof item==='string'?item:text(item?.name||item?.reason)).filter(Boolean);if(notes.length){const ul=h('ul');notes.forEach(note=>ul.append(h('li',note)));detail.append(ul);}if(r.exclusionReason)detail.append(h('p',text(r.exclusionReason)));}
+    article.append(detail);return article;
+  }
+  function render(){
+    const [provider,query,commodity,customer,type,source]=fields.map(id=>$(id).value),needle=norm(query);
+    const list=all.filter(x=>(!provider||x.provider===provider)&&(!needle||norm(`${x.label} ${x.provider} ${x.name} ${x.id}`).includes(needle))&&(!commodity||x.commodity===commodity)&&(!customer||x.customer===customer)&&(!type||x.type===type)&&(!source||(source==='partial'?x.source==='partner'&&x.partial:x.source===source)));
+    const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(Math.max(1,page),pages);
+    const start=(page-1)*pageSize, results=$('catalog-results');
+    $('catalog-count').textContent=list.length?`${list.length} offerte · ${start+1}–${Math.min(start+pageSize,list.length)} di ${list.length}`:'Nessuna offerta per i filtri selezionati.';
+    results.replaceChildren(...(list.length?list.slice(start,start+pageSize).map(card):[h('p','Prova a cambiare fornitore o a rimuovere un filtro.','catalog-empty')]));
+    $('catalog-pagination').hidden=pages<=1;$('catalog-prev').disabled=page<=1;$('catalog-next').disabled=page>=pages;$('catalog-page').textContent=`Pagina ${page} di ${pages}`;
+  }
+  function populate(){
+    const providers=new Map();for(const x of all)if(!providers.has(x.provider))providers.set(x.provider,x.label);
+    const select=$('catalog-provider');select.replaceChildren(new Option('Tutti i fornitori',''),...[...providers].sort((a,b)=>cmp(a[1],b[1])).map(([k,v])=>new Option(v,k)));
+    const selected=key(new URLSearchParams(location.search).get('fornitore'));if(providers.has(selected))select.value=selected;
+    $('catalog-meta').replaceChildren(h('span',`${providers.size} fornitori`),h('span',`${all.filter(x=>x.source==='arera').length} offerte ARERA`),h('span',`${all.filter(x=>x.source==='partner').length} offerte Partner`));
+    const quick=$('catalog-provider-links');if(quick){quick.replaceChildren(...[...providers].sort((a,b)=>cmp(a[1],b[1])).map(([k,v])=>{const button=h('button',v,'catalog-control');button.type='button';button.addEventListener('click',()=>{fields.forEach(id=>$(id).value='');select.value=k;page=1;render();$('attivabili').scrollIntoView({block:'start'});select.focus({preventScroll:true});});return button;}));}
+  }
+  async function load(){
+    const get=async url=>{const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('Dati non disponibili');const data=await res.json();if(!Array.isArray(data?.offerte))throw Error('Catalogo non valido');return data;};
+    const [a,p]=await Promise.allSettled([get('/data/offerte-arera-menu.json'),get('/data/offerte-partner.json')]);
+    const arera=a.status==='fulfilled'?a.value:{},partner=p.status==='fulfilled'?p.value:{};
+    if(a.status==='fulfilled'&&date(arera.aggiornatoIl))$('arera-update-note').textContent=`Dati ARERA aggiornati al ${dateIt(arera.aggiornatoIl)}. Il calcolatore ricalcola la convenienza sul profilo inserito.`;
+    else if(a.status==='rejected')$('arera-update-note').textContent='Catalogo ARERA non raggiungibile. La data dell’ultimo aggiornamento non è verificabile ora.';
+    const warnings=[];if(a.status==='rejected')warnings.push('Catalogo ARERA non disponibile: controllo dei doppioni incompleto.');if(p.status==='rejected')warnings.push('Catalogo Partner non disponibile in questo momento.');
+    if(warnings.length){$('catalog-warning').hidden=false;$('catalog-warning').textContent=warnings.join(' ');}
+    all=prepare(arera,partner);populate();
+    if(p.status==='fulfilled'&&date(partner.aggiornatoIl))$('catalog-meta').append(h('span','Partner: '+dateIt(partner.aggiornatoIl)));
+    render();
+  }
+  for(const id of fields)$(id).addEventListener(id==='catalog-search'?'input':'change',()=>{page=1;render();});
+  $('catalog-reset').addEventListener('click',()=>{fields.forEach(id=>$(id).value='');page=1;render();});
+  $('catalog-prev').addEventListener('click',()=>{page--;render();$('catalog-count').scrollIntoView({block:'start'});});
+  $('catalog-next').addEventListener('click',()=>{page++;render();$('catalog-count').scrollIntoView({block:'start'});});
+  load().catch(()=>{$('catalog-count').textContent='Catalogo non disponibile in questo momento.';});
+})();
 </script>
+
 <script src="/assets/seo-energy-interactions.js" defer></script>
 <script src="/assets/ol-mobile-journey.js?v=0.10.69" defer></script>
 </body>

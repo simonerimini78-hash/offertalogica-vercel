@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <!-- OL catalogo e menu fornitori: UI 1.0.0 -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
     <script src="/assets/ol-landing-average-recovery.js?v=0.10.147" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
@@ -5371,7 +5372,7 @@
                     <option value="" disabled selected>Seleziona un fornitore</option>
                     <option value="altro">Altro (Fornitore non in elenco)</option>
                 </select>
-                <small id="nuova-offerta-menu-help" class="provider-help">Seleziona un fornitore: caricheremo automaticamente la proposta più adatta disponibile nel catalogo.</small>
+                <small id="nuova-offerta-menu-help" class="provider-help">Seleziona un fornitore: se esiste una proposta completa e compatibile, verrà caricata automaticamente. <a id="nuova-offerta-catalogo-link" href="/offerte-luce-gas-aggiornate.html#attivabili">Consulta anche le offerte del catalogo</a>.</small>
                 <div id="nuova-offerta-auto-hint" role="status" aria-live="polite" style="display:none; margin-top:8px; font-size:12px; color:var(--text-muted); line-height:1.4;"></div>
             </div>
 
@@ -8823,6 +8824,7 @@ let OFFERTE_ARERA_BUSINESS = [];
 let OFFERTE_ARERA_DUAL_BUSINESS = [];
 let OFFERTE_PARTNER_DIRETTE = [];
 let PARTNER_PROVIDER_CATALOGO = [];
+let ARERA_PROVIDER_CATALOGO_UI = []; // Solo anagrafica menu, non entra nel calcolo.
 let NUOVA_OFFERTA_AUTOMATICA = null;
 let BLOCCO_AUTOFILL_NUOVA_OFFERTA = false;
 
@@ -9844,7 +9846,14 @@ async function caricaOfferteAreraMenu() {
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) continue;
       const data = await response.json();
-      if (applicaDatiAreraMenu(data)) return true;
+      if (applicaDatiAreraMenu(data)) {
+        // Registro UI separato: non modifica le liste economiche normalizzate.
+        ARERA_PROVIDER_CATALOGO_UI = Array.isArray(data) ? data : [
+          ...["offerte", "offerteBusiness", "offerteDual", "offerteDualBusiness"]
+            .flatMap((key) => Array.isArray(data?.[key]) ? data[key] : []),
+        ];
+        return true;
+      }
     } catch (error) {
       // Se l'archivio ARERA non si carica, resta valido il confronto con le offerte pubblicate.
     }
@@ -13532,14 +13541,11 @@ function providerCatalogoCorrenteOrdinati() {
     if (!providers.has(key)) providers.set(key, { key, label });
   };
 
-  OFFERTE_ARERA_MENU
-    .filter(rigaAreraIdonea)
-    .forEach((riga) => upsert(riga.providerKey, riga.providerLabel || riga.fornitore));
-
-  OFFERTE_PARTNER_DIRETTE.forEach((riga) => {
+  // Il menu e' un'anagrafica, non una classifica: include anche business,
+  // dual e CTE parziali, senza renderle idonee al calcolo.
+  ARERA_PROVIDER_CATALOGO_UI.forEach((riga) => {
     upsert(riga?.providerKey, riga?.providerLabel || riga?.fornitore);
   });
-
   PARTNER_PROVIDER_CATALOGO.forEach(({ providerKey, providerLabel }) => {
     upsert(providerKey, providerLabel);
   });
@@ -13551,38 +13557,34 @@ function providerCatalogoCorrenteOrdinati() {
 function aggiornaSelectFornitoriAttualiDaCatalogo() {
   inizializzaSelectFornitoreGas();
 
-  const providers = [...PARTNER_PROVIDER_CATALOGO]
-    .filter((item) => item?.providerKey && item?.providerLabel)
-    .sort((a, b) => a.providerLabel.localeCompare(
-      b.providerLabel,
-      "it",
-      { sensitivity: "base" }
-    ));
-
+  const providers = providerCatalogoCorrenteOrdinati();
+  // Anche i fornitori energia censiti, ma senza CTE attive, possono essere
+  // il venditore attuale. Escludiamo i marchi TLC e l'alias storico Tate.
+  Object.entries(PROVIDER_BRANDS).forEach(([key, brand]) => {
+    if (key === "tate" || /mobile/i.test(`${brand?.usageStatus || ""} ${brand?.label || ""}`)) return;
+    if (brand?.label && !providers.some((item) => item.key === key)) providers.push({ key, label: brand.label });
+  });
   ["nome-fornitore-att", "nome-fornitore-gas-att"].forEach((id) => {
     const select = document.getElementById(id);
     if (!select) return;
-
-    const selected = String(select.value || "");
-    const existing = new Set(
-      Array.from(select.options).map((option) => option.value)
-    );
-    const altro = Array.from(select.options)
-      .find((option) => option.value === "altro") || null;
-
-    providers.forEach(({ providerKey, providerLabel }) => {
-      if (existing.has(providerKey)) return;
-
-      const option = new Option(providerLabel, providerKey);
-      if (altro) select.insertBefore(option, altro);
-      else select.appendChild(option);
-
-      existing.add(providerKey);
+    const selected = select.value;
+    const options = new Map();
+    // Il fornitore attuale puo' avere una tariffa non piu' in vendita.
+    // Manteniamo tutte le opzioni storiche e ogni valore gia' selezionato.
+    Array.from(select.options).forEach((option) => {
+      if (option.value && option.value !== "altro") options.set(option.value, option);
     });
-
-    if (selected && existing.has(selected)) {
-      select.value = selected;
-    }
+    providers.forEach(({ key, label }) => {
+      if (!options.has(key)) options.set(key, new Option(label, key));
+    });
+    const placeholder = Array.from(select.options).find((o) => o.value === "")
+      || new Option("-- Seleziona il tuo fornitore --", "");
+    placeholder.disabled = true;
+    const altro = Array.from(select.options).find((o) => o.value === "altro")
+      || new Option("Altro (Fornitore non in elenco)", "altro");
+    select.replaceChildren(placeholder, ...[...options.values()].sort((a,b) =>
+      a.textContent.localeCompare(b.textContent, "it", { sensitivity: "base" })), altro);
+    select.value = selected && (options.has(selected) || selected === "altro") ? selected : "";
   });
 }
 
@@ -13590,7 +13592,7 @@ function aggiornaSelectFornitoreNuovoDaCatalogo() {
   aggiornaSelectFornitoriAttualiDaCatalogo();
 
   const select = document.getElementById("nome-fornitore-nuov");
-  if (!select || (!OFFERTE_ARERA_MENU.length && !PARTNER_PROVIDER_CATALOGO.length)) return false;
+  if (!select || (!ARERA_PROVIDER_CATALOGO_UI.length && !PARTNER_PROVIDER_CATALOGO.length)) return false;
 
   const selected = String(select.value || "");
   const providers = providerCatalogoCorrenteOrdinati();
@@ -22310,6 +22312,11 @@ function collegaEventiUX() {
       if (implausibili.length) segnalaCampiMancanti(implausibili);
     });
   });
+  document.getElementById("nuova-offerta-catalogo-link")?.addEventListener("click", (event) => {
+    const provider = leggiValore("nome-fornitore-nuov", "");
+    event.currentTarget.href = "/offerte-luce-gas-aggiornate.html" +
+      (provider && provider !== "altro" ? "?fornitore=" + encodeURIComponent(provider) : "") + "#attivabili";
+  });
   document.getElementById("nome-fornitore-nuov")?.addEventListener("change", () => {
     apriDettagliNuovaOfferta();
     aggiornaNuovaOffertaDaFornitore({ force: true });
@@ -22414,9 +22421,9 @@ function collegaEventiUX() {
 
   Promise.all([caricaDatiCalcolo(), caricaOfferteProposte(), caricaOfferteAreraMenu(), caricaOffertePartnerDirette(), caricaProviderBrand()]).then(([calcoloOk, offerteOk, areraOk]) => {
     DATI_UFFICIALI_CONFRONTO_PRONTI = Boolean(calcoloOk && offerteOk && areraOk);
+    aggiornaSelectFornitoreNuovoDaCatalogo();
     if (!DATI_UFFICIALI_CONFRONTO_PRONTI) return;
     sincronizzaIndiciMercatoConCatalogoArera();
-    aggiornaSelectFornitoreNuovoDaCatalogo();
     assicuraSchedeOfferte();
     riprendiConfrontoPdfDopoIntegrazione();
 
