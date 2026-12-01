@@ -3,7 +3,7 @@
 <head>
     <!-- OL catalogo e menu fornitori: UI 1.0.1 -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
-    <script src="/assets/ol-landing-average-recovery.js?v=0.10.153" data-ol-average-recovery defer></script>
+    <script src="/assets/ol-landing-average-recovery.js?v=0.10.154" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <!-- OFFERTALOGICA_PUBLIC_V87_20260912: cookie strip compatta con comandi sempre accessibili -->
     <script>
@@ -741,6 +741,17 @@
         .lead-consent-detail { display: block; margin-top: 7px; color: var(--text-muted); }
         .lead-consent.required .lead-consent-detail { color: #166534; }
         #lead-modal-copy { white-space: pre-line; }
+        .lead-spam-notice { padding: 9px 11px; border: 1px solid #d6b267; border-radius: 9px; background: #fff7df; color: #704300; font-size: 16px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+        .lead-spam-notice[hidden] { display: none !important; }
+        .lead-modal-backdrop.ol-mandate-form .lead-privacy-note { display: block; font-size: 15px !important; line-height: 1.35 !important; }
+        @media (max-width: 700px) {
+          #lead-modal-backdrop .lead-modal > p { font-size: 16px; line-height: 1.38; color: #334155; }
+          #lead-modal-backdrop .lead-modal h3 { font-size: 21px; line-height: 1.2; }
+          #lead-modal-backdrop .lead-field, #lead-modal-backdrop .lead-consent { font-size: 16px !important; line-height: 1.35 !important; }
+          #lead-modal-backdrop .lead-form-grid input:not([type=checkbox]) { font-size: 16px; min-height: 44px; }
+          #lead-modal-backdrop .lead-actions button { font-size: 16px; }
+          #lead-modal-backdrop .lead-status { font-size: 15px; line-height: 1.35; }
+        }
         .lead-privacy-note { margin: 4px 0 0; padding: 10px; border-radius: 8px; background: #fff7ed; color: #7c2d12; font-size: 12px; line-height: 1.4; }
         .lead-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
         .lead-actions button { border: 0; border-radius: 8px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
@@ -15766,14 +15777,18 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
     const nameInput = document.getElementById("lead-nome"); if (nameInput) nameInput.value = "";
     const phoneInput = document.getElementById("lead-telefono"); if (phoneInput) phoneInput.value = "";
     if (title) title.textContent = "Fatti seguire da OffertaLogica";
-    if (copy) copy.textContent = `Richiedi assistenza per ${selectedOfferName}. Conferma l’email. Se desideri essere richiamato, indica il cellulare. Dopo la verifica riceverai un riferimento che il consulente dovrà comunicarti per primo.`;
-    if (serviceCopy) serviceCopy.innerHTML = `<strong>Richiedo di essere ricontattato da OffertaLogica o dal consulente incaricato per questa richiesta.</strong> Ho letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>. Nessuna attivazione, marketing o invio dati al fornitore.`;
+    if (copy) copy.textContent = `Assistenza per ${selectedOfferName}.\nConferma l’email. Il consulente ti scriverà.`;
+    if (serviceCopy) serviceCopy.innerHTML = `<strong>Richiedo un ricontatto da OffertaLogica o dal consulente incaricato.</strong> Ho letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>. Nessuna attivazione, marketing o invio dati al fornitore.`;
     if (partnerLabel) partnerLabel.style.display = "none";
-    if (privacySummary) privacySummary.textContent = "Il codice di verifica è solo per te. Dopo la verifica riceverai un riferimento distinto per riconoscere il ricontatto. Non comunicare mai l’OTP al consulente.";
+    if (privacySummary) privacySummary.textContent = "Non condividere il codice di verifica.";
     if (sendBtn) sendBtn.textContent = "Invia codice via email";
     if (verifyBtn) verifyBtn.textContent = "Verifica e richiedi ricontatto";
   } else if (phoneField) phoneField.querySelector("span").textContent = "Cellulare";
-  if (copy && (isMandate || isEmailOnlyOfferSelection || isAssistance)) copy.textContent += " Controlla anche la cartella Spam o Posta indesiderata.";
+  const spamNotice = document.getElementById("lead-spam-notice");
+  if (spamNotice) {
+    document.getElementById("lead-otp-field")?.before(spamNotice);
+    spamNotice.hidden = !(isMandate || isEmailOnlyOfferSelection || isAssistance);
+  }
   modal.style.display = "flex";
   document.body.classList.add("lead-modal-visible");
   a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate) ? "#lead-email" : "#lead-nome");
@@ -15863,7 +15878,8 @@ function completaLeadVerificato() {
     const formGrid = modal?.querySelector(".lead-form-grid"); if (formGrid) formGrid.style.display = "none";
     for (const id of ["lead-send-otp", "lead-verify-otp"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
     const title = document.getElementById("lead-modal-title"); if (title) title.textContent = demo ? "Richiesta simulata" : "Richiesta ricevuta";
-    const copy = document.getElementById("lead-modal-copy"); if (copy) copy.textContent = demo ? "Nessun dato salvato o email inviata." : "Controlla anche la cartella Spam o Posta indesiderata. Il consulente ti comunicherà per primo il riferimento di ricontatto. Non comunicare mai il codice OTP.";
+    const copy = document.getElementById("lead-modal-copy"); if (copy) copy.textContent = demo ? "Nessun dato salvato o email inviata." : "Riceverai il riferimento pratica e l’indirizzo email del consulente. Il consulente ti contatterà via email e ti comunicherà per primo il riferimento. Non condividere l’OTP.";
+    const spamNotice = document.getElementById("lead-spam-notice"); if (spamNotice) { spamNotice.hidden = demo; if (formGrid) formGrid.after(spamNotice); }
     leadStatus(""); LEAD_STATE.verified = false; LEAD_STATE.leadId = ""; LEAD_STATE.partnerConsent = false; LEAD_STATE.partnerConsentOfferKey = "";
     return;
   }
@@ -16026,6 +16042,7 @@ async function inviaOtp() {
     const sendBtn = document.getElementById("lead-send-otp");
     const verifyBtn = document.getElementById("lead-verify-otp");
     if (otpLabel) otpLabel.textContent = otpPayload.channel === "email" ? "Codice ricevuto via email" : "Codice ricevuto via SMS";
+    const spamNotice = document.getElementById("lead-spam-notice"); if (spamNotice) spamNotice.hidden = otpPayload.channel !== "email";
     mostraCampoOtp(true, true);
     if (sendBtn) sendBtn.style.display = "none";
     if (verifyBtn) verifyBtn.style.display = "inline-block";
@@ -16038,7 +16055,7 @@ async function inviaOtp() {
     leadStatus(otpPayload.demoCode
       ? `Codice di prova: ${otpPayload.demoCode}.`
       : otpPayload.channel === "email"
-        ? `Codice inviato a ${emailDestinazione}. Controlla anche la cartella Spam o Posta indesiderata.`
+        ? `Codice inviato a ${emailDestinazione}.`
         : `Codice inviato al ${telefonoMascherato(telefonoDestinazione)}.`);
   } catch (error) {
     const otpInput = document.getElementById("lead-otp");
@@ -22939,6 +22956,7 @@ if (document.readyState === "loading") {
                 <span id="lead-partner-copy" class="lead-consent-copy"><strong>Facoltativo</strong> - autorizzo OffertaLogica a trasmettere i miei dati al fornitore o partner dell'offerta che sceglierò, per essere ricontattato esclusivamente in merito a quella proposta.</span>
             </label>
             <div class="lead-privacy-note" id="lead-privacy-summary">Il confronto resta consultabile senza registrazione. L'SMS serve a confermare il numero solo nei percorsi successivi che richiedono una verifica; l'invio dei dati a fornitori o partner resta separato e soggetto alle autorizzazioni previste.</div>
+            <div class="lead-spam-notice" id="lead-spam-notice" hidden>Controlla anche la cartella Spam o Posta indesiderata.</div>
             <label class="lead-field" id="lead-otp-field" for="lead-otp" style="display:none;"><span>Codice ricevuto</span><input id="lead-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label>
         </div>
         <div class="lead-actions">

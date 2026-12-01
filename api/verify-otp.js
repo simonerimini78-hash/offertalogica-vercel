@@ -1,6 +1,6 @@
 import { callbackRecipient } from "../lib/callbackDelivery.js";
 import { createLeadSessionToken, json, method, readJson, requireAllowedBrowserOrigin, setLeadSessionCookie } from "../lib/http.js";
-import { persistLeadSnapshot } from "../lib/customerDb.js";
+import { persistLeadSnapshot, reserveCallbackReference } from "../lib/customerDb.js";
 import { notifyLeadVerified } from "../lib/notify.js";
 import {
   maskPhone,
@@ -10,7 +10,7 @@ import {
   protectionIsActive,
   protectionUserFromRequest,
 } from "../lib/protectionAuth.js";
-import { checkTwilioVerify, otpHashMatches, hashOtp } from "../lib/otp.js";
+import { checkTwilioVerify, otpHashMatches } from "../lib/otp.js";
 import { enforceRateLimit, rateLimitConfig } from "../lib/rateLimit.js";
 import { del, getJson, setJson, takeRateLimit } from "../lib/store.js";
 
@@ -207,7 +207,6 @@ export default async function handler(req, res) {
       if (verificationChannel !== "email") return json(res, 400, { ok: false, error: "Verifica email necessaria" });
       const deliveryGate = await takeRateLimit(`callback:delivery:${normalizedLeadId}`, 1, 60);
       if (!deliveryGate.allowed) return json(res, 429, { ok: false, error: "Richiesta in elaborazione. Riprova tra un minuto." });
-      updatedLead.contactReference = lead.contactReference || `OL-${hashOtp(`contact-reference:${normalizedLeadId}`, "v1").slice(0, 16).toUpperCase()}`;
       updatedLead.contactRecipient = lead.contactRecipient || { email: callbackRecipient(), role: "consultant" };
       updatedLead.notification = {
         ...lead.notification,
@@ -217,8 +216,11 @@ export default async function handler(req, res) {
         },
       };
       // Salva il riferimento prima della consegna; riutilizza lo stesso nei retry.
-      const registered = await persistLeadSnapshot(updatedLead);
-      if (!registered.ok || registered.skipped) return json(res, 503, { ok: false, error: "Non siamo riusciti a registrare la richiesta. Riprova con lo stesso codice." });
+      try { await reserveCallbackReference(updatedLead); }
+      catch (error) {
+        console.warn("callback_reference_reservation_failed", String(error?.message || "").slice(0, 160));
+        return json(res, 503, { ok: false, error: "Non siamo riusciti a registrare la richiesta. Riprova con lo stesso codice." });
+      }
       await setJson(`lead:${normalizedLeadId}`, updatedLead, Number(process.env.LEAD_RETENTION_DAYS || 30) * 24 * 3600);
     }
     const notificationEvent = isMandate ? "mandate_consulting_request" : updatedLead.calculation?.requestType === "alternative_offer"
