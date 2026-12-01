@@ -5,7 +5,7 @@
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_poz1xBKiXceLCFV3u_tPIg_5_-ycHcl";
   const STORAGE_KEY = "offertalogica-premium-staff-auth";
   const ALLOWED_ROLES = new Set(["reviewer", "technician", "admin", "owner"]);
-  const VALID_TABS = new Set(["overview", "cases", "protection", "leads", "checks", "customers", "analytics", "usage", "collaborators", "pdf", "costs"]);
+  const VALID_TABS = new Set(["overview", "cases", "protection", "leads", "callbacks", "checks", "customers", "analytics", "usage", "collaborators", "pdf", "costs"]);
   const PREMIUM_APP_URL = "https://premium.offertalogica.it/app.html";
   const PREMIUM_STAFF_BILLING_URL = `${SUPABASE_URL}/functions/v1/premium-staff-billing`;
   const PREMIUM_STAFF_INVITE_URL = `${SUPABASE_URL}/functions/v1/premium-staff-invite`;
@@ -41,6 +41,7 @@
 
   const cache = {
     leads: [],
+    callbacks: [],
     leadSummary: {},
     protection: [],
     protectionTimeline: [],
@@ -681,7 +682,7 @@
 
   function setTab(name, { updateHash = true, refresh = true } = {}) {
     const requested = VALID_TABS.has(name) ? name : "overview";
-    const target = (requested === "collaborators" && !isOwner()) || (requested === "protection" && !isAdmin()) ? "overview" : requested;
+    const target = (requested === "collaborators" && !isOwner()) || (["protection", "callbacks"].includes(requested) && !isAdmin()) ? "overview" : requested;
     activeTab = target;
     document.querySelectorAll("[data-staff-tab]").forEach(button => button.classList.toggle("active", button.dataset.staffTab === target));
     document.querySelectorAll("[data-staff-view]").forEach(view => view.classList.toggle("active", view.dataset.staffView === target));
@@ -1682,7 +1683,7 @@
   }
 
   function leadSearchText(lead) {
-    return [lead.name, lead.email, lead.phone, lead.source, lead.dataOrigin, lead.selectedOffer?.provider, lead.selectedOffer?.name]
+    return [lead.id, lead.name, lead.email, lead.phone, lead.source, lead.dataOrigin, lead.selectedOffer?.provider, lead.selectedOffer?.name]
       .filter(Boolean).join(" ").toLowerCase();
   }
 
@@ -1724,6 +1725,7 @@
       detailsButton.addEventListener("click", () => copyLeadData(lead));
       const deleteButton = node("button", { className: "button danger compact", type: "button", text: "Elimina" });
       deleteButton.addEventListener("click", () => deleteLead(lead));
+      if (lead.callback) { deleteButton.hidden = true; deleteButton.title = "Storico ricontatto protetto"; }
       const supply = lead.currentSupply || {};
       const originCell = node("td", {}, [
         node("strong", { text: lead.dataOrigin ? staffDataOriginLabel(lead.dataOrigin) : (lead.source || "—") }),
@@ -1732,7 +1734,7 @@
       ]);
       body.append(node("tr", {}, [
         node("td", {}, [node("strong", { text: formatDate(lead.createdAt) }), node("small", { text: lead.id || "" })]),
-        node("td", {}, [node("strong", { text: lead.name || "Cliente" }), badge(lead.status || "—", lead.status === "verified" ? "ok" : "info"), node("small", { text: lead.customerType || "—" })]),
+        node("td", {}, [node("strong", { text: lead.name || "Cliente" }), badge(lead.status || "—", lead.status === "verified" ? "ok" : "info"), node("small", { text: lead.callback?.workflow?.status === "converted" ? `Contratto concluso · ${lead.callback.workflow.contract?.reference || ""}` : lead.customerType || "—" })]),
         node("td", {}, [node("strong", { text: lead.phone || "—" }), node("small", { text: lead.email || "—" })]),
         originCell,
         node("td", {}, [node("strong", { text: offer.provider || "—" }), node("small", { text: offer.name || "Nessuna offerta scelta" }), node("small", { text: offer.destinationStatus || "" })]),
@@ -1741,6 +1743,85 @@
         node("td", {}, [node("div", { className: "row-actions" }, [detailsButton, deleteButton])])
       ]));
     });
+  }
+
+  let callbackOffset = 0, callbackHasMore = false;
+  const callbackLabels = { new: "Da contattare", in_progress: "In lavorazione", contacted: "Contattato", closed: "Chiuso senza contratto", converted: "Contratto concluso" };
+  const callbackRelationshipLabels = { partner: "Partner", non_partner: "Non partner", mixed: "Misto", unknown: "Non documentato" };
+  const callbackDeliveryLabels = { accepted: "Accettata dal servizio email", failed: "Invio fallito", uncertain: "Esito incerto: verificare", pending: "In attesa" };
+  function callbackButton(label, fn, className = "button secondary") {
+    const button = node("button", { type: "button", className, text: label });
+    button.addEventListener("click", () => Promise.resolve(fn()).catch(error => setMessage("error", friendlyError(error))));
+    return button;
+  }
+  async function callbackMutation(lead, values) {
+    if (!isAdmin() || busy) return;
+    setBusy(true);
+    try {
+      await staffFetch("/api/staff-leads?callbacks=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: lead.id, ...values }) });
+      await Promise.all([loadCallbacks({ silent: true }), loadLeads({ silent: true })]);
+      setMessage("success", "Ricontatto aggiornato.");
+    } finally { setBusy(false); byId("callbackPrev").disabled = callbackOffset === 0; byId("callbackNext").disabled = !callbackHasMore; }
+  }
+  function renderCallbacks() {
+    const all = cache.callbacks || [];
+    const statusOf = lead => lead.callback?.workflow?.status || "new";
+    const count = status => all.filter(lead => statusOf(lead) === status).length;
+    text(byId("cbNew"), count("new")); text(byId("cbProgress"), count("in_progress") + count("contacted")); text(byId("cbConverted"), count("converted")); text(byId("cbClosed"), count("closed"));
+    if (callbackOffset === 0) text(byId("navCallbackCount"), count("new"));
+    text(byId("callbackPage"), `Pagina ${Math.floor(callbackOffset / 200) + 1} · ${all.length} richieste · filtri sulla pagina`);
+    byId("callbackPrev").disabled = callbackOffset === 0; byId("callbackNext").disabled = !callbackHasMore;
+    const errors = all.filter(lead => Object.values(lead.callback?.delivery || {}).some(value => ["failed", "uncertain"].includes(value?.status))).length;
+    const conversion = all.length ? (100 * count("converted") / all.length).toFixed(1) : "0";
+    const contactTimes = all.map(l => { const at = (l.callback.workflow?.history || []).find(h => h.action === "status" && h.to === "contacted")?.at; const base = Date.parse(l.callback.verifiedAt || l.createdAt); return (Date.parse(at) - base) / 3600000; }).filter(n => Number.isFinite(n) && n >= 0);
+    const average = contactTimes.length ? `${(contactTimes.reduce((a,b) => a+b,0)/contactTimes.length).toFixed(1)} h` : "—";
+    text(byId("callbackKpi"), `Pagina: ${all.length} richieste verificate · Conversione ${conversion}% · Tempo medio al contatto registrato ${average} · Invii con errori o esito incerto: ${errors} · Partner convertiti: ${all.filter(l => statusOf(l) === "converted" && l.callback.relationship === "partner").length} · Non partner convertiti: ${all.filter(l => statusOf(l) === "converted" && l.callback.relationship === "non_partner").length}`);
+    const byConsultant = new Map(); for (const lead of all) { const key = lead.callback.consultant || "Non documentato"; const counts = byConsultant.get(key) || { total: 0, converted: 0 }; counts.total++; if (statusOf(lead) === "converted") counts.converted++; byConsultant.set(key, counts); }
+    text(byId("callbackConsultantKpi"), [...byConsultant].map(([key, counts]) => `${key}: ${counts.converted} contratti / ${counts.total} richieste`).join(" · "));
+    const search = String(byId("callbackSearch").value || "").trim().toLowerCase();
+    const filter = byId("callbackStatus").value, relationship = byId("callbackRelationship").value;
+    const rows = all.filter(lead => (!filter || statusOf(lead) === filter) && (!relationship || lead.callback.relationship === relationship) && (!search || [lead.name, lead.email, lead.phone, lead.id, lead.callback.reason, lead.callback.reference, lead.callback.consultant, lead.callback.requestedOffer?.provider, lead.callback.requestedOffer?.name].filter(Boolean).join(" ").toLowerCase().includes(search)));
+    const root = byId("callbackRows"); clear(root);
+    if (!rows.length) { root.append(node("p", { text: "Nessuna richiesta corrispondente." })); return; }
+    for (const lead of rows) {
+      const cb = lead.callback, wf = cb.workflow || {}, requested = cb.requestedOffer || {};
+      const panel = node("section", { className: "panel", attrs: { style: "margin:12px 0;padding:14px" } });
+      const field = (label, value) => node("p", {}, [node("strong", { text: `${label}: ` }), node("span", { text: value == null || value === "" ? "—" : String(value) })]);
+      panel.append(node("h3", { text: `${lead.name || lead.email || "Cliente"} · ${callbackLabels[statusOf(lead)] || statusOf(lead)}` }), field("ID / richiesta", `${lead.id} · ${formatDate(lead.createdAt)}`), field("Recapiti", [lead.email, lead.phone].filter(Boolean).join(" · ")), field("Motivo", cb.reason), field("Fornitore originale", requested.provider), field("Rapporto commerciale alla richiesta", callbackRelationshipLabels[cb.relationship] || "Non documentato"), field("Offerta originale", [requested.name, requested.id, requested.fornitura, requested.tariffType].filter(Boolean).join(" · ")), field("Costo / differenza annua", [requested.annualCost == null ? null : `${requested.annualCost} €`, requested.annualDelta == null ? null : `${requested.annualDelta} €`].filter(Boolean).join(" / ")), field("Origine / verifica", `${lead.source || "—"} · ${cb.verificationChannel || "—"} · ${formatDate(cb.verifiedAt)}`), field("Consensi", `Servizio: ${lead.consents.service ? "sì" : "no"} · Partner: ${lead.consents.partners ? "sì" : "no"} · Marketing: ${lead.consents.marketing ? "sì" : "no"} · Profilazione: ${lead.consents.profiling ? "sì" : "no"}`), field("Codice identificativo (non OTP)", cb.reference), field("Consulente destinatario", cb.consultant || "Non documentato"));
+      const comparison = node("details", {}, [node("summary", { text: "Dati originali del confronto" }), field("Tipo cliente / origine dati", `${lead.customerType || "—"} · ${lead.dataOrigin || "—"}`), field("Fornitura attuale", lead.currentSupply?.provider), field("Consumi attuali", [lead.currentSupply?.luceConsumoKwh == null ? null : `${lead.currentSupply.luceConsumoKwh} kWh`, lead.currentSupply?.gasConsumoSmc == null ? null : `${lead.currentSupply.gasConsumoSmc} Smc`].filter(Boolean).join(" · ")), field("Profilo", [lead.comparisonProfile?.tipoFornitura, lead.comparisonProfile?.tipoPrezzo, lead.comparisonProfile?.regioneGas, lead.comparisonProfile?.potenzaKw == null ? null : `${lead.comparisonProfile.potenzaKw} kW`].filter(Boolean).join(" · ")), field("Risparmio stimato", lead.bestSaving == null ? "—" : `${lead.bestSaving} €`), field("PDF acquisiti", lead.pdfDocumentCount), field("Versione privacy", lead.privacyVersion)]);
+      panel.append(comparison);
+      if (cb.legacyNotification && !cb.delivery?.user && !cb.delivery?.consultant) panel.append(field("Notifica storica", `${cb.legacyNotification.emailSent ? "Invio aggregato registrato" : "Invio non confermato"} · ${formatDate(cb.legacyNotification.sentAt)}`));
+      for (const key of ["user", "consultant"]) {
+        const d = cb.delivery?.[key];
+        panel.append(field(key === "user" ? "Email cliente" : "Email consulente", d ? [d.recipient, callbackDeliveryLabels[d.status] || d.status, d.sentAt || d.failedAt ? formatDate(d.sentAt || d.failedAt) : "", d.messageId, d.error].filter(Boolean).join(" · ") : "Esito individuale non documentato"));
+        if (d?.status === "failed" && !wf.retryLock && cb.kind === "mandate_consulting") panel.append(callbackButton(`Reinvia solo email ${key === "user" ? "cliente" : "consulente"}`, () => callbackMutation(lead, { action: "retry", deliveryKey: key })));
+        if (d?.attempts?.length) { const details = node("details", {}, [node("summary", { text: `Tentativi email ${key === "user" ? "cliente" : "consulente"} (${d.attempts.length})` })]); for (const a of d.attempts) details.append(field(formatDate(a.startedAt), `${a.recipient} · ${callbackDeliveryLabels[a.status] || a.status}${a.error ? ` · ${a.error}` : ""}`)); panel.append(details); }
+      }
+      if (wf.retryLock) panel.append(field("Reinvio", "In corso o interrotto: verificare il servizio email prima di ulteriori invii"));
+      if (wf.contract) panel.append(field("Contratto concluso", `${wf.contract.provider} · ${wf.contract.name} · ${wf.contract.reference} · ${wf.contract.date}`), callbackButton("Apri Lead e attivazioni", () => { setTab("leads"); byId("leadSearch").value = lead.email || lead.name || lead.id; renderLeads(); }));
+      const details = node("details", {}, [node("summary", { text: `Storico lavorazione (${(wf.history || []).length})` })]);
+      for (const h of (wf.history || []).slice().reverse()) details.append(field(formatDate(h.at), [h.actor, h.action, h.to && callbackLabels[h.to], h.note, h.status].filter(Boolean).join(" · ")));
+      panel.append(details);
+      if (statusOf(lead) !== "converted" && !wf.retryLock) {
+        const state = node("select"); for (const k of ["new", "in_progress", "contacted", "closed"]) state.append(node("option", { text: callbackLabels[k], attrs: { value: k } })); state.value = statusOf(lead);
+        const note = node("textarea", { attrs: { placeholder: "Note, tentativo di contatto o motivazione chiusura", maxlength: "500", rows: "2" } });
+        const actions = node("div", { className: "toolbar" }, [state, note, callbackButton("Salva stato / nota", () => callbackMutation(lead, { action: "update", status: state.value, note: note.value }))]); panel.append(actions);
+        if (statusOf(lead) !== "closed") {
+          const contract = node("details", {}, [node("summary", { text: "Converti in attivazione (contratto già concluso)" })]);
+          const inputs = [["provider", "Fornitore effettivo", "text"], ["offer", "Offerta effettiva", "text"], ["contractReference", "Riferimento contratto", "text"], ["contractDate", "Data contratto", "date"]].map(([key, label, type]) => { const input = node("input", { attrs: { type, placeholder: label, required: "required" } }); contract.append(node("label", {}, [node("span", { text: label }), input])); return [key, input]; });
+          contract.append(callbackButton("Conferma contratto concluso", async () => { if (!inputs.every(([, input]) => input.reportValidity())) return; const confirmed = await confirmAction({ title: "Converti in attivazione", message: "Confermi che il contratto è già concluso? La richiesta resterà nello storico e comparirà anche in Lead e attivazioni." }); if (confirmed) await callbackMutation(lead, { action: "convert", ...Object.fromEntries(inputs.map(([key, input]) => [key, input.value])), note: note.value }); }, "button primary")); panel.append(contract);
+        }
+      }
+      root.append(panel);
+    }
+  }
+  async function loadCallbacks({ silent = false } = {}) {
+    const restricted = !isAdmin(); byId("callbackRestricted").hidden = !restricted; byId("callbackContent").hidden = restricted;
+    if (restricted) { cache.callbacks = []; return; }
+    const payload = await staffFetch(`/api/staff-leads?callbacks=1&limit=200&offset=${callbackOffset}`);
+    callbackHasMore = payload.hasMore === true;
+    cache.callbacks = (payload.leads || []).filter(lead => lead.callback); renderCallbacks();
+    if (!silent) setMessage("success", "Ricontatti aggiornati.");
   }
 
   async function loadLeads({ silent = false } = {}) {
@@ -1801,9 +1882,9 @@
 
   async function deleteVisibleLeads() {
     if (!isAdmin() || busy) return;
-    const rows = filteredLeadRows();
+    const rows = filteredLeadRows().filter(lead => !lead.callback);
     if (!rows.length) {
-      setMessage("error", "Nessun lead visibile da eliminare.");
+      setMessage("error", "Nessun lead visibile eliminabile.");
       return;
     }
     if (!(await requireTypedConfirmation(`Eliminare definitivamente ${rows.length} lead visibili e gli eventi collegati?`, "ELIMINA"))) return;
@@ -1821,7 +1902,7 @@
 
   async function resetLeads() {
     if (!isAdmin() || busy) return;
-    if (!(await confirmAction({ title: "Azzera archivio lead", message: "Eliminare tutti i contatti e gli eventi collegati?", keyword: "AZZERA", confirmLabel: "AZZERA" }))) return;
+    if (!(await confirmAction({ title: "Azzera archivio lead", message: "Eliminare i lead e gli eventi collegati? I ricontatti e le relative attivazioni saranno conservati.", keyword: "AZZERA", confirmLabel: "AZZERA" }))) return;
     setBusy(true);
     try {
       const payload = await staffFetch("/api/staff-leads?scope=all", {
@@ -1829,7 +1910,7 @@
         headers: { "X-Staff-Confirmation": "AZZERA_LEAD" },
       });
       await Promise.allSettled([loadLeads({ silent: true }), loadAnalytics({ silent: true })]);
-      setMessage("success", `Archivio lead azzerato: ${payload.deletedCount || 0} contatti rimossi.`);
+      setMessage("success", `Lead rimossi: ${payload.deletedCount || 0}. Ricontatti e attivazioni collegate conservati.`);
     } catch (error) {
       setMessage("error", friendlyError(error));
     } finally {
@@ -6920,6 +7001,8 @@
       const leadButton = node("button", { className: "rank-row", type: "button" }, [node("strong", { text: "lead con offerta scelta" }), node("span", { text: leadSummary.withSelectedOffer || 0 })]);
       leadButton.addEventListener("click", () => setTab("leads"));
       list.append(leadButton);
+      const callbackTask = node("button", { className: "rank-row", type: "button" }, [node("strong", { text: "ricontatti da contattare" }), node("span", { text: cache.callbacks.filter(item => (item.callback?.workflow?.status || "new") === "new").length })]);
+      callbackTask.addEventListener("click", () => setTab("callbacks")); list.append(callbackTask);
     }
     target.append(list);
     renderSessionFunnel(byId("overviewFunnel"), cache.overviewAnalyticsSummary.sessionFunnel || {});
@@ -6934,6 +7017,8 @@
       taskNames.push("Protezione OL");
       tasks.push(loadLeads({ silent: true }));
       taskNames.push("lead e attivazioni");
+      tasks.push(loadCallbacks({ silent: true }));
+      taskNames.push("ricontatti");
     }
     if (isOwner()) tasks.push(loadCollaborators({ silent: true }));
     if (isOwner()) taskNames.push("collaboratori");
@@ -6957,6 +7042,7 @@
     if (tab === "cases") return loadCases({ silent });
     if (tab === "protection") return loadProtection({ silent });
     if (tab === "leads") return loadLeads({ silent });
+    if (tab === "callbacks") return loadCallbacks({ silent });
     if (tab === "checks") return loadChecks({ silent });
     if (tab === "customers") return loadCustomers({ silent });
     if (tab === "analytics") return loadAnalytics({ silent });
@@ -7023,6 +7109,7 @@
       collaboratorsLoaded = false;
       auditLoaded = false;
       cache.audit = [];
+      cache.callbacks = []; callbackOffset = 0; callbackHasMore = false; clear(byId("callbackRows"));
       setView("auth");
       setAuthMessage("", "");
       if (hadContext) dispatchStaffContextChanged(null, null);
@@ -7058,6 +7145,7 @@
         collaboratorsLoaded = false;
         auditLoaded = false;
         cache.audit = [];
+        cache.callbacks = []; callbackOffset = 0; callbackHasMore = false; clear(byId("callbackRows"));
       }
       currentStaff = nextStaff;
       currentSession = session;
@@ -7071,6 +7159,7 @@
 
       const ownerOnlyVisible = isOwner();
       setHidden(byId("staffProtectionTab"), !isAdmin());
+      setHidden(byId("staffCallbackTab"), !isAdmin());
       setHidden(byId("staffManagementGroup"), !ownerOnlyVisible);
       setHidden(byId("staffCollaboratorsTab"), !ownerOnlyVisible);
       [
@@ -7079,7 +7168,7 @@
 
       setView("app");
       const requestedTab = VALID_TABS.has(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
-      const nextTab = (requestedTab === "collaborators" && !isOwner()) || (requestedTab === "protection" && !isAdmin()) ? "overview" : requestedTab;
+      const nextTab = (requestedTab === "collaborators" && !isOwner()) || (["protection", "callbacks"].includes(requestedTab) && !isAdmin()) ? "overview" : requestedTab;
       if (activeTab !== nextTab || contextChanged || !appAlreadyVisible) {
         activeTab = nextTab;
         setTab(activeTab, { updateHash: false, refresh: false });
@@ -7206,6 +7295,12 @@
     byId("supplierNumberEditorClose")?.addEventListener("click", closeSupplierNumberEditor);
     byId("supplierNumberCancel")?.addEventListener("click", closeSupplierNumberEditor);
     byId("supplierNumberForm")?.addEventListener("submit", event => saveSupplierNumber(event).catch(error => setMessage("error", friendlyError(error))));
+    byId("callbackPrev").addEventListener("click", () => { if (callbackOffset >= 200) { callbackOffset -= 200; loadCallbacks().catch(error => setMessage("error", friendlyError(error))); } });
+    byId("callbackNext").addEventListener("click", () => { if (callbackHasMore) { callbackOffset += 200; loadCallbacks().catch(error => setMessage("error", friendlyError(error))); } });
+    byId("callbackRefresh").addEventListener("click", () => loadCallbacks().catch(error => setMessage("error", friendlyError(error))));
+    byId("callbackSearch").addEventListener("input", renderCallbacks);
+    byId("callbackStatus").addEventListener("change", renderCallbacks);
+    byId("callbackRelationship").addEventListener("change", renderCallbacks);
     byId("leadRefresh").addEventListener("click", () => loadLeads().catch(error => setMessage("error", friendlyError(error))));
     byId("leadSearch").addEventListener("input", renderLeads);
     byId("leadLimit").addEventListener("change", () => loadLeads().catch(error => setMessage("error", friendlyError(error))));

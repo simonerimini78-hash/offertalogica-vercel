@@ -124,7 +124,7 @@
 <header class="topbar">
   <div class="brand">
     <img src="/assets/logo-offertalogica-icon.png" alt="OffertaLogica">
-    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.67</p></div>
+    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.68</p></div>
   </div>
   <div class="top-actions" id="staffTopActions" hidden>
     <span class="staff-chip" id="staffIdentity">Staff</span>
@@ -160,6 +160,7 @@
       <div class="nav-group-label">Commerciale</div>
       <button type="button" id="staffProtectionTab" data-staff-tab="protection">Protezione OL <span id="navProtectionCount">0</span></button>
       <button type="button" data-staff-tab="leads">Lead e attivazioni <span id="navLeadCount">0</span></button>
+      <button type="button" id="staffCallbackTab" data-staff-tab="callbacks">Richieste di ricontatto <span id="navCallbackCount">0</span></button>
       <div class="nav-group-label">Analisi</div>
       <button type="button" data-staff-tab="analytics">Funnel e traffico</button>
       <button type="button" data-staff-tab="usage">Utilizzo strumenti</button>
@@ -189,7 +190,7 @@
         <section class="panel"><div class="panel-head"><h3>Priorità operative</h3><small>Pratiche raccolte dai moduli operativi</small></div><div class="panel-body" id="overviewTasks"><div class="empty">Caricamento…</div></div></section>
         <section class="panel"><div class="panel-head"><h3>Acquisizione e conversione</h3><small>Funnel essenziale</small></div><div class="panel-body"><div class="funnel" id="overviewFunnel"></div></div></section>
       </div>
-      <div class="version">Control Center Staff v0.37.67</div>
+      <div class="version">Control Center Staff v0.37.68</div>
     </section>
 
     <section class="view" data-staff-view="cases">
@@ -356,6 +357,15 @@
       <div id="leadContent">
         <div class="metrics"><article class="metric"><span>Contatti</span><strong id="leadMetricTotal">0</strong></article><article class="metric"><span>OTP verificati</span><strong id="leadMetricVerified">0</strong></article><article class="metric"><span>Offerta scelta</span><strong id="leadMetricOffers">0</strong></article><article class="metric"><span>Entrate confermate</span><strong id="leadMetricRevenue">€ 0</strong></article></div>
         <section class="panel"><div class="toolbar"><input id="leadSearch" type="search" placeholder="Cerca nome, email, telefono, fornitore"><select id="leadLimit"><option value="50">50 righe</option><option value="100">100 righe</option><option value="200">200 righe</option></select><button class="button primary" id="leadRefresh" type="button">Aggiorna</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Cliente</th><th>Contatti</th><th>Origine</th><th>Offerta scelta</th><th>Consensi</th><th>Monetizzazione</th><th>Azioni</th></tr></thead><tbody id="leadRows"></tbody></table></div></section>
+      </div>
+    </section>
+
+    <section class="view" data-staff-view="callbacks">
+      <div class="view-head"><div><h2>Richieste di ricontatto</h2><p>Richieste verificate, consulenti, notifiche e conversioni. Lo storico resta disponibile dopo la conclusione del contratto.</p></div></div>
+      <div id="callbackRestricted" class="restricted" hidden>Modulo riservato agli amministratori.</div>
+      <div id="callbackContent">
+        <div class="metrics"><article class="metric"><span>Nuove</span><strong id="cbNew">0</strong></article><article class="metric"><span>In lavorazione</span><strong id="cbProgress">0</strong></article><article class="metric"><span>Convertite</span><strong id="cbConverted">0</strong></article><article class="metric"><span>Chiuse</span><strong id="cbClosed">0</strong></article></div>
+        <section class="panel"><div class="toolbar"><input id="callbackSearch" type="search" placeholder="Cerca cliente, fornitore, consulente o codice"><select id="callbackStatus"><option value="">Tutti gli stati</option><option value="new">Nuove</option><option value="in_progress">In lavorazione</option><option value="contacted">Contattate</option><option value="closed">Chiuse</option><option value="converted">Convertite</option></select><select id="callbackRelationship"><option value="">Tutti i fornitori</option><option value="partner">Partner</option><option value="non_partner">Non partner</option><option value="mixed">Misto</option><option value="unknown">Non documentato</option></select><button class="button primary" id="callbackRefresh" type="button">Aggiorna</button></div><div class="panel-body"><p id="callbackKpi"></p><p id="callbackConsultantKpi"></p><div class="toolbar"><button class="button secondary" id="callbackPrev" type="button">Precedenti</button><span id="callbackPage">Pagina 1</span><button class="button secondary" id="callbackNext" type="button">Successivi</button></div><div id="callbackRows"></div></div></section>
       </div>
     </section>
 
@@ -612,7 +622,7 @@
 </div>
 <div id="staffUpdateNotice" class="staff-update" role="status" aria-live="polite"><span id="staffUpdateNoticeText">Nuova versione disponibile.</span><button id="staffApplyUpdate" type="button" hidden>AGGIORNA</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
-<script src="/staff.js?v=0.37.67"></script>
+<script src="/staff.js?v=0.37.68"></script>
 <script src="/staff-governance-v2.5B.js"></script>
 <script defer src="/staff-management.js?v=0.36.95"></script>
 <script defer src="/staff-economics.js?v=0.37.40"></script>
@@ -620,7 +630,7 @@
 
 <script>
   (()=>{
-    const CURRENT_RELEASE="0.37.67";
+    const CURRENT_RELEASE="0.37.68";
     const PRODUCTION_ORIGIN="https://staff.offertalogica.it";
     const isVercelDeployment=()=>location.hostname.toLowerCase().endsWith(".vercel.app");
     const redirectDeploymentToProduction=()=>{if(!isVercelDeployment())return false;const target=new URL(`${location.pathname}${location.search}${location.hash}`,PRODUCTION_ORIGIN);if(target.href===location.href)return false;location.replace(target.href);return true};

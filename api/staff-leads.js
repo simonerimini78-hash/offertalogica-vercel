@@ -1,5 +1,5 @@
 import { json, method, requireAllowedOrigin } from "../lib/http.js";
-import { deleteCustomerAnalytics, deleteCustomerLeads, listCustomerLeads } from "../lib/customerDb.js";
+import { deleteCustomerAnalytics, deleteCustomerLeads, listCustomerLeads, mutateCallback } from "../lib/customerDb.js";
 import { premiumAiConfig, readBearerToken } from "../lib/premiumAiBackend.js";
 import { isStaffAdminRole } from "../lib/staffRoles.js";
 import { del } from "../lib/store.js";
@@ -1258,7 +1258,7 @@ function destructiveAttributionMatches(row = {}, catalog = {}, targetCodes = new
 async function deleteLeadBatches(ids = []) {
   const deletedIds = [];
   for (let index = 0; index < ids.length; index += 150) {
-    const result = await deleteCustomerLeads({ ids: ids.slice(index, index + 150) });
+    const result = await deleteCustomerLeads({ ids: ids.slice(index, index + 150), protectCallbacks: false });
     if (!result.ok) throw new Error(result.error || result.status || "lead_delete_failed");
     deletedIds.push(...(result.deletedIds || []));
   }
@@ -1389,18 +1389,32 @@ async function handleBusinessDataDeletion(req, res, identity, body, confirmation
 
 export default async function handler(req, res) {
   if (!method(req, res, ["GET", "POST", "DELETE"])) return;
+  const url = new URL(req.url || "/api/staff-leads", `https://${req.headers.host || "offertalogica.it"}`);
+  const callbackMode = url.searchParams.get("callbacks") === "1";
   const identity = await requireStaffSession(req, res, {
     roles: ["admin"],
     permissions: req.method === "DELETE"
       ? ["view_leads", "delete_records"]
-      : ["view_leads", "view_control"],
+      : callbackMode ? ["view_leads"] : ["view_leads", "view_control"],
     permissionMode: req.method === "DELETE" ? "all" : "any",
   });
   if (!identity) return;
   const authorizedBy = identity.authorizedBy;
 
-  const url = new URL(req.url || "/api/staff-leads", `https://${req.headers.host || "offertalogica.it"}`);
-
+  if (url.searchParams.get("callbacks") === "1" && req.method === "POST") {
+    if (!isStaffAdminRole(identity.staff?.role)) return json(res, 403, { ok: false, error: "Operazione riservata agli amministratori" });
+    if (!requireAllowedOrigin(req, res)) return;
+    const body = bodyObject(req);
+    try {
+      const id = String(body.id || "").trim();
+      if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !["update", "convert", "retry"].includes(body.action)) return json(res, 400, { ok: false, error: "Operazione ricontatto non valida" });
+      await writeStaffAudit({ identity, action: "callback_mutation_authorized", targetType: "lead_records", targetId: id, metadata: { action: String(body.action || "").slice(0,40) }, source: "api:staff-leads" });
+      const lead = await mutateCallback({ ...body, id, actor: identity.user?.id || "staff" });
+      return json(res, 200, { ok: true, lead });
+    } catch (error) {
+      return json(res, 409, { ok: false, error: String(error.message || "Operazione non riuscita") });
+    }
+  }
   if (req.method === "GET" && url.searchParams.get("management") === "1") {
     return handleManagementReport(req, res, identity, url);
   }
@@ -1489,7 +1503,7 @@ export default async function handler(req, res) {
 
   const limit = url.searchParams.get("limit") || 50;
   const format = String(url.searchParams.get("format") || "json").toLowerCase();
-  const result = await listCustomerLeads({ limit });
+  const result = await listCustomerLeads({ limit, offset: url.searchParams.get("offset"), scope: callbackMode ? "callbacks" : "leads" });
 
   if (format === "csv") {
     res.statusCode = result.ok ? 200 : 500;
