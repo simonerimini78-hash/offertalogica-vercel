@@ -127,6 +127,8 @@
     #callbackRows .callback-card{min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow:hidden}
     #callbackRows .callback-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#f8fbf9}
     #callbackRows .callback-identity{min-width:0;overflow-wrap:anywhere}
+    #callbackRows .callback-head-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+    #callbackRows .callback-head-actions .button{min-height:32px;padding:6px 12px;font-size:12px}
     #callbackRows .callback-head h3{margin:0 0 3px;font-size:16px;line-height:1.35}
     #callbackRows .callback-head small{color:var(--muted);font-size:12px}
     #callbackRows .badge{font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;white-space:normal}
@@ -166,7 +168,7 @@
 <header class="topbar">
   <div class="brand">
     <img src="/assets/logo-offertalogica-icon.png" alt="OffertaLogica">
-    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.69</p></div>
+    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.70</p></div>
   </div>
   <div class="top-actions" id="staffTopActions" hidden>
     <span class="staff-chip" id="staffIdentity">Staff</span>
@@ -232,7 +234,7 @@
         <section class="panel"><div class="panel-head"><h3>Priorità operative</h3><small>Pratiche raccolte dai moduli operativi</small></div><div class="panel-body" id="overviewTasks"><div class="empty">Caricamento…</div></div></section>
         <section class="panel"><div class="panel-head"><h3>Acquisizione e conversione</h3><small>Funnel essenziale</small></div><div class="panel-body"><div class="funnel" id="overviewFunnel"></div></div></section>
       </div>
-      <div class="version">Control Center Staff v0.37.69</div>
+      <div class="version">Control Center Staff v0.37.70</div>
     </section>
 
     <section class="view" data-staff-view="cases">
@@ -664,7 +666,7 @@
 </div>
 <div id="staffUpdateNotice" class="staff-update" role="status" aria-live="polite"><span id="staffUpdateNoticeText">Nuova versione disponibile.</span><button id="staffApplyUpdate" type="button" hidden>AGGIORNA</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
-<script src="/staff.js?v=0.37.69"></script>
+<script src="/staff.js?v=0.37.70"></script>
 <script src="/staff-governance-v2.5B.js"></script>
 <script defer src="/staff-management.js?v=0.36.95"></script>
 <script defer src="/staff-economics.js?v=0.37.40"></script>
@@ -672,7 +674,7 @@
 
 <script>
   (()=>{
-    const CURRENT_RELEASE="0.37.69";
+    const CURRENT_RELEASE="0.37.70";
     const PRODUCTION_ORIGIN="https://staff.offertalogica.it";
     const isVercelDeployment=()=>location.hostname.toLowerCase().endsWith(".vercel.app");
     const redirectDeploymentToProduction=()=>{if(!isVercelDeployment())return false;const target=new URL(`${location.pathname}${location.search}${location.hash}`,PRODUCTION_ORIGIN);if(target.href===location.href)return false;location.replace(target.href);return true};

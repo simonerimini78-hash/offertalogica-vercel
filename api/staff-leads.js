@@ -1,5 +1,5 @@
 import { json, method, requireAllowedOrigin } from "../lib/http.js";
-import { deleteCustomerAnalytics, deleteCustomerLeads, listCustomerLeads, mutateCallback } from "../lib/customerDb.js";
+import { deleteCustomerAnalytics, deleteCustomerLeads, deleteCustomerCallback, listCustomerLeads, mutateCallback } from "../lib/customerDb.js";
 import { premiumAiConfig, readBearerToken } from "../lib/premiumAiBackend.js";
 import { isStaffAdminRole } from "../lib/staffRoles.js";
 import { del } from "../lib/store.js";
@@ -1431,14 +1431,17 @@ export default async function handler(req, res) {
 
     const body = bodyObject(req);
     const confirmation = String(req.headers["x-staff-confirmation"] || "").trim();
-    if (["business_line_data", "business_tool_data"].includes(String(body.scope || "").trim().toLowerCase())) {
+    if (!callbackMode && ["business_line_data", "business_tool_data"].includes(String(body.scope || "").trim().toLowerCase())) {
       return handleBusinessDataDeletion(req, res, identity, body, confirmation);
     }
     const id = String(url.searchParams.get("id") || body.id || "").trim();
     const ids = Array.isArray(body.ids) ? body.ids : [];
     const resetAll = url.searchParams.get("scope") === "all" || body.scope === "all";
     const bulk = ids.length > 0;
-    const expectedConfirmation = resetAll ? "AZZERA_LEAD" : bulk ? "ELIMINA_LEAD_VISIBILI" : "ELIMINA_LEAD";
+    if (callbackMode && (resetAll || bulk || body.scope || url.searchParams.has("scope") || !/^[A-Za-z0-9_-]{1,100}$/.test(id) || (body.id && body.id !== id))) {
+      return json(res, 400, { ok: false, error: "Selezionare un solo ricontatto da eliminare" });
+    }
+    const expectedConfirmation = callbackMode ? "ELIMINA_RICONTATTO" : resetAll ? "AZZERA_LEAD" : bulk ? "ELIMINA_LEAD_VISIBILI" : "ELIMINA_LEAD";
     if (confirmation !== expectedConfirmation || (!id && !bulk && !resetAll)) {
       return json(res, 400, { ok: false, error: "Conferma eliminazione non valida" });
     }
@@ -1450,7 +1453,7 @@ export default async function handler(req, res) {
     )].slice(0, 500);
     const targetId = !resetAll && requestedIds.length === 1 ? requestedIds[0] : null;
     const auditMetadata = {
-      scope: resetAll ? "all" : requestedIds.length > 1 ? "bulk" : "single",
+      scope: callbackMode ? "callback_single" : resetAll ? "all" : requestedIds.length > 1 ? "bulk" : "single",
       requested_count: resetAll ? null : requestedIds.length,
       requested_ids: resetAll ? [] : requestedIds,
     };
@@ -1469,7 +1472,7 @@ export default async function handler(req, res) {
       return json(res, 503, { ok: false, error: "Audit Staff non disponibile: eliminazione non eseguita" });
     }
 
-    const result = await deleteCustomerLeads({ id, ids, all: resetAll });
+    const result = callbackMode ? await deleteCustomerCallback(id) : await deleteCustomerLeads({ id, ids, all: resetAll });
     if (result.ok) {
       await Promise.allSettled((result.deletedIds || []).map((leadId) => del(`lead:${leadId}`)));
     }

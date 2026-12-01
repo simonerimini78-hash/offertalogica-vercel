@@ -1724,8 +1724,8 @@
       const detailsButton = node("button", { className: "button secondary compact", type: "button", text: "Copia dati" });
       detailsButton.addEventListener("click", () => copyLeadData(lead));
       const deleteButton = node("button", { className: "button danger compact", type: "button", text: "Elimina" });
-      deleteButton.addEventListener("click", () => deleteLead(lead));
-      if (lead.callback) { deleteButton.hidden = true; deleteButton.title = "Storico ricontatto protetto"; }
+      deleteButton.addEventListener("click", () => lead.callback ? deleteCallback(lead) : deleteLead(lead));
+      if (lead.callback) deleteButton.title = "Elimina il ricontatto e la relativa attivazione";
       const supply = lead.currentSupply || {};
       const originCell = node("td", {}, [
         node("strong", { text: lead.dataOrigin ? staffDataOriginLabel(lead.dataOrigin) : (lead.source || "—") }),
@@ -1762,6 +1762,30 @@
       await Promise.all([loadCallbacks({ silent: true }), loadLeads({ silent: true })]);
       setMessage("success", "Ricontatto aggiornato.");
     } finally { setBusy(false); byId("callbackPrev").disabled = callbackOffset === 0; byId("callbackNext").disabled = !callbackHasMore; }
+  }
+  async function deleteCallback(lead) {
+    if (!isAdmin() || busy || !lead?.callback) return;
+    const converted = lead.callback.workflow?.status === "converted";
+    const message = `Eliminare definitivamente la richiesta di “${lead.name || lead.email || lead.id}” e gli eventi collegati? ${converted ? "Il contratto registrato verrà rimosso anche da Lead e attivazioni. " : "Se la richiesta è stata convertita, verrà rimossa anche da Lead e attivazioni. "}L’operazione è irreversibile.`;
+    if (!(await requireTypedConfirmation(message, "ELIMINA")) || busy) return;
+    setBusy(true);
+    try {
+      const result = await staffFetch(`/api/staff-leads?callbacks=1&id=${encodeURIComponent(lead.id)}`, {
+        method: "DELETE",
+        headers: { "X-Staff-Confirmation": "ELIMINA_RICONTATTO" },
+      });
+      if (result.deletedCount !== 1 || !result.deletedIds?.includes(lead.id)) throw new Error("Eliminazione non confermata dal server");
+      cache.callbacks = (cache.callbacks || []).filter(row => row.id !== lead.id);
+      cache.leads = (cache.leads || []).filter(row => row.id !== lead.id);
+      renderCallbacks(); renderLeads();
+      const refreshed = await Promise.allSettled([loadCallbacks({ silent: true }), loadLeads({ silent: true }), loadAnalytics({ silent: true })]);
+      if (refreshed[0].status === "fulfilled" && !cache.callbacks.length && callbackOffset > 0) {
+        callbackOffset = Math.max(0, callbackOffset - 200);
+        await loadCallbacks({ silent: true }).catch(() => { refreshed[0] = { status: "rejected" }; });
+      }
+      setMessage(refreshed.some(item => item.status === "rejected") ? "info" : "success", refreshed.some(item => item.status === "rejected") ? "Ricontatto eliminato. Aggiornare le sezioni per riallineare i dati." : "Ricontatto eliminato.");
+    } catch (error) { setMessage("error", friendlyError(error)); }
+    finally { setBusy(false); byId("callbackPrev").disabled = callbackOffset === 0; byId("callbackNext").disabled = !callbackHasMore; }
   }
   function renderCallbacks() {
     const all = cache.callbacks || [];
@@ -1800,6 +1824,10 @@
         return badge(`${label}: ${d ? short[d.status] || d.status || "non documentata" : "non documentata"}`, d?.status === "accepted" ? "ok" : ["failed", "uncertain"].includes(d?.status) ? "warn" : "");
       };
       const header = node("div", { className: "callback-head" }, [node("div", { className: "callback-identity" }, [node("h3", { text: lead.name || lead.email || "Cliente" }), node("small", { text: `Richiesta del ${formatDate(lead.createdAt)}` })]), badge(callbackLabels[status] || status, status === "converted" ? "ok" : status === "new" ? "warn" : status === "closed" ? "" : "info")]);
+      const headerActions = node("div", { className: "callback-head-actions" });
+      headerActions.append(header.lastElementChild);
+      if (isAdmin()) headerActions.append(callbackButton("Elimina", () => deleteCallback(lead), "button danger compact"));
+      header.append(headerActions);
       const summary = node("div", { className: "callback-grid callback-overview" }, [
         group("Cliente", [field("Email", lead.email), field("Telefono", lead.phone), field("Motivo", reason)]),
         group("Offerta richiesta", [node("div", { className: "callback-provider" }, [node("strong", { text: requested.provider || "Fornitore non indicato" }), badge(callbackRelationshipLabels[cb.relationship] || "Non documentato", cb.relationship === "partner" ? "ok" : "")]), field("Offerta", requested.name), node("div", { className: "callback-costs" }, [field("Costo annuo", money(requested.annualCost)), field("Differenza annua", money(requested.annualDelta))])]),
