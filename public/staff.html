@@ -118,13 +118,55 @@
     #supplierNumbersPanel .supplier-number-card-grid span{font-size:11px}
     #supplierNumbersPanel .supplier-number-card-grid strong,#supplierNumbersPanel .supplier-number-card-grid small{font-size:12px}
     @media(max-width:680px){#supplierRegistryPanel .supplier-browser,#supplierNumbersPanel .supplier-browser{padding:10px}#supplierRegistryPanel .supplier-directory,#supplierNumbersPanel .supplier-directory{height:300px}#supplierRegistryPanel .supplier-directory .supplier-directory-option,#supplierNumbersPanel .supplier-directory .supplier-directory-option{align-items:flex-start;flex-direction:column;gap:4px}#supplierRegistryPanel .supplier-directory .supplier-directory-option small,#supplierNumbersPanel .supplier-directory .supplier-directory-option small{max-width:100%;text-align:left}}
+
+    /* Ricontatti: layout circoscritto al modulo. */
+    #callbackContent .toolbar{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center}
+    #callbackContent .callback-pagination{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border:0;background:transparent}
+    #callbackContent #callbackKpi,#callbackContent #callbackConsultantKpi{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 6px;overflow-wrap:anywhere}
+    #callbackRows{display:grid;gap:12px;margin-top:8px;container-type:inline-size}
+    #callbackRows .callback-card{min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow:hidden}
+    #callbackRows .callback-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#f8fbf9}
+    #callbackRows .callback-identity{min-width:0;overflow-wrap:anywhere}
+    #callbackRows .callback-head h3{margin:0 0 3px;font-size:16px;line-height:1.35}
+    #callbackRows .callback-head small{color:var(--muted);font-size:12px}
+    #callbackRows .badge{font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+    #callbackRows .callback-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+    #callbackRows .callback-overview{padding:10px 12px}
+    #callbackRows .callback-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #callbackRows .callback-group{min-width:0;border:1px solid #e4ece8;border-radius:10px;padding:10px 12px;display:grid;align-content:start;gap:7px}
+    #callbackRows .callback-group h4{margin:0 0 2px;color:var(--green-dark);font-size:11px;text-transform:uppercase;letter-spacing:.045em;font-weight:850}
+    #callbackRows .callback-field{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+    #callbackRows .callback-label{font-size:11px;color:var(--muted);line-height:1.3}
+    #callbackRows .callback-value{font-size:13px;font-weight:600;line-height:1.4;white-space:pre-wrap}
+    #callbackRows .callback-provider,#callbackRows .callback-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0;overflow-wrap:anywhere;font-size:13px}
+    #callbackRows .callback-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+    #callbackRows .callback-notice{margin:0 12px 10px;padding:8px 10px;background:var(--warn-soft);color:#754411;border-radius:8px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+    #callbackRows .callback-details{border-top:1px solid var(--line)}
+    #callbackRows summary{cursor:pointer;line-height:1.4;font-weight:750;color:var(--green-dark);font-size:13px;overflow-wrap:anywhere}
+    #callbackRows .callback-details>summary{padding:11px 14px;background:#f8fbf9}
+    #callbackRows .callback-detail-body{padding:12px;display:grid;gap:10px;min-width:0}
+    #callbackRows .callback-subdetails{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+    #callbackRows .callback-subdetails[open]>summary{margin-bottom:10px}
+    #callbackRows .callback-subdetails>.callback-field{margin:6px 0}
+    #callbackRows .callback-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:10px;align-items:end}
+    #callbackRows label{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:650;color:var(--muted)}
+    #callbackRows input,#callbackRows select,#callbackRows textarea{width:100%;min-width:0;max-width:100%;padding:9px 10px;font-size:13px}
+    #callbackRows textarea{resize:vertical;min-height:84px;line-height:1.4}
+    #callbackRows .button{white-space:normal;min-height:40px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+    #callbackRows .callback-contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+    #callbackRows .callback-contract-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:0 12px 10px;padding:10px 12px;background:var(--green-soft);border-radius:9px}
+    #callbackRows .callback-empty-note{font-size:12px;color:var(--muted);margin:0}
+    @container (max-width:760px){#callbackRows .callback-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#callbackRows .callback-overview>.callback-group:last-child{grid-column:1/-1}#callbackRows .callback-actions{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#callbackRows .callback-actions>.button{grid-column:1/-1}}
+    @container (max-width:480px){#callbackRows .callback-grid,#callbackRows .callback-actions,#callbackRows .callback-contract-grid{grid-template-columns:minmax(0,1fr)}#callbackRows .callback-head{flex-wrap:wrap}#callbackRows .callback-actions>.button{width:100%}#callbackRows .callback-overview{padding:8px}#callbackRows .callback-detail-body{padding:8px}}
+    @media(max-width:850px){#callbackContent .toolbar:not(.callback-pagination){grid-template-columns:repeat(2,minmax(0,1fr))}#callbackContent .toolbar:not(.callback-pagination) input{grid-column:1/-1}}
+    @media(max-width:480px){#callbackContent .toolbar:not(.callback-pagination){grid-template-columns:minmax(0,1fr)}#callbackContent>.panel>.panel-body{padding:8px}}
   </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
     <img src="/assets/logo-offertalogica-icon.png" alt="OffertaLogica">
-    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.68</p></div>
+    <div><h1>Control Center OffertaLogica</h1><p>Centro operativo per clienti, pratiche, verifiche e dati · v0.37.69</p></div>
   </div>
   <div class="top-actions" id="staffTopActions" hidden>
     <span class="staff-chip" id="staffIdentity">Staff</span>
@@ -190,7 +232,7 @@
         <section class="panel"><div class="panel-head"><h3>Priorità operative</h3><small>Pratiche raccolte dai moduli operativi</small></div><div class="panel-body" id="overviewTasks"><div class="empty">Caricamento…</div></div></section>
         <section class="panel"><div class="panel-head"><h3>Acquisizione e conversione</h3><small>Funnel essenziale</small></div><div class="panel-body"><div class="funnel" id="overviewFunnel"></div></div></section>
       </div>
-      <div class="version">Control Center Staff v0.37.68</div>
+      <div class="version">Control Center Staff v0.37.69</div>
     </section>
 
     <section class="view" data-staff-view="cases">
@@ -365,7 +407,7 @@
       <div id="callbackRestricted" class="restricted" hidden>Modulo riservato agli amministratori.</div>
       <div id="callbackContent">
         <div class="metrics"><article class="metric"><span>Nuove</span><strong id="cbNew">0</strong></article><article class="metric"><span>In lavorazione</span><strong id="cbProgress">0</strong></article><article class="metric"><span>Convertite</span><strong id="cbConverted">0</strong></article><article class="metric"><span>Chiuse</span><strong id="cbClosed">0</strong></article></div>
-        <section class="panel"><div class="toolbar"><input id="callbackSearch" type="search" placeholder="Cerca cliente, fornitore, consulente o codice"><select id="callbackStatus"><option value="">Tutti gli stati</option><option value="new">Nuove</option><option value="in_progress">In lavorazione</option><option value="contacted">Contattate</option><option value="closed">Chiuse</option><option value="converted">Convertite</option></select><select id="callbackRelationship"><option value="">Tutti i fornitori</option><option value="partner">Partner</option><option value="non_partner">Non partner</option><option value="mixed">Misto</option><option value="unknown">Non documentato</option></select><button class="button primary" id="callbackRefresh" type="button">Aggiorna</button></div><div class="panel-body"><p id="callbackKpi"></p><p id="callbackConsultantKpi"></p><div class="toolbar"><button class="button secondary" id="callbackPrev" type="button">Precedenti</button><span id="callbackPage">Pagina 1</span><button class="button secondary" id="callbackNext" type="button">Successivi</button></div><div id="callbackRows"></div></div></section>
+        <section class="panel"><div class="toolbar"><input id="callbackSearch" type="search" placeholder="Cerca cliente, fornitore, consulente o codice"><select id="callbackStatus"><option value="">Tutti gli stati</option><option value="new">Nuove</option><option value="in_progress">In lavorazione</option><option value="contacted">Contattate</option><option value="closed">Chiuse</option><option value="converted">Convertite</option></select><select id="callbackRelationship"><option value="">Tutti i fornitori</option><option value="partner">Partner</option><option value="non_partner">Non partner</option><option value="mixed">Misto</option><option value="unknown">Non documentato</option></select><button class="button primary" id="callbackRefresh" type="button">Aggiorna</button></div><div class="panel-body"><p id="callbackKpi"></p><p id="callbackConsultantKpi"></p><div class="toolbar callback-pagination"><button class="button secondary" id="callbackPrev" type="button">Precedenti</button><span id="callbackPage">Pagina 1</span><button class="button secondary" id="callbackNext" type="button">Successivi</button></div><div id="callbackRows"></div></div></section>
       </div>
     </section>
 
@@ -622,7 +664,7 @@
 </div>
 <div id="staffUpdateNotice" class="staff-update" role="status" aria-live="polite"><span id="staffUpdateNoticeText">Nuova versione disponibile.</span><button id="staffApplyUpdate" type="button" hidden>AGGIORNA</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
-<script src="/staff.js?v=0.37.68"></script>
+<script src="/staff.js?v=0.37.69"></script>
 <script src="/staff-governance-v2.5B.js"></script>
 <script defer src="/staff-management.js?v=0.36.95"></script>
 <script defer src="/staff-economics.js?v=0.37.40"></script>
@@ -630,7 +672,7 @@
 
 <script>
   (()=>{
-    const CURRENT_RELEASE="0.37.68";
+    const CURRENT_RELEASE="0.37.69";
     const PRODUCTION_ORIGIN="https://staff.offertalogica.it";
     const isVercelDeployment=()=>location.hostname.toLowerCase().endsWith(".vercel.app");
     const redirectDeploymentToProduction=()=>{if(!isVercelDeployment())return false;const target=new URL(`${location.pathname}${location.search}${location.hash}`,PRODUCTION_ORIGIN);if(target.href===location.href)return false;location.replace(target.href);return true};

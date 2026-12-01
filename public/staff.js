@@ -1785,33 +1785,60 @@
     if (!rows.length) { root.append(node("p", { text: "Nessuna richiesta corrispondente." })); return; }
     for (const lead of rows) {
       const cb = lead.callback, wf = cb.workflow || {}, requested = cb.requestedOffer || {};
-      const panel = node("section", { className: "panel", attrs: { style: "margin:12px 0;padding:14px" } });
-      const field = (label, value) => node("p", {}, [node("strong", { text: `${label}: ` }), node("span", { text: value == null || value === "" ? "—" : String(value) })]);
-      panel.append(node("h3", { text: `${lead.name || lead.email || "Cliente"} · ${callbackLabels[statusOf(lead)] || statusOf(lead)}` }), field("ID / richiesta", `${lead.id} · ${formatDate(lead.createdAt)}`), field("Recapiti", [lead.email, lead.phone].filter(Boolean).join(" · ")), field("Motivo", cb.reason), field("Fornitore originale", requested.provider), field("Rapporto commerciale alla richiesta", callbackRelationshipLabels[cb.relationship] || "Non documentato"), field("Offerta originale", [requested.name, requested.id, requested.fornitura, requested.tariffType].filter(Boolean).join(" · ")), field("Costo / differenza annua", [requested.annualCost == null ? null : `${requested.annualCost} €`, requested.annualDelta == null ? null : `${requested.annualDelta} €`].filter(Boolean).join(" / ")), field("Origine / verifica", `${lead.source || "—"} · ${cb.verificationChannel || "—"} · ${formatDate(cb.verifiedAt)}`), field("Consensi", `Servizio: ${lead.consents.service ? "sì" : "no"} · Partner: ${lead.consents.partners ? "sì" : "no"} · Marketing: ${lead.consents.marketing ? "sì" : "no"} · Profilazione: ${lead.consents.profiling ? "sì" : "no"}`), field("Codice identificativo (non OTP)", cb.reference), field("Consulente destinatario", cb.consultant || "Non documentato"));
-      const comparison = node("details", {}, [node("summary", { text: "Dati originali del confronto" }), field("Tipo cliente / origine dati", `${lead.customerType || "—"} · ${lead.dataOrigin || "—"}`), field("Fornitura attuale", lead.currentSupply?.provider), field("Consumi attuali", [lead.currentSupply?.luceConsumoKwh == null ? null : `${lead.currentSupply.luceConsumoKwh} kWh`, lead.currentSupply?.gasConsumoSmc == null ? null : `${lead.currentSupply.gasConsumoSmc} Smc`].filter(Boolean).join(" · ")), field("Profilo", [lead.comparisonProfile?.tipoFornitura, lead.comparisonProfile?.tipoPrezzo, lead.comparisonProfile?.regioneGas, lead.comparisonProfile?.potenzaKw == null ? null : `${lead.comparisonProfile.potenzaKw} kW`].filter(Boolean).join(" · ")), field("Risparmio stimato", lead.bestSaving == null ? "—" : `${lead.bestSaving} €`), field("PDF acquisiti", lead.pdfDocumentCount), field("Versione privacy", lead.privacyVersion)]);
-      panel.append(comparison);
-      if (cb.legacyNotification && !cb.delivery?.user && !cb.delivery?.consultant) panel.append(field("Notifica storica", `${cb.legacyNotification.emailSent ? "Invio aggregato registrato" : "Invio non confermato"} · ${formatDate(cb.legacyNotification.sentAt)}`));
-      for (const key of ["user", "consultant"]) {
+      const status = statusOf(lead), consents = lead.consents || {};
+      const panel = node("article", { className: "callback-card" });
+      const field = (label, value) => node("div", { className: "callback-field" }, [node("span", { className: "callback-label", text: label }), node("span", { className: "callback-value", text: value == null || value === "" ? "—" : String(value) })]);
+      const group = (title, children) => node("section", { className: "callback-group" }, [node("h4", { text: title }), ...children]);
+      const reasonLabels = { offer_support: "Consulenza sull’offerta", business_general_consulting: "Consulenza business", domestic_plausibility_check: "Verifica dei dati domestici", oli_user_requested: "Assistenza richiesta tramite OLI", manual: "Richiesta manuale" };
+      const sourceLabels = { mandate_consulting: "Consulenza su offerta", alternative_offer_request: "Richiesta alternativa", assistance_callback: "Richiesta assistenza" };
+      const reason = Object.hasOwn(reasonLabels, cb.reason) ? reasonLabels[cb.reason] : cb.reason;
+      const source = Object.hasOwn(sourceLabels, lead.source) ? sourceLabels[lead.source] : lead.source;
+      const money = value => value == null || value === "" ? "—" : formatMoney(value);
+      const deliveryBadge = (key, label) => {
         const d = cb.delivery?.[key];
-        panel.append(field(key === "user" ? "Email cliente" : "Email consulente", d ? [d.recipient, callbackDeliveryLabels[d.status] || d.status, d.sentAt || d.failedAt ? formatDate(d.sentAt || d.failedAt) : "", d.messageId, d.error].filter(Boolean).join(" · ") : "Esito individuale non documentato"));
-        if (d?.status === "failed" && !wf.retryLock && cb.kind === "mandate_consulting") panel.append(callbackButton(`Reinvia solo email ${key === "user" ? "cliente" : "consulente"}`, () => callbackMutation(lead, { action: "retry", deliveryKey: key })));
-        if (d?.attempts?.length) { const details = node("details", {}, [node("summary", { text: `Tentativi email ${key === "user" ? "cliente" : "consulente"} (${d.attempts.length})` })]); for (const a of d.attempts) details.append(field(formatDate(a.startedAt), `${a.recipient} · ${callbackDeliveryLabels[a.status] || a.status}${a.error ? ` · ${a.error}` : ""}`)); panel.append(details); }
-      }
-      if (wf.retryLock) panel.append(field("Reinvio", "In corso o interrotto: verificare il servizio email prima di ulteriori invii"));
-      if (wf.contract) panel.append(field("Contratto concluso", `${wf.contract.provider} · ${wf.contract.name} · ${wf.contract.reference} · ${wf.contract.date}`), callbackButton("Apri Lead e attivazioni", () => { setTab("leads"); byId("leadSearch").value = lead.email || lead.name || lead.id; renderLeads(); }));
-      const details = node("details", {}, [node("summary", { text: `Storico lavorazione (${(wf.history || []).length})` })]);
-      for (const h of (wf.history || []).slice().reverse()) details.append(field(formatDate(h.at), [h.actor, h.action, h.to && callbackLabels[h.to], h.note, h.status].filter(Boolean).join(" · ")));
-      panel.append(details);
-      if (statusOf(lead) !== "converted" && !wf.retryLock) {
-        const state = node("select"); for (const k of ["new", "in_progress", "contacted", "closed"]) state.append(node("option", { text: callbackLabels[k], attrs: { value: k } })); state.value = statusOf(lead);
-        const note = node("textarea", { attrs: { placeholder: "Note, tentativo di contatto o motivazione chiusura", maxlength: "500", rows: "2" } });
-        const actions = node("div", { className: "toolbar" }, [state, note, callbackButton("Salva stato / nota", () => callbackMutation(lead, { action: "update", status: state.value, note: note.value }))]); panel.append(actions);
-        if (statusOf(lead) !== "closed") {
-          const contract = node("details", {}, [node("summary", { text: "Converti in attivazione (contratto già concluso)" })]);
-          const inputs = [["provider", "Fornitore effettivo", "text"], ["offer", "Offerta effettiva", "text"], ["contractReference", "Riferimento contratto", "text"], ["contractDate", "Data contratto", "date"]].map(([key, label, type]) => { const input = node("input", { attrs: { type, placeholder: label, required: "required" } }); contract.append(node("label", {}, [node("span", { text: label }), input])); return [key, input]; });
-          contract.append(callbackButton("Conferma contratto concluso", async () => { if (!inputs.every(([, input]) => input.reportValidity())) return; const confirmed = await confirmAction({ title: "Converti in attivazione", message: "Confermi che il contratto è già concluso? La richiesta resterà nello storico e comparirà anche in Lead e attivazioni." }); if (confirmed) await callbackMutation(lead, { action: "convert", ...Object.fromEntries(inputs.map(([key, input]) => [key, input.value])), note: note.value }); }, "button primary")); panel.append(contract);
+        const short = { accepted: "accettata", failed: "fallita", uncertain: "da verificare", pending: "in attesa" };
+        return badge(`${label}: ${d ? short[d.status] || d.status || "non documentata" : "non documentata"}`, d?.status === "accepted" ? "ok" : ["failed", "uncertain"].includes(d?.status) ? "warn" : "");
+      };
+      const header = node("div", { className: "callback-head" }, [node("div", { className: "callback-identity" }, [node("h3", { text: lead.name || lead.email || "Cliente" }), node("small", { text: `Richiesta del ${formatDate(lead.createdAt)}` })]), badge(callbackLabels[status] || status, status === "converted" ? "ok" : status === "new" ? "warn" : status === "closed" ? "" : "info")]);
+      const summary = node("div", { className: "callback-grid callback-overview" }, [
+        group("Cliente", [field("Email", lead.email), field("Telefono", lead.phone), field("Motivo", reason)]),
+        group("Offerta richiesta", [node("div", { className: "callback-provider" }, [node("strong", { text: requested.provider || "Fornitore non indicato" }), badge(callbackRelationshipLabels[cb.relationship] || "Non documentato", cb.relationship === "partner" ? "ok" : "")]), field("Offerta", requested.name), node("div", { className: "callback-costs" }, [field("Costo annuo", money(requested.annualCost)), field("Differenza annua", money(requested.annualDelta))])]),
+        group("Consulente e notifiche", [field("Codice identificativo (non OTP)", cb.reference), field("Destinatario", cb.consultant || "Non documentato"), node("div", { className: "callback-badges" }, [deliveryBadge("user", "Cliente"), deliveryBadge("consultant", "Consulente")])])
+      ]);
+      panel.append(header, summary);
+      if (wf.retryLock) panel.append(node("p", { className: "callback-notice", text: "Reinvio in corso o interrotto: verificare il servizio email prima di ulteriori invii." }));
+      if (cb.legacyNotification && !cb.delivery?.user && !cb.delivery?.consultant) panel.append(node("p", { className: "callback-notice", text: `Notifica storica: ${cb.legacyNotification.emailSent ? "invio aggregato registrato" : "invio non confermato"} · ${formatDate(cb.legacyNotification.sentAt)}. Esiti individuali non documentati.` }));
+      if (wf.contract) panel.append(node("div", { className: "callback-contract-result" }, [field("Contratto concluso", `${wf.contract.provider} · ${wf.contract.name} · ${wf.contract.reference} · ${wf.contract.date}`), callbackButton("Apri Lead e attivazioni", () => { setTab("leads"); byId("leadSearch").value = lead.email || lead.name || lead.id; renderLeads(); })]));
+      const detail = node("details", { className: "callback-details" }, [node("summary", { text: "Gestisci richiesta e visualizza dettagli" })]);
+      const body = node("div", { className: "callback-detail-body" });
+      if (status !== "converted" && !wf.retryLock) {
+        const state = node("select"); for (const k of ["new", "in_progress", "contacted", "closed"]) state.append(node("option", { text: callbackLabels[k], attrs: { value: k } })); state.value = status;
+        const note = node("textarea", { attrs: { placeholder: "Note, tentativo di contatto o motivazione chiusura", maxlength: "500", rows: "3" } });
+        const actions = node("div", { className: "callback-actions" }, [node("label", {}, [node("span", { text: "Stato ricontatto" }), state]), node("label", {}, [node("span", { text: "Nota operativa" }), note]), callbackButton("Salva stato / nota", () => callbackMutation(lead, { action: "update", status: state.value, note: note.value }))]);
+        body.append(group("Lavorazione", [actions]));
+        if (status !== "closed") {
+          const contract = node("details", { className: "callback-subdetails" }, [node("summary", { text: "Converti in attivazione (contratto già concluso)" })]);
+          const contractGrid = node("div", { className: "callback-contract-grid" });
+          const inputs = [["provider", "Fornitore effettivo", "text"], ["offer", "Offerta effettiva", "text"], ["contractReference", "Riferimento contratto", "text"], ["contractDate", "Data contratto", "date"]].map(([key, label, type]) => { const input = node("input", { attrs: { type, placeholder: label, required: "required" } }); contractGrid.append(node("label", {}, [node("span", { text: label }), input])); return [key, input]; });
+          contract.append(contractGrid, callbackButton("Conferma contratto concluso", async () => { if (!inputs.every(([, input]) => input.reportValidity())) return; const confirmed = await confirmAction({ title: "Converti in attivazione", message: "Confermi che il contratto è già concluso? La richiesta resterà nello storico e comparirà anche in Lead e attivazioni." }); if (confirmed) await callbackMutation(lead, { action: "convert", ...Object.fromEntries(inputs.map(([key, input]) => [key, input.value])), note: note.value }); }, "button primary")); body.append(contract);
         }
       }
+      const notifications = node("div", { className: "callback-grid callback-two" });
+      for (const key of ["user", "consultant"]) {
+        const d = cb.delivery?.[key], label = key === "user" ? "cliente" : "consulente";
+        const delivery = group(`Email ${label}`, [field("Esito", d ? callbackDeliveryLabels[d.status] || d.status : "Esito individuale non documentato")]);
+        if (d) delivery.append(field("Destinatario", d.recipient), field("Data invio / errore", formatDate(d.sentAt || d.failedAt)), field("ID messaggio", d.messageId), ...(d.error ? [field("Errore", d.error)] : []));
+        if (d?.status === "failed" && !wf.retryLock && cb.kind === "mandate_consulting") delivery.append(callbackButton(`Reinvia solo email ${label}`, () => callbackMutation(lead, { action: "retry", deliveryKey: key })));
+        if (d?.attempts?.length) { const attempts = node("details", { className: "callback-subdetails" }, [node("summary", { text: `Tentativi (${d.attempts.length})` })]); for (const a of d.attempts) attempts.append(field(formatDate(a.startedAt), `${a.recipient} · ${callbackDeliveryLabels[a.status] || a.status}${a.error ? ` · ${a.error}` : ""}`)); delivery.append(attempts); }
+        notifications.append(delivery);
+      }
+      body.append(notifications);
+      const technical = node("details", { className: "callback-subdetails" }, [node("summary", { text: "Dati richiesta, verifica e consensi" }), node("div", { className: "callback-grid callback-two" }, [group("Dati richiesta", [field("ID richiesta", lead.id), field("Motivo originale", cb.reason), field("Origine", source), field("Origine tecnica", lead.source), field("Verifica", `${cb.verificationChannel || "—"} · ${formatDate(cb.verifiedAt)}`), field("ID offerta", requested.id), field("Fornitura / tariffa", [requested.fornitura, requested.tariffType].filter(Boolean).join(" · "))]), group("Consensi", [field("Servizio", consents.service ? "Sì" : "No"), field("Partner", consents.partners ? "Sì" : "No"), field("Marketing", consents.marketing ? "Sì" : "No"), field("Profilazione", consents.profiling ? "Sì" : "No"), field("Versione privacy", lead.privacyVersion)])])]);
+      const comparison = node("details", { className: "callback-subdetails" }, [node("summary", { text: "Dati originali del confronto" }), node("div", { className: "callback-grid callback-two" }, [group("Fornitura attuale", [field("Tipo cliente / origine dati", `${lead.customerType || "—"} · ${lead.dataOrigin || "—"}`), field("Fornitore", lead.currentSupply?.provider), field("Consumi attuali", [lead.currentSupply?.luceConsumoKwh == null ? null : `${lead.currentSupply.luceConsumoKwh} kWh`, lead.currentSupply?.gasConsumoSmc == null ? null : `${lead.currentSupply.gasConsumoSmc} Smc`].filter(Boolean).join(" · "))]), group("Confronto", [field("Profilo", [lead.comparisonProfile?.tipoFornitura, lead.comparisonProfile?.tipoPrezzo, lead.comparisonProfile?.regioneGas, lead.comparisonProfile?.potenzaKw == null ? null : `${lead.comparisonProfile.potenzaKw} kW`].filter(Boolean).join(" · ")), field("Risparmio stimato", money(lead.bestSaving)), field("PDF acquisiti", lead.pdfDocumentCount)])])]);
+      const history = node("details", { className: "callback-subdetails" }, [node("summary", { text: `Storico lavorazione (${(wf.history || []).length})` })]);
+      for (const h of (wf.history || []).slice().reverse()) history.append(field(formatDate(h.at), [h.actor, h.action, h.to && callbackLabels[h.to], h.note, h.status].filter(Boolean).join(" · ")));
+      if (!(wf.history || []).length) history.append(node("p", { className: "callback-empty-note", text: "Nessuna lavorazione registrata." }));
+      body.append(technical, comparison, history); detail.append(body); panel.append(detail);
       root.append(panel);
     }
   }
