@@ -665,7 +665,7 @@ Il link è monouso e scade dopo 7 giorni.
       try{
         const data=await signup(email,password,redirectUrl());
         if(data?.access_token&&data?.user){await acceptAuthenticated(data.access_token,data.user,bootstrapData);return;}
-        regSuccess("Account creato. Controlla la tua email e conferma l’indirizzo: dopo la conferma tornerai qui per completare automaticamente l’attivazione.");
+        regSuccess("Account creato. Controlla la tua email e conferma l’indirizzo: dopo la conferma tornerai qui per completare automaticamente l’attivazione. Controlla anche la cartella Spam o Posta indesiderata.");
       }catch(error){regError(`Creazione account non riuscita: ${error.message}`);}finally{button.disabled=false;}
     });
 

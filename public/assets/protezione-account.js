@@ -241,7 +241,7 @@
         if (loginEmail) loginEmail.value = email;
         setStatus(loginStatus, data.message || "Accedi con il tuo account Offerta Logica per continuare.", "info");
       } else {
-        setStatus(signupStatus, data.message || "Controlla la tua email e conferma la registrazione.", "success");
+        setStatus(signupStatus, data.message || "Controlla la tua email e conferma la registrazione. Controlla anche la cartella Spam o Posta indesiderata.", "success");
         signupForm.querySelectorAll("input").forEach((input) => {
           if (input.type === "password") input.value = "";
         });

@@ -10,7 +10,7 @@
   // Rimuoviamo solo quel record, per impedire ai vecchi loader di riattivarlo.
   try { sessionStorage.removeItem('olLandingAverageRecoveryV137'); } catch {}
   let memory = null, timer = null, config = null, prompt = null;
-  let ownVisible = false, pageSuspended = false;
+  let ownVisible = false, pageSuspended = false, exposureReported = false;
   // V139 non interpreta gli indicatori V134–V137: non distinguono un rifiuto da un occultamento.
   // Una nuova classifica media inizializza autonomamente il recupero della versione corrente.
   function state() {
@@ -95,7 +95,7 @@
     const css = document.createElement('style');
     css.textContent = `
       html body #offers-personalize-prompt.ol-recovery-prompt[hidden]{display:none!important}
-      html body #offers-personalize-prompt.ol-recovery-prompt:not([hidden]){display:block!important;position:fixed!important;z-index:12000;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:min(420px,calc(100% - 24px));max-height:48vh;overflow:auto;box-sizing:border-box;margin:0;padding:10px 12px;box-shadow:0 6px 24px rgba(15,23,42,.18);border:1px solid #bfdbfe;border-radius:12px;background:linear-gradient(135deg,#f8fbff 0%,#f0fdf4 100%);color:#0f172a;text-align:left}
+      html body #offers-personalize-prompt.ol-recovery-prompt:not([hidden]){display:block!important;position:fixed!important;z-index:12000;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:min(420px,calc(100% - 24px));max-height:48vh;max-height:48dvh;overflow:auto;box-sizing:border-box;margin:0;padding:10px 12px;box-shadow:0 6px 24px rgba(15,23,42,.18);border:1px solid #bfdbfe;border-radius:12px;background:linear-gradient(135deg,#f8fbff 0%,#f0fdf4 100%);color:#0f172a;text-align:left}
       html body #offers-personalize-prompt.ol-recovery-prompt strong{display:block;margin:0 0 10px;font-size:19px;font-weight:700;line-height:1.3;text-align:center}
       html body #offers-personalize-prompt.ol-recovery-prompt .offers-personalize-actions{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
       html body #offers-personalize-prompt.ol-recovery-prompt button{min-height:44px;padding:7px 8px;font-family:inherit;font-size:14px;font-weight:900;line-height:1.2;cursor:pointer;text-align:center;border-radius:12px;margin:0;white-space:normal}
@@ -107,12 +107,12 @@
     `;
     document.head.appendChild(css);
     prompt.querySelector('#offers-upload-bill').addEventListener('click', event => {
-      if (event.isTrusted && ownVisible && document.visibilityState === 'visible' && panelReachable(prompt)) observe("accepted");
+      if (event.isTrusted && ownVisible && document.visibilityState === 'visible') { if (!exposureReported) { exposureReported = true; observe("shown"); } observe("accepted"); }
       cancel();
       config?.accept?.();
     });
     prompt.querySelector('#offers-keep-average').addEventListener('click', event => {
-      if (event.isTrusted && ownVisible && document.visibilityState === 'visible' && panelReachable(prompt)) observe("closed");
+      if (event.isTrusted && ownVisible && document.visibilityState === 'visible') { if (!exposureReported) { exposureReported = true; observe("shown"); } observe("closed"); }
       cancel(); config?.dismiss?.();
     });
     return prompt;
@@ -133,9 +133,9 @@
     panel.hidden = false;
     panel.style.setProperty('display', 'block', 'important');
     panel.setAttribute('aria-hidden', 'false');
-    if (!panelReachable(panel)) { hide(); return; }
+    if (!exposureReported && !panelReachable(panel)) { hide(); return; }
     ownVisible = true;
-    observe("shown");
+    if (!exposureReported) { exposureReported = true; observe("shown"); }
     // Non salvare uno stato "shown": pagehide, menu e overlay sono reversibili.
     // Solo una scelta esplicita passa la sessione a cancelled.
   }

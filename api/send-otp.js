@@ -135,6 +135,9 @@ export default async function handler(req, res) {
 
     const leadSource = String(lead.consents?.proof?.source || "").trim().toLowerCase();
     const useEmailOtp = ["offer_selection", "alternative_offer_request", "mandate_consulting"].includes(leadSource);
+    if (leadSource === "mandate_consulting" && lead.status === "verified" && lead.contactReference) {
+      return json(res, 409, { ok: false, error: "Email già verificata. La richiesta è registrata. Controlla anche la cartella Spam o Posta indesiderata." });
+    }
     const verificationChannel = useEmailOtp ? "email" : "sms";
     const otpIdentifier = String(useEmailOtp ? lead.email : lead.phone || "").trim().toLowerCase();
     if (!otpIdentifier) {
@@ -155,7 +158,7 @@ export default async function handler(req, res) {
       res.setHeader("Retry-After", String(retryAfter));
       return json(res, 429, {
         ok: false,
-        error: "Codice gia inviato. Attendi prima di richiederne un altro.",
+        error: useEmailOtp ? "Codice già inviato. Controlla anche la cartella Spam o Posta indesiderata. Attendi prima di richiederne un altro." : "Codice gia inviato. Attendi prima di richiederne un altro.",
         retryAfter,
       });
     }

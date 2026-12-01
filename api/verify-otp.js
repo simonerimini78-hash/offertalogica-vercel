@@ -1,3 +1,4 @@
+import { callbackRecipient } from "../lib/callbackDelivery.js";
 import { createLeadSessionToken, json, method, readJson, requireAllowedBrowserOrigin, setLeadSessionCookie } from "../lib/http.js";
 import { persistLeadSnapshot } from "../lib/customerDb.js";
 import { notifyLeadVerified } from "../lib/notify.js";
@@ -11,7 +12,7 @@ import {
 } from "../lib/protectionAuth.js";
 import { checkTwilioVerify, otpHashMatches, hashOtp } from "../lib/otp.js";
 import { enforceRateLimit, rateLimitConfig } from "../lib/rateLimit.js";
-import { del, getJson, setJson } from "../lib/store.js";
+import { del, getJson, setJson, takeRateLimit } from "../lib/store.js";
 
 async function recordOlContactRequestIfActive(req, res, payload) {
   try {
@@ -204,8 +205,20 @@ export default async function handler(req, res) {
     const isMandate = updatedLead.calculation?.requestType === "mandate_consulting";
     if (isMandate) {
       if (verificationChannel !== "email") return json(res, 400, { ok: false, error: "Verifica email necessaria" });
+      const deliveryGate = await takeRateLimit(`callback:delivery:${normalizedLeadId}`, 1, 60);
+      if (!deliveryGate.allowed) return json(res, 429, { ok: false, error: "Richiesta in elaborazione. Riprova tra un minuto." });
       updatedLead.contactReference = lead.contactReference || `OL-${hashOtp(`contact-reference:${normalizedLeadId}`, "v1").slice(0, 16).toUpperCase()}`;
+      updatedLead.contactRecipient = lead.contactRecipient || { email: callbackRecipient(), role: "consultant" };
+      updatedLead.notification = {
+        ...lead.notification,
+        contactDelivery: lead.notification?.contactDelivery || {
+          user: { recipient: updatedLead.email, status: "pending" },
+          consultant: { recipient: updatedLead.contactRecipient.email, status: "pending" },
+        },
+      };
       // Salva il riferimento prima della consegna; riutilizza lo stesso nei retry.
+      const registered = await persistLeadSnapshot(updatedLead);
+      if (!registered.ok || registered.skipped) return json(res, 503, { ok: false, error: "Non siamo riusciti a registrare la richiesta. Riprova con lo stesso codice." });
       await setJson(`lead:${normalizedLeadId}`, updatedLead, Number(process.env.LEAD_RETENTION_DAYS || 30) * 24 * 3600);
     }
     const notificationEvent = isMandate ? "mandate_consulting_request" : updatedLead.calculation?.requestType === "alternative_offer"
@@ -225,12 +238,14 @@ export default async function handler(req, res) {
           sentAt: notification.skipped ? null : new Date().toISOString(),
           event: notificationEvent,
           warnings: Array.isArray(notification.warnings) ? notification.warnings.slice(0, 5) : [],
+          ...(isMandate ? { contactDelivery: notification.contactDelivery || updatedLead.notification?.contactDelivery } : {}),
         };
       } catch (notificationError) {
         notificationFailed = true;
         updatedLead.notification = {
           emailSent: false,
           webhookSent: false,
+          ...(isMandate ? { contactDelivery: updatedLead.notification?.contactDelivery } : {}),
           error: notificationError.message || "Errore invio notifica lead",
           failedAt: new Date().toISOString(),
           event: notificationEvent,
@@ -243,7 +258,7 @@ export default async function handler(req, res) {
       console.warn("customer_db_lead_verified_failed", customerDb.error);
     }
 
-    if (isMandate && (!updatedLead.notification?.emailSent || notificationFailed)) {
+    if (isMandate && (!updatedLead.notification?.emailSent || notificationFailed || !customerDb.ok || customerDb.skipped)) {
       return json(res, 503, { ok: false, error: "Email verificata, ma la consegna della richiesta non è riuscita. Riprova con lo stesso codice." });
     }
 

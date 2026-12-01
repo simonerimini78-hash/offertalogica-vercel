@@ -3,7 +3,7 @@
 <head>
     <!-- OL catalogo e menu fornitori: UI 1.0.1 -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
-    <script src="/assets/ol-landing-average-recovery.js?v=0.10.147" data-ol-average-recovery defer></script>
+    <script src="/assets/ol-landing-average-recovery.js?v=0.10.153" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <!-- OFFERTALOGICA_PUBLIC_V87_20260912: cookie strip compatta con comandi sempre accessibili -->
     <script>
@@ -15773,6 +15773,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
     if (sendBtn) sendBtn.textContent = "Invia codice via email";
     if (verifyBtn) verifyBtn.textContent = "Verifica e richiedi ricontatto";
   } else if (phoneField) phoneField.querySelector("span").textContent = "Cellulare";
+  if (copy && (isMandate || isEmailOnlyOfferSelection || isAssistance)) copy.textContent += " Controlla anche la cartella Spam o Posta indesiderata.";
   modal.style.display = "flex";
   document.body.classList.add("lead-modal-visible");
   a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate) ? "#lead-email" : "#lead-nome");
@@ -15862,7 +15863,7 @@ function completaLeadVerificato() {
     const formGrid = modal?.querySelector(".lead-form-grid"); if (formGrid) formGrid.style.display = "none";
     for (const id of ["lead-send-otp", "lead-verify-otp"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
     const title = document.getElementById("lead-modal-title"); if (title) title.textContent = demo ? "Richiesta simulata" : "Richiesta ricevuta";
-    const copy = document.getElementById("lead-modal-copy"); if (copy) copy.textContent = demo ? "Nessun dato salvato o email inviata." : "Controlla l’email: il consulente ti comunicherà per primo il riferimento di ricontatto. Non comunicare mai il codice OTP.";
+    const copy = document.getElementById("lead-modal-copy"); if (copy) copy.textContent = demo ? "Nessun dato salvato o email inviata." : "Controlla anche la cartella Spam o Posta indesiderata. Il consulente ti comunicherà per primo il riferimento di ricontatto. Non comunicare mai il codice OTP.";
     leadStatus(""); LEAD_STATE.verified = false; LEAD_STATE.leadId = ""; LEAD_STATE.partnerConsent = false; LEAD_STATE.partnerConsentOfferKey = "";
     return;
   }
@@ -15880,7 +15881,7 @@ function completaLeadVerificato() {
     if (title) title.textContent = isDemo ? "Richiesta simulata" : "Richiesta registrata";
     if (copy) copy.textContent = isDemo
       ? "Test completato: non è stata salvata alcuna richiesta reale."
-      : "Email verificata e richiesta registrata. Valuteremo manualmente un’alternativa tra i nostri partner e ti risponderemo via email se ne troviamo una comparabile. Non hai richiesto l’attivazione dell’offerta originale.";
+      : "Email verificata e richiesta registrata. Valuteremo manualmente un’alternativa tra i nostri partner e ti risponderemo via email se ne troviamo una comparabile. Non hai richiesto l’attivazione dell’offerta originale. Controlla anche la cartella Spam o Posta indesiderata.";
     leadStatus("");
     if (!isDemo) trackEvent("alternative_offer_request_verified", {
       offerId: selectedOfferSnapshot?.id || "",
@@ -15981,7 +15982,7 @@ async function inviaOtp() {
           requestType: LEAD_STATE.leadSource === "mandate_consulting" ? "mandate_consulting" : LEAD_STATE.leadSource === "alternative_offer_request"
             ? "alternative_offer"
             : LEAD_STATE.leadSource === "assistance_callback" ? "assistance_callback" : "comparison",
-          requestedOffer: ["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource) ? {
+          requestedOffer: (["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource) || (LEAD_STATE.leadSource === "assistance_callback" && LEAD_STATE.assistance?.reason === "offer_support" && LEAD_STATE.selectedOffer?.id)) ? {
             providerKey: LEAD_STATE.selectedOffer?.providerKey || "",
             providerKeys: LEAD_STATE.selectedOffer?.providerKeys || [],
             id: LEAD_STATE.selectedOffer?.id || "",
@@ -16037,7 +16038,7 @@ async function inviaOtp() {
     leadStatus(otpPayload.demoCode
       ? `Codice di prova: ${otpPayload.demoCode}.`
       : otpPayload.channel === "email"
-        ? `Codice inviato a ${emailDestinazione}.`
+        ? `Codice inviato a ${emailDestinazione}. Controlla anche la cartella Spam o Posta indesiderata.`
         : `Codice inviato al ${telefonoMascherato(telefonoDestinazione)}.`);
   } catch (error) {
     const otpInput = document.getElementById("lead-otp");
@@ -16103,7 +16104,7 @@ async function verificaOtp() {
     leadStatus(LEAD_STATE.leadSource === "mandate_consulting" ? "Email verificata. Richiesta ricevuta." : LEAD_STATE.leadSource === "alternative_offer_request"
       ? "Email verificata. Richiesta di alternativa ricevuta."
       : LEAD_STATE.leadSource === "offer_selection"
-      ? "Email verificata. Puoi proseguire con l'offerta scelta."
+      ? "Email verificata. Puoi proseguire con l'offerta scelta. Controlla anche la cartella Spam o Posta indesiderata."
       : "Numero verificato. Le offerte sono ora disponibili.");
     trackEvent("otp_verified", { leadSource: LEAD_STATE.leadSource });
     if (LEAD_STATE.leadSource !== "alternative_offer_request" && typeof gtag === "function") {
@@ -17025,7 +17026,7 @@ function mostraRichiestaAssistenza(reason = "manual", options = {}) {
   if (!success) marcaAssistenzaMostrata();
   title.innerText = success ? "Richiesta ricevuta" : "Ti serve una mano?";
   copy.innerText = success
-    ? "Il numero è stato verificato. OffertaLogica non effettua chiamate telefoniche: se hai richiesto assistenza, ti contatteremo via email."
+    ? "Il numero è stato verificato. OffertaLogica non effettua chiamate telefoniche: se hai richiesto assistenza, ti contatteremo via email. Controlla anche la cartella Spam o Posta indesiderata."
     : "Se vuoi una mano, puoi continuare con Switcho, partner di OffertaLogica. Crea il tuo profilo: alla burocrazia pensa Switcho. Oppure puoi restare su OffertaLogica.";
   actions.style.display = success ? "none" : "grid";
   successBox.style.display = success ? "block" : "none";
@@ -22886,7 +22887,7 @@ if (document.readyState === "loading") {
             <button type="button" class="is-secondary" id="assistance-rescue-continue">Continua da solo</button>
         </div>
         <div class="assistance-rescue-success" id="assistance-rescue-success">
-            La richiesta di assistenza è stata registrata. OffertaLogica non effettua chiamate telefoniche: se necessario ti contatteremo via email. Puoi continuare a usare il calcolatore e i dati già inseriti restano disponibili.
+            La richiesta di assistenza è stata registrata. OffertaLogica non effettua chiamate telefoniche: se necessario ti contatteremo via email. Controlla anche la cartella Spam o Posta indesiderata. Puoi continuare a usare il calcolatore e i dati già inseriti restano disponibili.
             <div class="lead-actions">
                 <button type="button" class="lead-primary" id="assistance-rescue-success-close">Continua sul calcolatore</button>
             </div>

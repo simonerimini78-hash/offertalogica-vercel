@@ -183,7 +183,7 @@ async function handleProtection(req, res, body) {
         ok: true,
         authenticated: false,
         emailConfirmationRequired: true,
-        message: "Controlla la tua email e conferma la registrazione.",
+        message: "Controlla la tua email e conferma la registrazione. Controlla anche la cartella Spam o Posta indesiderata.",
       });
     } catch (error) {
       const errorMessage = String(error?.message || "").toLowerCase();
@@ -355,6 +355,18 @@ export default async function handler(req, res) {
       if (!calculation.photovoltaicProfile?.ownership || calculation.photovoltaicProfile.ownership === "unknown") {
         throw new Error("Disponibilita immobile obbligatoria");
       }
+    }
+    if (isMandate || isAlternative || calculation?.requestType === "assistance_callback") {
+      const requested = calculation.requestedOffer || {};
+      const brands = JSON.parse(readFileSync(new URL("../public/data/provider-brand.json", import.meta.url), "utf8")).providers;
+      const direct = JSON.parse(readFileSync(new URL("../public/data/offerte-partner.json", import.meta.url), "utf8")).offerte || [];
+      const proposed = JSON.parse(readFileSync(new URL("../public/data/offerte-proposte.json", import.meta.url), "utf8")).offerte || [];
+      const norm = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const keys = requested.providerKeys?.length ? requested.providerKeys : [requested.providerKey];
+      const recognized = keys.length && keys.every(key => Object.hasOwn(brands, key));
+      const partner = key => brands[key]?.mandatoOffertaLogica === true || direct.some(row => row.providerKey === key) || proposed.some(row => row.destinationType === "affiliazione" && row.destinationStatus === "attiva" && row.link && row.link !== "#" && row.monetizzazione?.attiva !== false && norm(row.provider) === norm(brands[key]?.label));
+      const values = recognized ? keys.map(partner) : [];
+      calculation.callbackContext = { reason: isMandate ? "Richiesta di consulenza su offerta" : isAlternative ? "Richiesta di alternativa comparabile" : calculation.assistanceReason || "Richiesta di assistenza", relationship: isMandate ? "partner" : !recognized ? "unknown" : values.every(Boolean) ? "partner" : values.some(Boolean) ? "mixed" : "non_partner", recordedAt: new Date().toISOString() };
     }
     const id = createId();
     const retentionDays = Number(process.env.LEAD_RETENTION_DAYS || 30);
