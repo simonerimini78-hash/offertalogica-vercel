@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <!-- OL catalogo e menu fornitori: UI 1.0.1 -->
+    <!-- OL catalogo e menu fornitori: UI 1.0.2 — ingresso classifica senza flash -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
     <script src="/assets/ol-landing-average-recovery.js?v=0.10.154" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
@@ -3310,6 +3310,16 @@
             color: #0f172a;
         }
         .offers-personalize-prompt[hidden] { display: none !important; }
+        /* Ingresso diretto: il layout intermedio non viene dipinto, ma resta misurabile
+           per il rendering delle card e il posizionamento finale. */
+        #ol-direct-ranking-status { display: none; }
+        html.ol-direct-ranking-pending { overflow-anchor: none; }
+        html.ol-direct-ranking-pending #main-content { opacity: 0 !important; pointer-events: none !important; }
+        html.ol-direct-ranking-pending #ol-direct-ranking-status {
+            display: block; position: fixed; top: 35vh; left: 16px; right: 16px;
+            margin: 0 auto; max-width: 520px; text-align: center;
+            color: #64748b; font-size: 15px; line-height: 1.5; pointer-events: none;
+        }
         /* OFFERTALOGICA_PUBLIC_V134: solo presentazione del percorso autonomia dalla landing. */
         body.ol-landing-average-loading #mobile-fast-start,
         body.ol-landing-average-loading .segment-switch,
@@ -4556,6 +4566,21 @@
         window.__OFFERTALOGICA_LANDING_REQUESTED__ = requested;
         window.__OFFERTALOGICA_SOCIAL_ENTRY_REQUESTED__ = requested;
         if (requested) document.documentElement.classList.add("social-entry-requested");
+        // Solo la navigazione diretta Home -> prima offerta, prima del primo paint.
+        // Il rientro esplicito alla personalizzazione e gli altri deep link restano esclusi.
+        if (!requested && (!staffPreview || document.documentElement.classList.contains("mobile-fast-flow"))
+            && params.get("landing") === "0" && params.get("from") === "landing"
+            && params.get("compare_start") === "average" && params.get("ol_personalize") !== "1"
+            && !params.has("bill_input")) {
+            const root = document.documentElement;
+            root.classList.add("ol-direct-ranking-pending");
+            // Fail-open anche se l'inizializzazione si interrompe prima del timeout ordinario.
+            window.setTimeout(() => {
+                if (!root.classList.contains("ol-direct-ranking-pending")) return;
+                document.body?.classList.remove("ol-landing-average-loading");
+                root.classList.remove("ol-direct-ranking-pending");
+            }, 32000);
+        }
     } catch {
         window.__OFFERTALOGICA_LANDING_REQUESTED__ = false;
         window.__OFFERTALOGICA_SOCIAL_ENTRY_REQUESTED__ = false;
@@ -4755,6 +4780,7 @@
   </aside>
 </div>
 
+<p id="ol-direct-ranking-status" role="status">Caricamento delle offerte…</p>
 <main id="main-content" role="main">
 <div class="container">
     <div class="segment-switch" aria-label="Tipo cliente">
@@ -22044,6 +22070,27 @@ function percorsoMediaDirettoLanding() {
   return params.get("landing") === "0" && params.get("from") === "landing" && params.get("compare_start") === "average";
 }
 
+function completaIngressoClassificaLanding() {
+  const root = document.documentElement;
+  if (!root.classList.contains("ol-direct-ranking-pending")) return;
+  try {
+    const group = document.getElementById("offerte-ranking-group");
+    if (group && group.getClientRects().length) {
+      const count = group.querySelectorAll(".partner-vertical-card:not([style*='display: none'])").length;
+      group.setAttribute("aria-label", `Risultati del confronto. ${count || ""} offerte disponibili`.trim());
+      const target = primaCardMediaLanding() || group;
+      // Il layout è già definitivo: un solo posizionamento istantaneo, prima del paint.
+      group.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } else {
+      const empty = document.getElementById("offerte-empty-message");
+      if (empty?.getClientRects().length) empty.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  } finally {
+    root.classList.remove("ol-direct-ranking-pending");
+  }
+}
+
 function primaCardMediaLanding() {
   const group = document.getElementById("offerte-ranking-group");
   if (!group || !group.getClientRects().length) return null;
@@ -23999,12 +24046,15 @@ if (document.readyState === "loading") {
             if (setup) setup.hidden = true;
             window.setTimeout(() => {
               tracciaSceltaPercorsoConfronto("average", "comparison_method_choice");
+              // L'ingresso diretto possiede un unico scroll, eseguito dopo aver stabilizzato il layout.
+              const directRankingPending = directLanding && document.documentElement.classList.contains("ol-direct-ranking-pending");
               // Il rientro esplicito alla personalizzazione non deve avviare uno scroll concorrente alla classifica.
-              window.__OL_A11Y_RESULTS_PENDING__ = !(directLanding && new URLSearchParams(location.search).get("ol_personalize") === "1");
+              window.__OL_A11Y_RESULTS_PENDING__ = !directRankingPending && !(directLanding && new URLSearchParams(location.search).get("ol_personalize") === "1");
               try { window.avviaComparazioneDati?.(); }
               finally {
                 document.body.classList.remove("ol-landing-average-loading");
                 document.getElementById("ol-external-average-status")?.remove();
+                if (directRankingPending) completaIngressoClassificaLanding();
               }
             }, 40);
             return;
@@ -24025,6 +24075,7 @@ if (document.readyState === "loading") {
             return;
           }
           document.body.classList.remove("ol-landing-average-loading");
+          document.documentElement.classList.remove("ol-direct-ranking-pending");
           const status = document.getElementById("ol-external-average-status");
           if (status) status.textContent = "Il caricamento sta richiedendo più del previsto. Tocca Usa il profilo medio per riprovare senza perdere la pagina.";
           scrollFast(btnAverage || submit, "center");
