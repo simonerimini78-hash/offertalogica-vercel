@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <!-- OL catalogo e menu fornitori: UI 1.0.2 — ingresso classifica senza flash -->
+    <!-- OL catalogo e menu fornitori: UI 1.0.3 — maschera completa ingresso classifica -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
     <script src="/assets/ol-landing-average-recovery.js?v=0.10.154" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
@@ -3314,7 +3314,9 @@
            per il rendering delle card e il posizionamento finale. */
         #ol-direct-ranking-status { display: none; }
         html.ol-direct-ranking-pending { overflow-anchor: none; }
-        html.ol-direct-ranking-pending #main-content { opacity: 0 !important; pointer-events: none !important; }
+        /* Anche footer/Scopri OffertaLogica e gli altri elementi esterni a main:
+           conserva geometria e controlli cookie, senza mostrare contenuti intermedi. */
+        html.ol-direct-ranking-pending body > :not(#ol-direct-ranking-status):not(script):not(style):not([id*="iubenda"]):not([class*="iubenda"]):not([id^="_iub"]):not([class*="_iub"]) { opacity: 0 !important; pointer-events: none !important; }
         html.ol-direct-ranking-pending #ol-direct-ranking-status {
             display: block; position: fixed; top: 35vh; left: 16px; right: 16px;
             margin: 0 auto; max-width: 520px; text-align: center;
