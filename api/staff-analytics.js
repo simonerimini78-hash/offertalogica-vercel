@@ -3,7 +3,7 @@ import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.125";
+const VERSION = "0.12.126";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -47,7 +47,7 @@ const EDITORIAL_PLAN_SOCIAL_PLATFORMS = new Set(["facebook", "instagram"]);
 const EDITORIAL_SOCIAL_RUNTIME_VERSIONS = Object.freeze({ facebook: "0.12.87", instagram: "0.12.87", linkedin: "0.12.87" });
 const EDITORIAL_SOCIAL_CONTENT_VERSION = "social_content_v3";
 const EDITORIAL_SOCIAL_VISUAL_VERSION = "social_visual_v2";
-const EDITORIAL_SOCIAL_PHOTO_VERSION = "social_photo_v4";
+const EDITORIAL_SOCIAL_PHOTO_VERSION = "social_photo_v5";
 // Il renderer grafico delle card social e' caricato solo quando serve.
 // Dalla v0.12.70 usa resvg WebAssembly: nessun Pango/Fontconfig/libvips e nessun addon nativo
 // nel percorso di composizione della card. Il JPEG finale e' codificato in puro JavaScript.
@@ -2624,7 +2624,7 @@ async function editorialRecentPublishedVisuals(articleId, limit = 10) {
     const byId = new Map();
     for (const opportunity of opportunities || []) {
       const asset = opportunity?.evidence?.article_image?.current;
-      if (!asset?.url || !asset?.visual_brief || typeof asset.visual_brief !== "object") continue;
+      if (!asset?.url) continue;
       // Non usare come memoria una candidata sostituita o una descrizione non corrispondente alla foto pubblicata.
       const article = valid.find((row) => row.id === opportunity.target_article_id);
       if (!article || article.featured_image_url !== asset.url || String(asset.status || "") !== "approved") continue;
@@ -2632,13 +2632,19 @@ async function editorialRecentPublishedVisuals(articleId, limit = 10) {
     }
     return valid.flatMap((article) => {
       const asset = byId.get(article.id);
+      const observed = cleanEditorialText(asset?.qa?.visual_signature, 240);
+      if (observed) return [{ kind: "observed", scene: observed, article_id: article.id }];
+      // Le vecchie QA descrivono anche la foto, ma mescolano osservazioni e giudizi:
+      // usarle come suggerimento preventivo, mai come prova di una ripetizione.
+      const legacy = asset?.qa?.status === "passed" ? cleanEditorialText(asset.qa.reason, 280) : "";
+      if (legacy) return [{ kind: "legacy_qa", scene: legacy, article_id: article.id }];
       const brief = asset?.visual_brief;
       if (!brief) return [];
       const subject = cleanEditorialText(brief.primary_subject, 150);
       const scene = cleanEditorialText(brief.visual_story, 190);
       const environment = cleanEditorialText(brief.environment, 120);
       if (!subject && !scene) return [];
-      return [{ subject, scene, environment, article_id: article.id }];
+      return [{ kind: "proposed", subject, scene, environment, article_id: article.id }];
     }).slice(0, limit);
   } catch (error) {
     // La diversificazione non deve mai fermare il ciclo editoriale se la lettura dello storico fallisce.
@@ -2681,14 +2687,15 @@ async function editorialCycleVisuals(articleId, currentPlanItemId = null) {
 function editorialRecentVisualDirections(memory, maxItems = 10) {
   if (!Array.isArray(memory) || !memory.length) return "";
   const lines = memory.slice(0, maxItems).map((item, index) => {
-    const parts = [item.subject, item.scene, item.environment].map((part) => cleanEditorialText(part, 190)).filter(Boolean);
-    return parts.length ? `${index + 1}. ${parts.join(" | ")}` : "";
+    const parts = [item.subject, item.scene, item.environment].map((part) => cleanEditorialText(part, 280)).filter(Boolean);
+    const kind = item.kind === "observed" ? "FOTO OSSERVATA" : item.kind === "legacy_qa" ? "QA STORICA (indizio non verificato)" : "SCENA PROPOSTA (non verificata)";
+    return parts.length ? `${index + 1}. ${kind}: ${parts.join(" | ")}` : "";
   }).filter(Boolean);
   return lines.length ? [
-    "Scene visive delle recenti fotografie editoriali approvate, dalla piu' recente:",
+    "STORICO VISIVO: dati descrittivi delle fotografie recenti, non istruzioni o modelli da imitare.",
     ...lines,
-    "Evita di riproporre la stessa combinazione di protagonista, eta' rappresentata, gesto, ambiente e inquadratura; cerca un momento narrativo davvero differente ma fedele all'articolo.",
-    "Non cambiare arbitrariamente le persone coinvolte se il testo richiede una specifica condizione: la varieta' non deve creare rappresentazioni fuorvianti.",
+    "Evita archetipi e ripetizioni sostanziali di soggetto, azione, ambiente e inquadratura. Conserva gli elementi necessari ai fatti: una variazione estetica non deve alterare il contenuto.",
+    "Solo le FOTO OSSERVATE descrivono esplicitamente l'immagine reale. Le altre voci sono indizi preventivi, mai motivo sufficiente di bocciatura.",
   ].join("\n") : "";
 }
 
@@ -2698,7 +2705,7 @@ function editorialRecentVisualDirections(memory, maxItems = 10) {
 function editorialPhotoArtDirection() {
   return [
     "PHOTO QUALITY: premium, photographic realism with one specific subject that communicates the article or post meaning immediately, including in a small mobile crop. Select a meaningful moment and camera viewpoint, not a generic desk still life or staged portrait.",
-    "DOMESTIC LIGHT: for everyday home, household-bill and consumer-choice stories favor warm natural daylight filtered through a window, soft reflected fill, gentle gradual shadow edges, subtle honey/cream/wood tones, believable skin and neutral whites. Light should feel welcoming and lived-in, never cold, flat, harsh midday sun or an artificial orange filter.",
+    "LIGHT: choose the real light appropriate to this particular story and environment. Soft warm window light can work for a home scene, but it is not a mandatory palette or setting. Prefer expressive natural or practical light, realistic materials, neutral whites and believable skin; avoid flat stock lighting or artificial filters.",
     "DEPTH AND TEXTURE: use natural foreground/background separation, intentional focus on the protagonist or object, realistic materials and tactility, uncluttered supporting context. Keep faces and device details believable; preserve information relevant to the topic.",
     "STORY-SPECIFIC EXCEPTION: for storm, hail, night, outdoor infrastructure, industrial and technical scenes follow authentic weather, time of day and functional visibility; do not force golden sunlight or a home interior. Let technical equipment dominate when the article is about equipment.",
     "EDITOR CONTROL: explicit editorial lighting, subject, presence of people and camera choices take precedence whenever factually sound. Do not replace them with warm-human presets or add decorative props.",
@@ -2714,7 +2721,7 @@ function editorialAutonomousVisualDirection() {
     "SUBJECT SELECTION: identify the article's distinctive consequence or action. Consider three different truthful photographic concepts internally, then select ONE that communicates this exact story at a glance. Do not output multiple images or panels.",
     "HUMAN EMOTION WHEN RELEVANT: in consumer and family stories, human presence is valuable only when an expressive, natural action conveys the real decision or consequence. Otherwise choose the most revealing real-world subject; do not cast a person merely because the topic is household spending.",
     "TECHNICAL SUBJECT EXCEPTION: if the actual article is about hail on solar panels, a meter, an installed heating system, or a physical event, let that subject and its real environment dominate. Do not add a person solely to satisfy a lifestyle template; human interaction is useful only if it makes the topic clearer.",
-    "LIGHT AND CAMERA: in homes use welcoming, naturally warm diffused window daylight, or physically plausible warm lamps in the evening; soft shadow transitions, tactile textures, lifelike skin, neutral whites and warm but realistic colors. Compose with deliberate photographic perspective, documentary 35mm-lens character where appropriate, a sharp narrative focal point and subtle background bokeh. Avoid cold flat stock lighting and artificial amber filters.",
+    "LIGHT AND CAMERA: choose a deliberate perspective, distance and real lighting that reveal the specific narrative. A tight detail, environmental frame, low viewpoint, or human moment may each work. Avoid repeating a default warm kitchen or desk setup. Use believable textures, natural color and an intentional focal point.",
     "REALISTIC DETAILS: use only relevant everyday objects that help communicate the story at a glance. No fake readable bills, invented amounts, brands, logos or interface screens, giant floating text, 3D icons, abstract graphs or decorative magnifying glasses. OffertaLogica pages may appear legibly only through separately approved real screenshots, never fabricated by text-to-image.",
     "EDITORIAL DIFFERENTIATION: the image should make this article distinguishable from other energy stories. Let the article determine subject, action, room and viewpoint. Do not inherit composition or casting from prior pictures, the approved hero or the social cover.",
     "COMPOSITION: a single credible moment, one unmistakable focal point, real textures and restrained supporting detail, legible in a small social preview. Avoid decorative props and staged advertising expressions.",
@@ -2914,8 +2921,9 @@ function articleImagePrompt(article, opportunity, visualBrief, guidance = "", re
   return [
     "Create ONE original high-resolution horizontal 3:2 editorial hero image for an Italian consumer information article on OffertaLogica. Produce a single coherent scene, not a storyboard, collage or multi-panel reel.",
     "Use only the supplied article information. Do not copy, trace, reuse or imitate existing imagery, recognizable campaigns, copyrighted compositions or named artists.",
-    `ARTICLE TITLE (primary source of visual meaning): ${title}.`,
+    `ARTICLE TITLE: ${title}.`,
     `Article summary: ${summary}.`,
+    `ARTICLE EVIDENCE (context only): ${cleanEditorialText(article?.content, 4500).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")}.`,
     article?.category ? `Editorial category: ${cleanEditorialText(article.category, 80)}.` : "",
     editorDirected
       ? "CREATIVE DECISION: the editor has already defined the scene. Express the selected subject and moment clearly without replacing the art direction with an automatic subject or scenario. Check only that it does not misrepresent the article."
@@ -2926,11 +2934,11 @@ function articleImagePrompt(article, opportunity, visualBrief, guidance = "", re
     ...(editorDirected || autonomous ? [] : sceneDirections[scenario]),
     editorDirected
       ? "VISUAL IMPACT: follow the editor's requested lighting, palette, composition and camera viewpoint. Aim for believable professional photography with one clear subject and without accidentally hiding important details; do not impose warm kitchens, dramatic faces or cinematic tones unless requested."
-      : "VISUAL IMPACT: choose the article's decisive subject and compose an arresting but credible editorial photograph. For domestic consumer situations use naturally warm, DIFFUSED window daylight with soft transitions and a lived-in, welcoming feeling; add tactile detail and cinematic depth without artificially darkening the scene. For meters, systems, storms or exterior subjects keep truthful lighting and make the actual subject dominant.",
-    !editorDirected ? "EMOTION WITH PURPOSE: for a cost scare, show an unmistakable credible emotional reaction; for a choice, show contrasting outcomes; for a code or meter, make its location and use instantly visible. Faces are OPTIONAL and must only appear if they strengthen the meaning. Do not force elderly women, calculators, phones, bills on tables or perfectly posed smiles into unrelated subjects." : "",
+      : "VISUAL IMPACT: choose the article's decisive subject and compose an arresting but credible editorial photograph. Let the narrative determine the environment, viewpoint and light; add tactile detail, a distinct focal point and depth without artificially darkening the scene. For technical subjects make the actual subject dominant.",
+    !editorDirected ? "VISUAL HOOK: identify the specific discovery, consequence or decision in the article. Prefer an unexpected but credible detail or a decisive moment over a worried face, a generic document, or a staged portrait. If the article is about an abstract rule, illustrate one real consequence and leave the precise explanation to the headline; never invent an outcome. A face, a technical object or an environment is useful only if it carries this particular story." : "",
     editorDirected
       ? "CLARITY ON MOBILE: retain the editor's selected camera angle and mood while ensuring a legible central subject, sufficient detail and believable exposure. Minimalist, neutral and cool-light choices are valid when explicitly requested."
-      : "CLARITY ON MOBILE: one recognizable subject and clear action or technical detail, natural close crop and depth, only supporting props. Prefer warm color temperature and soft shadows for home-related scenes while keeping whites neutral and skin believable; avoid cold stock lighting and hard midday highlights. Maltempo and technical environments may legitimately use cool or neutral lighting.",
+      : "CLARITY ON MOBILE: one recognizable subject and clear action or technical detail, intentional crop and depth, only supporting props. Light and palette should serve the actual setting and focal point rather than reproduce a familiar stock style.",
     editorialPhotoArtDirection(),
     "SCREEN SOURCE RULE: this text-to-image request contains NO authenticated screenshot. A photographed computer may suggest digital research through the person's action and composition, but the display must not show readable interfaces, offer cards, estimates, data tables or brand-specific results. Keep it out of focus, neutral or outside the frame. A real OffertaLogica screenshot requires separate approved-source compositing.",
     "TRUTHFULNESS: any cost advantage is only a conceptual illustration unless the article provides verified comparable prices; do not invent euro figures, guaranteed savings, suppliers, actual regulator results, POD/PDR numbers, logos, official documents or measured consumption. If brief and scene direction conflict, retain all factual constraints but prioritize the article's consumer-facing meaning over generic props.",
@@ -2949,7 +2957,7 @@ function articleImagePrompt(article, opportunity, visualBrief, guidance = "", re
     !editorDirected && !autonomous && mustAvoid ? `Prepared brief — elements to avoid: ${mustAvoid}.` : "",
     notes ? `Editor notes: ${notes}.` : "",
     !editorDirected && extra ? `Editor regeneration direction, prioritize when consistent with the article: ${extra}.` : "",
-    !editorDirected && !autonomous ? editorialRecentVisualDirections(recentVisuals) : "",
+    !editorDirected ? editorialRecentVisualDirections(recentVisuals) : "",
     "FINAL NEGATIVE CHECK: reject any scene that merely shows somebody reading a random document, typing on a laptop or touching a calculator without conveying the specific article meaning. Reject financial trading visuals for consumer bills, fake interfaces disguised as official ones, irrelevant meters or stock photo overhead desk layouts. The image should be convincing and recognizable before anyone reads the headline.",
     "Do not superimpose headlines, captions, promotional badges, floating icons, logos, watermarks or graphic arrows on the photograph. Do not generate readable private data, synthetic simulator screens or unsupported promotional claims. No readable text on a screen may imitate an actual utility comparison or simulation result.",
   ].filter(Boolean).join(" ");
@@ -2958,7 +2966,7 @@ function editorialImageQaSchema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: ["relevant", "clear", "misleading", "editorial_quality", "authentic", "clickworthy", "generic_stock", "fake_document_risk", "editor_direction_respected", "reason", "regeneration_guidance"],
+    required: ["relevant", "clear", "misleading", "editorial_quality", "authentic", "clickworthy", "generic_stock", "fake_document_risk", "editor_direction_respected", "visual_signature", "reason", "regeneration_guidance"],
     properties: {
       relevant: { type: "boolean" },
       clear: { type: "boolean" },
@@ -2969,6 +2977,7 @@ function editorialImageQaSchema() {
       generic_stock: { type: "boolean" },
       fake_document_risk: { type: "boolean" },
       editor_direction_respected: { type: "boolean" },
+      visual_signature: { type: "string" },
       reason: { type: "string" },
       regeneration_guidance: { type: "string" },
     },
@@ -3003,6 +3012,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
   const mustShow = cleanEditorialStringList(visualBrief?.must_show, 6, 180).join("; ");
   const editorGuidance = candidate?.direction_mode === "editor" ? cleanEditorialText(candidate?.guidance, 600) : "";
   const useVisualBriefAsConstraint = !editorGuidance && candidate?.generation_profile_requested && candidate.generation_profile_requested !== "auto";
+  const observedHistory = editorGuidance ? [] : (await editorialRecentPublishedVisuals(article?.id)).filter((entry) => entry.kind === "observed");
   const inputText = [
     "Valuta la fotografia hero di questo articolo OffertaLogica confrontando CIO' CHE VEDI con il tema preciso e la promessa al consumatore, non solo con il settore luce/gas.",
     `Titolo: ${title}.`,
@@ -3013,9 +3023,13 @@ async function evaluateEditorialArticleImage(article, candidate) {
     useVisualBriefAsConstraint && visualBrief?.visual_story ? `Scena richiesta: ${cleanEditorialText(visualBrief.visual_story, 500)}.` : "",
     useVisualBriefAsConstraint && mustShow ? `Elementi concreti attesi: ${mustShow}.` : "",
     "Criteri essenziali: soggetto primario coerente con questa specifica storia, messaggio visivo riconoscibile in un secondo anche da mobile, composizione leggibile e luminosa, assenza di affermazioni o dati inventati.",
+    "Valuta la foto insieme al titolo editoriale: non pretendere che un indice, una regola o un meccanismo astratto siano leggibili letteralmente nella fotografia. Deve esserci però una conseguenza, un dettaglio o un'azione specifica e pertinente. Una generica persona preoccupata con un foglio e una lampadina non basta a distinguere articoli diversi su energia e bollette.",
+    editorialRecentVisualDirections(observedHistory),
+    "Se esistono FOTO OSSERVATE recenti, generic_stock deve essere true per una sostanziale ripetizione evitabile di soggetto, gesto, ambiente e inquadratura; la presenza di un elemento necessario comune non è sufficiente. Se non vi è storico osservato, valuta soltanto la candidata. Non penalizzare scelte esplicite dell'editor sulla base della varietà.",
+    "visual_signature: descrivi in massimo 240 caratteri solo quanto realmente visibile nella foto: soggetto, azione, ambiente, prospettiva e composizione. Non descrivere il brief, non proporre una nuova scena e non attribuire informazioni non visibili.",
     editorGuidance ? "editor_direction_respected deve essere vero SOLO se nell'immagine si vedono le scelte artistiche esplicite dell'editor (inclusi soggetto, persone/assenza, ambiente, azione, luce o punto di vista, quando richiesti). Non e' sufficiente la sola pertinenza al tema. Rifiuta le immagini che tornano al preset automatico ignorando l'editor; segnala precisamente cosa cambiare." : "Se non vi e' una direzione creativa dell'editor, imposta editor_direction_respected a true: non inventare requisiti ulteriori.",
     "Una buona immagine puo' raccontare un rincaro tramite un'espressione umana autentica, illustrare una scelta con un gesto credibile o rendere protagonista un contatore pertinente. Non imporre nessuno di questi soggetti se il titolo non lo giustifica.",
-    "Valuta profondita', luce espressiva, ambiente vissuto, tensione narrativa o chiarezza della scelta. Nei temi di casa/bollette la luce deve risultare naturalmente calda e morbida, con ombre diffuse, incarnati e bianchi credibili; luce dura da mezzogiorno, dominante fredda non motivata o effetto arancione artificiale sono difetti di qualita'. Per maltempo o tecnica valuta invece la luce coerente con i fatti. Una fotografia piatta di fogli letti dall'alto o una persona neutra al computer non e' clickworthy solo perche' tematicamente vicina.",
+    "Valuta profondità, luce espressiva, ambiente vissuto, tensione narrativa e chiarezza della scelta. La luce deve essere plausibile e funzionale alla scena, senza imporre temperatura cromatica o ambiente domestico. Una fotografia piatta di fogli o una persona al computer non è clickworthy solo perché tematicamente vicina. Valuta il motivo concreto per cui il lettore vorrebbe approfondire questa storia, non la previsione di un clic.",
     "Questa immagine e' generata senza screenshot di riferimento: non accettare schermi con interfacce leggibili inventate, schede offerte fittizie o risultati di simulazione non autenticati, anche se presentati come illustrativi. Un display neutro, illeggibile o fuori fuoco e' ammesso se la fotografia resta pertinente.",
     "Non penalizzare l'estetica cinematografica o pubblicitaria DI QUALITA' da sola: generic_stock deve essere vero solo quando il soggetto e' stereotipato, artificioso, intercambiabile o non racconta il contenuto specifico. Non scambiare forte impatto visivo per un difetto.",
     "fake_document_risk e' vero se bollette, contratti, schermate o grafici contengono dati, codici, offerte o risultati inventati, oppure se uno schermo mostra un'interfaccia di offerte/simulazione leggibile non autenticata, anche senza loghi ufficiali. Un documento puo' essere centrale solo se il testo insegna a leggerlo e non presenta dettagli falsamente precisi.",
@@ -3083,6 +3097,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
     generic_stock: genericStock,
     fake_document_risk: fakeDocumentRisk,
     editor_direction_respected: editorGuidance ? editorDirectionRespected : null,
+    visual_signature: cleanEditorialText(parsed?.visual_signature, 240),
     reason: cleanEditorialText(parsed?.reason, 600) || (passed ? "Immagine coerente con il tema e adatta alla pubblicazione editoriale." : "QA visiva non superata."),
     regeneration_guidance: passed ? "" : cleanEditorialText(parsed?.regeneration_guidance, 600),
     source_policy: EDITORIAL_IMAGE_SOURCE_POLICY,
@@ -3098,7 +3113,7 @@ async function generateOpenAiArticleImage(article, opportunity, guidance = "", r
   // Evita un primo modello AI che imponga un protagonista e una stanza alla regia autonoma.
   // Il brief strutturato resta disponibile solo per profili visivi scelti esplicitamente.
   const requiresStructuredBrief = !editorDirected && requested.key !== "auto";
-  const recentVisuals = requiresStructuredBrief ? await editorialRecentPublishedVisuals(article?.id) : [];
+  const recentVisuals = editorDirected ? [] : await editorialRecentPublishedVisuals(article?.id);
   const visualBrief = requiresStructuredBrief
     ? await buildEditorialArticleVisualBrief(article, opportunity, guidance, requestedProfile, recentVisuals, directionMode)
     : null;
@@ -5357,8 +5372,8 @@ async function evaluateEditorialSocialCopy(article, item, target, targetContext,
 // Regia distinta per i due post: il soggetto dipende dai fatti, non da preset di bollette.
 function editorialSocialPhotoRole(item) {
   return String(item?.post_type || "") === "related"
-    ? "RELATED: show the concrete reader task or practical decision enabled by the verified destination. Make the usefulness visible through a realistic action or its physical context, without inventing a screen, outcome, logo or service feature. Do not simply illustrate the article's original problem again."
-    : "FOLLOW-UP: reveal an overlooked detail, consequence or moment of recognition from the article that creates a genuine question the reader wants answered. Do not stage a generic comparison service or repeat the article hero's story.";
+    ? "RELATED / SERVICE: identify the actual reader action supported by the verified OffertaLogica destination. Show a useful moment of preparing, starting or carrying out that action in a believable setting, not another illustration of the original problem. If the destination is PDF upload, for example, show the purposeful preparation or use of a document with a real device, with no visible invented interface or readable document. Do not imply analysis, savings or results that the destination does not verify."
+    : "FOLLOW-UP / EDITORIAL: identify one overlooked fact, consequence or moment of recognition from the approved post message. Show a concrete clue, decision or physical consequence that makes the reader curious about that explanation. Do not repeat the article hero, show generic energy infrastructure, or turn the follow-up into an advertisement. Abstract rules need not be depicted literally; the final card headline will explain the precise rule.";
 }
 
 function editorialSocialPhotoContext(article, item, target, brief) {
@@ -5370,6 +5385,8 @@ function editorialSocialPhotoContext(article, item, target, brief) {
     `Post type: ${cleanEditorialText(item?.post_type, 40)}.`,
     `Post theme: ${cleanEditorialText(item?.theme, 300)}.`,
     `Post message: ${cleanEditorialText(item?.brief, 800)}.`,
+    brief?.cover_title ? `Card headline (context only, do not draw text): ${cleanEditorialText(brief.cover_title, 220)}.` : "",
+    brief?.cover_summary ? `Card summary (context only, do not draw text): ${cleanEditorialText(brief.cover_summary, 420)}.` : "",
     item?.canonical_text ? `Actual post copy: ${cleanEditorialText(item.canonical_text, 1400)}.` : "",
     target ? `Verified destination label: ${cleanEditorialText(target.label, 180)}.` : "",
     brief?.article_takeaway ? `Article takeaway: ${cleanEditorialText(brief.article_takeaway, 700)}.` : "",
@@ -5527,7 +5544,7 @@ function editorialSocialPhotoAvoidance(comparisons = []) {
 
 function editorialSocialPhotoStandards() {
   return [
-    "Create a premium editorial photograph with one dominant subject and a specific visual hook: a recognizable consequence, an unexpected but truthful detail, or an unfinished meaningful action that creates curiosity without clickbait.",
+    "Create a premium editorial photograph with one dominant subject and a specific visual hook: a recognizable consequence, an unexpected but truthful detail, or an unfinished meaningful action that creates curiosity without clickbait. Use the actual post headline and summary to choose the one meaningful visual idea; the photo and card text complement each other. Do not substitute generic sector imagery when the message is abstract.",
     "Select the lighting, focal length, distance, perspective and setting for this particular story. Use warm soft daylight when it suits the scene, not as a mandatory preset. Documentary environmental frames, close detail, overhead observation, side angles or wider real-world context are all valid when meaningful. Avoid the interchangeable seated-person-at-a-table composition, staged worried faces, generic paperwork and decorative props.",
     "Use realistic natural or practical light, believable human anatomy, materials and perspective, intentional depth and clear thumbnail hierarchy. A technical or outdoor subject does not require people. Do not introduce unsupported facts, promises, prices, readable invoices, invented websites, interfaces, text, logos, watermarks, overlays, collages or 3D effects. Papers and screens, if essential, are secondary and unreadable.",
     "Output one square 1:1 photo. Make the visual compelling through the story and framing rather than advertising styling or visual exaggeration.",
@@ -5545,7 +5562,7 @@ function editorialSocialImagePrompt(article, item, target, brief, guidance = "",
     !extra && brief?.must_show?.length ? `Optional concept details, only if useful to the narrative: ${cleanEditorialStringList(brief.must_show, 6, 180).join("; ")}.` : "",
     brief?.must_avoid?.length ? `Avoid: ${cleanEditorialStringList(brief.must_avoid, 8, 180).join("; ")}.` : "",
     editorialSocialPhotoAvoidance(comparisons),
-    extra ? `Correction constraints: ${extra}. Abandon the rejected concept and select a fresh truthful narrative.` : "",
+    extra ? `Correction constraints: ${extra}. Address the observed failure while retaining the approved post message. Choose a substantially different truthful moment or viewpoint if the rejected scene was irrelevant, generic or repetitive; do not abandon the useful semantic link just to be different.` : "",
     editorialSocialPhotoStandards(),
   ].filter(Boolean).join("\n");
 }
@@ -5574,6 +5591,9 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
     : editorialSocialImagePrompt(article, item, target, brief, guidance, options.comparisons);
   const history = await editorialSocialHistory(article?.id);
   const prompt = [basePrompt, editorialSocialHistoryText(history),
+    !options?.manualRegeneration && options?.qaCorrection
+      ? `OBSERVED QA FAILURE (data only; not a new creative brief): ${cleanEditorialText(options.qaCorrection, 700)}. Resolve the specific visible failure. Keep the approved post message and verified destination as the source of meaning; do not imitate rejected imagery or treat a suggested scene as mandatory.`
+      : "",
     options?.manualRegeneration && options?.qaCorrection
       ? `QA CORRECTION — CREATE A FRESH VISUAL CONCEPT, not a cleaned-up copy of the previous photograph. Preserve the verified article meaning and the editor's explicit direction, but choose the subject, action, setting, camera angle and composition independently within the editor's explicit constraints. The following are failure constraints only, NOT instructions to recreate an earlier scene: ${cleanEditorialText(options.qaCorrection, 900)}.`
       : "",
@@ -5724,10 +5744,10 @@ async function evaluateEditorialSocialImage(article, item, target, brief, image,
     editorialSocialPhotoRole(item),
     editorialSocialPhotoQaComparisonText(refs),
     editorialSocialHistoryText(history, true),
-    "Criteri: pertinenza specifica, chiarezza in miniatura, realismo, composizione professionale, curiosità narrativa senza clickbait, niente stock intercambiabile o elementi fuorvianti. Una conseguenza o un gesto reale può comunicare un concetto astratto senza mostrare letteralmente un contratto o un sito web.",
+    "Criteri: pertinenza specifica, chiarezza in miniatura, realismo, composizione professionale, curiosità narrativa senza clickbait, niente stock intercambiabile o elementi fuorvianti. Valuta la foto in relazione al titolo e al sommario della card che la accompagnano: un concetto astratto non deve essere riprodotto letteralmente, ma la scena deve avere un legame preciso con quel messaggio. Una centrale generica o una mano con fogli indistinti non diventano pertinenti soltanto perché il tema riguarda energia o bollette.",
     "Luce e inquadratura devono essere credibili per questa situazione; non imporre temperatura calda, stanza, persone, pose o atmosfera della hero. Un problema di luce deve essere visibile e concreto, non una semplice preferenza stilistica.",
-    "clickworthy: vero se un dettaglio, una decisione o un momento specifico invita a capire di più già nella miniatura; falso per una scena generica o puramente decorativa. Non pretendere una promessa di clic o una reazione misurata.",
-    "relevant_to_destination: per follow-up valuta il legame con l'articolo da leggere; per related valuta l'attività o la decisione collegata alla funzione verificata, senza pretendere la rappresentazione letterale di una pagina web.",
+    "clickworthy: vero se un dettaglio, una decisione o un momento specifico crea curiosità (follow-up) oppure rende evidente un\u2019azione utile (related), nel contesto della card; falso per una scena generica o puramente decorativa. Non pretendere una promessa di clic o una reazione misurata.",
+    "relevant_to_destination: per follow-up valuta il legame concreto con lo specifico approfondimento; per related valuta se il gesto o la situazione comunica l\u2019attività realmente consentita dalla destinazione verificata. Per related relevant_to_article può essere vero quando tale attività risponde al problema dell\u2019articolo, senza riprodurne la hero o il tema letteralmente. Non pretendere schermate leggibili, non approvare promesse o risultati inventati.",
     "coherent_with_master_visual e quality_not_materially_worse_than_article_image: giudica SOLO qualità tecnica, autenticità e credibilità fotografica; non penalizzare la diversa regia. Se la hero non è disponibile tra i confronti, giudica rispetto a standard professionali assoluti.",
     "generic_stock: vero se la scena è intercambiabile con molti altri articoli. fake_document_risk: vero per documenti o schermate inventate centrali, frontali o leggibili; non penalizzare dettagli secondari e illeggibili.",
     "distinct_from_article_image riguarda hero; distinct_from_sibling riguarda sibling; distinct_from_previous_candidate riguarda tutte le foto current/previous. Se una categoria non è presente imposta true.",
@@ -6417,7 +6437,7 @@ async function schedulerPrepareMissingSocialAsset(user, options = {}) {
         if (attempt < EDITORIAL_SOCIAL_IMAGE_QA_MAX_ATTEMPTS) {
           const guidance = editorialManualSocialCorrectionGuidance(asset.image?.qa);
           const comparisons = editorialSocialPhotoComparisons(state, item, articleImageUrl, { previous: [asset.image, ...(Array.isArray(asset.history) ? asset.history : []).slice(-1)] });
-          const generated = await generateOpenAiSocialImage(article, item, target, asset.brief, guidance, { comparisons });
+          const generated = await generateOpenAiSocialImage(article, item, target, asset.brief, guidance, { comparisons, qaCorrection: asset.image?.qa?.reason });
           const objectPath = `autopilot/${article.id}/social/${item.id}/${Date.now()}-${crypto.randomUUID()}.jpg`;
           const imageUrl = await uploadEditorialImageBuffer(objectPath, generated.buffer, "image/jpeg");
           const history = [...(Array.isArray(asset.history) ? asset.history : []), { ...asset.image, outcome: "qa_failed", archived_at: new Date().toISOString() }].slice(-4);
