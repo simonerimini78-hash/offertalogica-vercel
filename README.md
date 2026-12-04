@@ -91,6 +91,6 @@ Vercel.
 
 Prima di apportare modifiche leggere:
 
-- `CONTINUA-DA-QUI-CODEX.md`;
+- `docs/archive/CONTINUA-DA-QUI-CODEX.md` (riferimento storico del 27 luglio 2026);
 - `docs/STATO-PROGETTO-OFFERTALOGICA.md`;
 - `docs/PULIZIA-REPOSITORY-2026-07-27.md`.
