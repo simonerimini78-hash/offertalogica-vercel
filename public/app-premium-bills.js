@@ -401,9 +401,15 @@
 
   function isRedCheckRequestable(bill, check) {
     if (maintenanceMode || check) return false;
-    return bill.automatic_screening_status === "review_recommended"
-      && bill.customer_status === "anomaly_found"
-      && bill.processing_status === "completed";
+    if (analysisInFlightIds.has(bill.id)) return false;
+    if (bill.processing_status === "completed" &&
+        ((bill.automatic_screening_status === "review_recommended" && bill.customer_status === "anomaly_found") ||
+         (bill.automatic_screening_status === "inconclusive" && bill.customer_status === "more_info_required" &&
+          automaticDisplayTrafficLight(bill) === "red"))) return true;
+    if (bill.automatic_screening_status === "failed" || bill.processing_status === "failed") return true;
+    const timestamp = analysisStatusTime(bill);
+    return timestamp > 0 && Date.now() - timestamp >= ANALYSIS_STALE_MS &&
+      (analysisIsServerRunning(bill) || analysisIsReadyToStart(bill));
   }
 
   function canRequestCheck(bill, check) {
@@ -466,7 +472,7 @@
       return "Il controllo è terminato. L’esito è indicato sopra.";
     }
     if (check?.status === "canceled") return "La richiesta non è più attiva.";
-    return "La verifica dello staff è disponibile soltanto per le anomalie rosse e dopo la tua richiesta.";
+    return "La verifica dello staff è disponibile per anomalie rosse e analisi fallite o interrotte, dopo la tua richiesta.";
   }
 
   function friendlyError(error) {
@@ -488,7 +494,7 @@
       return "La verifica staff inclusa nella prova è già stata utilizzata.";
     }
     if (message.includes("premium_bill_not_requestable")) {
-      return "La verifica dello staff è disponibile soltanto per le anomalie rosse.";
+      return "La verifica dello staff è disponibile per anomalie rosse e analisi fallite o interrotte.";
     }
     if (message.includes("premium_bill_not_auto_analyzable")) {
       return "La bolletta non è nello stato corretto per l’analisi automatica.";
@@ -2835,7 +2841,7 @@
       return;
     }
     if (!canRequestCheck(bill, null)) {
-      setMessage("error", "La verifica dello staff è disponibile soltanto per le anomalie rosse.");
+      setMessage("error", "La verifica dello staff è disponibile per anomalie rosse e analisi fallite o interrotte.");
       return;
     }
 
@@ -2844,7 +2850,7 @@
 
     setBusy(true);
     let redVerification = null;
-    try {
+    if (bill.automatic_screening_status === "review_recommended") try {
       setMessage("info", "Seconda verifica IA dell’anomalia in corso…");
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
@@ -2893,7 +2899,7 @@
       await loadData(currentUser, currentSubscription);
       setMessage("success", redVerification?.decision === "quick_verify"
         ? "Pre-verifica IA completata. Richiesta inviata per verifica rapida."
-        : "Richiesta inviata. La pre-verifica IA è stata salvata sulla bolletta.");
+        : redVerification ? "Richiesta inviata. La pre-verifica IA è stata salvata sulla bolletta." : "Richiesta inviata allo staff.");
       window.dispatchEvent(new CustomEvent("offertalogica:professional-checks-changed", {
         detail: { billId: bill.id, checkId: result.data, redVerification }
       }));
@@ -2963,7 +2969,7 @@
       analysisInFlightIds.delete(id);
       syncUpdateBusyState();
       if (!refreshedFromServer) renderEnabled();
-      else scheduleAutomaticWork();
+      else { renderList(); scheduleAutomaticWork(); }
     }
   }
 
