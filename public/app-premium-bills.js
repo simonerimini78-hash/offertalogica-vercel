@@ -370,7 +370,10 @@
     if (bill.automatic_screening_status === "clear") return "Verde · Regolare";
     if (redVerificationResolvedByAi(bill)) return "Rosso · Verificata IA";
     if (bill.automatic_screening_status === "review_recommended") return "Rosso · Anomalia";
-    if (bill.automatic_screening_status === "inconclusive") return automaticDisplayTrafficLight(bill) === "green" ? "Verde · Regolare" : "Giallo · Da verificare";
+    if (bill.automatic_screening_status === "inconclusive") {
+      const light = automaticDisplayTrafficLight(bill);
+      return light === "green" ? "Verde · Regolare" : light === "red" ? "Rosso · Anomalia" : "Giallo · Da verificare";
+    }
     if (bill.automatic_screening_status === "failed" || bill.processing_status === "failed") return "Giallo · Da verificare";
     return "Archiviata";
   }
