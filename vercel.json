@@ -4,6 +4,9 @@
     "api/analyze-pdf.js": {
       "maxDuration": 60
     },
+    "api/premium-ai-analysis.js": {
+      "maxDuration": 60
+    },
     "api/*.js": {
       "maxDuration": 30
     }
