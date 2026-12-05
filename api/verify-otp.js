@@ -184,7 +184,7 @@ export default async function handler(req, res) {
       ? String(lead.email || "").trim().toLowerCase()
       : String(lead.phone || "").trim();
     let valid = lead.status === "verified" && Boolean(lead.verifiedAt);
-    if (valid && lead.calculation?.requestType === "mandate_consulting") valid = otpHashMatches(otpIdentifier, normalizedCode, otp.hash);
+    if (valid && ["mandate_consulting", "assistance_callback"].includes(lead.calculation?.requestType)) valid = otpHashMatches(otpIdentifier, normalizedCode, otp.hash);
     if (!valid && otp.provider === "twilio-verify") {
       const twilioResult = await checkTwilioVerify(lead.phone, normalizedCode);
       valid = twilioResult.approved;
@@ -203,7 +203,8 @@ export default async function handler(req, res) {
       verificationChannel,
     };
     const isMandate = updatedLead.calculation?.requestType === "mandate_consulting";
-    if (isMandate) {
+    const isCallback = isMandate || updatedLead.calculation?.requestType === "assistance_callback";
+    if (isCallback) {
       if (verificationChannel !== "email") return json(res, 400, { ok: false, error: "Verifica email necessaria" });
       const deliveryGate = await takeRateLimit(`callback:delivery:${normalizedLeadId}`, 1, 60);
       if (!deliveryGate.allowed) return json(res, 429, { ok: false, error: "Richiesta in elaborazione. Riprova tra un minuto." });
@@ -223,7 +224,7 @@ export default async function handler(req, res) {
       }
       await setJson(`lead:${normalizedLeadId}`, updatedLead, Number(process.env.LEAD_RETENTION_DAYS || 30) * 24 * 3600);
     }
-    const notificationEvent = isMandate ? "mandate_consulting_request" : updatedLead.calculation?.requestType === "alternative_offer"
+    const notificationEvent = isCallback ? (isMandate ? "mandate_consulting_request" : "assistance_callback_request") : updatedLead.calculation?.requestType === "alternative_offer"
       ? "alternative_offer_request"
       : updatedLead.calculation?.requestType === "photovoltaic_consulting"
       ? "photovoltaic_consulting_request"
@@ -240,14 +241,14 @@ export default async function handler(req, res) {
           sentAt: notification.skipped ? null : new Date().toISOString(),
           event: notificationEvent,
           warnings: Array.isArray(notification.warnings) ? notification.warnings.slice(0, 5) : [],
-          ...(isMandate ? { contactDelivery: notification.contactDelivery || updatedLead.notification?.contactDelivery } : {}),
+          ...(isCallback ? { contactDelivery: notification.contactDelivery || updatedLead.notification?.contactDelivery } : {}),
         };
       } catch (notificationError) {
         notificationFailed = true;
         updatedLead.notification = {
           emailSent: false,
           webhookSent: false,
-          ...(isMandate ? { contactDelivery: updatedLead.notification?.contactDelivery } : {}),
+          ...(isCallback ? { contactDelivery: updatedLead.notification?.contactDelivery } : {}),
           error: notificationError.message || "Errore invio notifica lead",
           failedAt: new Date().toISOString(),
           event: notificationEvent,
@@ -260,7 +261,7 @@ export default async function handler(req, res) {
       console.warn("customer_db_lead_verified_failed", customerDb.error);
     }
 
-    if (isMandate && (!updatedLead.notification?.emailSent || notificationFailed || !customerDb.ok || customerDb.skipped)) {
+    if (isCallback && (!updatedLead.notification?.emailSent || notificationFailed || !customerDb.ok || customerDb.skipped)) {
       return json(res, 503, { ok: false, error: "Email verificata, ma la consegna della richiesta non è riuscita. Riprova con lo stesso codice." });
     }
 

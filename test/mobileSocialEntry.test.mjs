@@ -165,12 +165,18 @@ test("landing V1.3: mantiene gli accessi app e non espone la nota partner nella 
   assert.doesNotMatch(html, /Il percorso assistito sarà gestito dal partner Switcho\./);
 });
 
-test("offerte: propone ancora la bolletta senza bloccare la stima media", () => {
+test("offerte: popup centrale con personalizzazione, assistenza e uscita", () => {
   assert.match(html, /id="offers-personalize-prompt" hidden/);
-  assert.match(html, /id="offers-upload-bill">Carica la bolletta/);
-  assert.match(html, /id="offers-keep-average">Continua con la stima media/);
+  assert.match(html, /id="offers-upload-bill">Personalizza il confronto/);
+  assert.match(html, /id="offers-request-help">Richiedi assistenza/);
+  assert.match(html, /id="offers-keep-average">Continua a vedere le offerte/);
+  assert.match(html, /id="offers-dismiss-x"/);
   assert.match(html, /modalitaCalcolo === "media"/);
+  assert.match(html, /window\.apriLeadModal\?\.\("assistance_callback"\)/);
   assert.match(html, /vaiAlCaricatoreScheda\(\{ source: "offers_personalization" \}\)/);
+  const recovery = fs.readFileSync(path.join(here, "..", "public", "assets", "ol-landing-average-recovery.js"), "utf8");
+  assert.match(recovery, /Date\.now\(\) \+ 25000/);
+  assert.match(recovery, /top:50%!important/);
 });
 
 test("landing V1.4: include il footer informativo completo del sito", () => {

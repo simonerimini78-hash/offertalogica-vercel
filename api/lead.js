@@ -328,6 +328,7 @@ export default async function handler(req, res) {
     const proofSource = String(body?.consentProof?.source || "").trim().toLowerCase();
     const isAlternative = calculation?.requestType === "alternative_offer";
     const isMandate = calculation?.requestType === "mandate_consulting";
+    const isAssistanceCallback = calculation?.requestType === "assistance_callback";
     if (isMandate) {
       const brands = JSON.parse(readFileSync(new URL("../public/data/provider-brand.json", import.meta.url), "utf8")).providers;
       const offer = calculation.requestedOffer;
@@ -343,6 +344,9 @@ export default async function handler(req, res) {
       calculation.dataStewardship.internalImprovement = false;
       calculation.dataStewardship.anonymizedInsight = false;
     } else if (proofSource === "mandate_consulting") throw new Error("Richiesta consulente non valida");
+    if (isAssistanceCallback && (proofSource !== "assistance_callback" || !lead.email || lead.consentMarketing || lead.consentPartners)) {
+      throw new Error("Richiesta assistenza non valida");
+    }
     if (isAlternative && (proofSource !== "alternative_offer_request"
       || !calculation.requestedOffer?.id || !calculation.requestedOffer?.name
       || !calculation.requestedOffer?.provider || !lead.email

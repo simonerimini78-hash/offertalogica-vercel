@@ -134,8 +134,8 @@ export default async function handler(req, res) {
     if (!lead) return json(res, 404, { ok: false, error: "Lead non trovato" });
 
     const leadSource = String(lead.consents?.proof?.source || "").trim().toLowerCase();
-    const useEmailOtp = ["offer_selection", "alternative_offer_request", "mandate_consulting"].includes(leadSource);
-    if (leadSource === "mandate_consulting" && lead.status === "verified" && lead.contactReference) {
+    const useEmailOtp = ["offer_selection", "alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(leadSource);
+    if (["mandate_consulting", "assistance_callback"].includes(lead.calculation?.requestType) && leadSource === lead.calculation.requestType && lead.status === "verified" && lead.contactReference) {
       return json(res, 409, { ok: false, error: "Email già verificata. La richiesta è registrata. Controlla anche la cartella Spam o Posta indesiderata." });
     }
     const verificationChannel = useEmailOtp ? "email" : "sms";

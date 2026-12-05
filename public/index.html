@@ -3,7 +3,7 @@
 <head>
     <!-- OL catalogo e menu fornitori: UI 1.0.3 — maschera completa ingresso classifica -->
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
-    <script src="/assets/ol-landing-average-recovery.js?v=0.10.154" data-ol-average-recovery defer></script>
+    <script src="/assets/ol-landing-average-recovery.js?v=0.10.155" data-ol-average-recovery defer></script>
     <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <!-- OFFERTALOGICA_PUBLIC_V87_20260912: cookie strip compatta con comandi sempre accessibili -->
     <script>
@@ -3328,25 +3328,7 @@
         html body.ol-landing-average-loading.mobile-fast-mode-average #comparison-submit-button,
         body.ol-landing-average-loading.unified-comparison-flow.mobile-fast-mode-average #comparison-submit-button,
         body.ol-landing-average-loading #average-ranking-filters-setup { display: none !important; }
-        body.ol-landing-average-results:not(.social-entry-active) #offers-personalize-prompt:not([hidden]),
-        html.mobile-fast-flow body.ol-landing-average-results.mobile-fast-results:not(.social-entry-active) #offers-personalize-prompt:not([hidden]) {
-            display: block !important;
-            position: fixed;
-            z-index: 990;
-            bottom: max(12px, env(safe-area-inset-bottom));
-            left: 12px;
-            width: min(420px, calc(100% - 24px));
-            max-height: 38vh;
-            overflow: auto;
-            box-sizing: border-box;
-            margin: 0;
-            padding: 10px 12px;
-            box-shadow: 0 6px 24px rgba(15,23,42,.18);
-        }
-        body.ol-landing-average-results #offers-personalize-prompt .offers-personalize-actions button {
-            min-height: 44px; padding: 7px 8px; font-size: 14px; line-height: 1.2;
-        }
-        body.ol-landing-average-results #offers-personalize-prompt .offers-personalize-actions button.offers-personalize-upload { min-height: 54px; padding: 10px 12px; font-size: 16px; }
+        /* V143: il popup viene posizionato al centro dal modulo dedicato. */
         .offers-personalize-prompt strong { display: block; margin: 0 0 10px; font-size: 19px; font-weight: 700; line-height: 1.3; text-align: center; }
         .offers-personalize-actions { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; }
         .offers-personalize-actions button {
@@ -3601,7 +3583,6 @@
                 box-shadow: none !important;
                 background: transparent !important;
             }
-            html.mobile-fast-flow body.mobile-fast-results:not(.social-entry-active) #offers-personalize-prompt,
             html.mobile-fast-flow body.mobile-fast-results:not(.social-entry-active) #offers-ranking-explainer {
                 display: none !important;
             }
@@ -15698,7 +15679,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   const isOfferSelection = source === "offer_selection";
   const isAlternativeRequest = source === "alternative_offer_request";
   const isMandate = source === "mandate_consulting";
-  modal.classList.toggle("ol-mandate-form", isMandate);
+  modal.classList.toggle("ol-mandate-form", isMandate || isAssistance);
   const isEmailOnlyOfferSelection = isOfferSelection || isAlternativeRequest;
   const formGrid = modal.querySelector(".lead-form-grid");
   if (formGrid) formGrid.style.display = "";
@@ -15708,10 +15689,10 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   const nameField = document.querySelector('label[for="lead-nome"]');
   const phoneField = document.querySelector('label[for="lead-telefono"]');
   const emailField = document.querySelector('label[for="lead-email"]');
-  if (nameField) nameField.style.display = isEmailOnlyOfferSelection ? "none" : "";
+  if (nameField) nameField.style.display = (isEmailOnlyOfferSelection || isAssistance) ? "none" : "";
   if (phoneField) phoneField.style.display = isEmailOnlyOfferSelection ? "none" : "";
   if (emailField) emailField.style.display = "";
-  if (isEmailOnlyOfferSelection) {
+  if (isEmailOnlyOfferSelection || isAssistance) {
     const nameInput = document.getElementById("lead-nome");
     const phoneInput = document.getElementById("lead-telefono");
     if (nameInput) nameInput.value = "";
@@ -15719,7 +15700,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   }
   if (sendBtn) {
     sendBtn.style.display = "inline-block";
-    sendBtn.innerText = isEmailOnlyOfferSelection ? "Invia il codice" : "Invia il codice di verifica";
+    sendBtn.innerText = isEmailOnlyOfferSelection ? "Invia il codice" : isAssistance ? "Invia codice via email" : "Invia il codice di verifica";
   }
   if (helpBtn) helpBtn.style.display = isOfferSelection ? "inline-block" : "none";
   if (closeBtn) closeBtn.innerText = isEmailOnlyOfferSelection ? "Torna alle offerte" : "Chiudi";
@@ -15750,9 +15731,9 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   }
   if (copy) {
     copy.innerText = isOfferAssistance
-      ? `Hai chiesto supporto per ${selectedOfferName}. Inserisci i tuoi dati e verifica il numero: ti contatteremo via email per aiutarti a proseguire.`
+      ? `Per ${selectedOfferName}: conferma l'email e, se vuoi, lascia il cellulare. Riceverai un codice pratica.`
       : isAssistance
-        ? "Inserisci i tuoi dati e verifica il numero. OffertaLogica non effettua chiamate telefoniche: se richiedi assistenza, ti contattiamo via email."
+        ? "Verifica la tua email per ricevere il codice pratica e il contatto del consulente. Cellulare facoltativo."
       : isBusiness
         ? "Ricevi un codice SMS per confermare il numero. Nessun dato viene inviato a partner senza autorizzazione."
         : isAlternativeRequest
@@ -15763,7 +15744,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   }
   if (serviceCopy) {
     serviceCopy.innerHTML = isAssistance
-      ? `<strong>Richiedo assistenza via email da OffertaLogica sul confronto.</strong> Dichiaro di aver letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>.<span class="lead-consent-detail">Useremo i dati solo per verificare la richiesta e fornirti l'assistenza richiesta.</span>`
+      ? `<strong>Richiedo assistenza a OffertaLogica e al consulente incaricato.</strong> Dichiaro di aver letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>.<span class="lead-consent-detail">Condivideremo con il consulente la mia email e l'eventuale cellulare solo per questa richiesta. Nessun marketing.</span>`
       : isBusiness
         ? `<strong>Richiedo l'analisi preliminare e il ricontatto necessario alla gestione della mia richiesta.</strong> Dichiaro di aver letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>.<span class="lead-consent-detail">Useremo i dati inseriti o caricati per preparare l'analisi preliminare e gestire la tua richiesta.</span>`
         : isAlternativeRequest
@@ -15781,7 +15762,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   if (partnerCheckbox) partnerCheckbox.checked = false;
   if (privacySummary) {
     privacySummary.innerText = isAssistance
-      ? "La verifica conferma il numero per sicurezza. OffertaLogica non effettua chiamate telefoniche: l'assistenza richiesta viene fornita via email e non autorizza l'invio dei dati a un fornitore."
+      ? "Verifichiamo la tua email con un codice. Riceverai il riferimento pratica. Nessuna attivazione automatica né invio di dati a fornitori."
       : isBusiness
         ? "L'SMS serve solo a confermare il numero e proseguire con la richiesta aziendale. L'invio dei dati a consulenti o partner resta separato e facoltativo."
         : isAlternativeRequest
@@ -15811,7 +15792,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
     if (privacySummary) privacySummary.textContent = "Non condividere il codice di verifica.";
     if (sendBtn) sendBtn.textContent = "Invia codice via email";
     if (verifyBtn) verifyBtn.textContent = "Verifica e richiedi ricontatto";
-  } else if (phoneField) phoneField.querySelector("span").textContent = "Cellulare";
+  } else if (phoneField) phoneField.querySelector("span").textContent = isAssistance ? "Cellulare (facoltativo)" : "Cellulare";
   const spamNotice = document.getElementById("lead-spam-notice");
   if (spamNotice) {
     document.getElementById("lead-otp-field")?.before(spamNotice);
@@ -15819,7 +15800,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   }
   modal.style.display = "flex";
   document.body.classList.add("lead-modal-visible");
-  a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate) ? "#lead-email" : "#lead-nome");
+  a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate || isAssistance) ? "#lead-email" : "#lead-nome");
   trackEvent("lead_modal_opened", { leadSource: source });
   leadStatus(staffModeAttiva()
     ? "Modalita staff attiva: premi “Invia il codice di verifica” e usa il codice 000000. Nessun dato viene salvato."
@@ -15851,7 +15832,7 @@ function leggiLeadForm() {
 function leadValido() {
   const { nome, telefono, email, consents } = leggiLeadForm();
   const isMandate = LEAD_STATE.leadSource === "mandate_consulting";
-  const emailOnlyOfferSelection = ["offer_selection", "alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource);
+  const emailOnlyOfferSelection = ["offer_selection", "alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource);
   if (emailOnlyOfferSelection ? !email : (!nome || !telefono || !email)) {
     leadStatus(emailOnlyOfferSelection ? "Inserisci una email valida." : "Compila nome, telefono ed email.", true);
     return false;
@@ -15870,7 +15851,7 @@ function leadValido() {
     leadStatus("Inserisci una email valida.", true);
     return false;
   }
-  if ((!emailOnlyOfferSelection || (isMandate && telefono)) && telefono.replace(/\D/g, "").length < 8) {
+  if ((!emailOnlyOfferSelection || (["mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) && telefono)) && telefono.replace(/\D/g, "").length < 8) {
     leadStatus("Inserisci un numero di cellulare valido.", true);
     return false;
   }
@@ -15886,12 +15867,12 @@ function motivoAssistenzaLead() {
 
 function creaProvaConsenso(consents) {
   return {
-    version: LEAD_STATE.leadSource === "mandate_consulting" ? MANDATE_PRIVACY_VERSION : PRIVACY_VERSION,
+    version: LEAD_STATE.leadSource === "mandate_consulting" ? MANDATE_PRIVACY_VERSION : LEAD_STATE.leadSource === "assistance_callback" ? "privacy-assistance-v2-2026-12-05" : PRIVACY_VERSION,
     acceptedAt: new Date().toISOString(),
     source: LEAD_STATE.leadSource,
     dataOrigin: determinaOrigineDatoLead(),
     pdfDocumentCount: (LEAD_STATE.pdfDocuments || []).length,
-    internalImprovement: !["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource) && Boolean(consents.service),
+    internalImprovement: !["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) && Boolean(consents.service),
     page: window.location.pathname || "/",
     userAgent: navigator.userAgent || "",
     consents,
@@ -15900,7 +15881,10 @@ function creaProvaConsenso(consents) {
 
 function completaLeadVerificato() {
   const selectedOfferSnapshot = LEAD_STATE.selectedOffer ? { ...LEAD_STATE.selectedOffer } : null;
-  if (LEAD_STATE.leadSource === "mandate_consulting") {
+  if (["mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource)) {
+    if (LEAD_STATE.leadSource === "assistance_callback") {
+      trackEvent("assistance_callback_verified", { reason: LEAD_STATE.assistance?.reason || "manual" });
+    }
     const demo = [STAFF_MODE_LEAD_ID, "preview"].includes(LEAD_STATE.leadId);
     const modal = document.getElementById("lead-modal-backdrop");
     const formGrid = modal?.querySelector(".lead-form-grid"); if (formGrid) formGrid.style.display = "none";
@@ -15941,11 +15925,6 @@ function completaLeadVerificato() {
     return;
   }
   chiudiLeadModal();
-  if (LEAD_STATE.leadSource === "assistance_callback") {
-    trackEvent("assistance_callback_verified", { reason: LEAD_STATE.assistance?.reason || "manual" });
-    mostraConfermaRichiestaAssistenza();
-    return;
-  }
   LEAD_STATE.verified = true;
   trackEvent("offers_unlocked", { leadSource: LEAD_STATE.leadSource });
   if (LEAD_STATE.customerType === "business" && LEAD_STATE.leadSource === "offer_selection" && LEAD_STATE.selectedOffer?.businessPartner) {
@@ -16019,8 +15998,8 @@ async function inviaOtp() {
           dataOrigin: determinaOrigineDatoLead(),
           comparisonProfile: leggiProfiloComparazione(),
           bestSaving: LEAD_STATE.leadSource === "alternative_offer_request" ? null : LEAD_STATE.bestSaving,
-          pdfData: ["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource) ? null : LEAD_STATE.pdfData,
-          pdfDocuments: ["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource) ? [] : LEAD_STATE.pdfDocuments,
+          pdfData: ["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) ? null : LEAD_STATE.pdfData,
+          pdfDocuments: ["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) ? [] : LEAD_STATE.pdfDocuments,
           currentSupply: leggiOffertaAttuale(),
           businessProfile: LEAD_STATE.businessProfile,
           requestType: LEAD_STATE.leadSource === "mandate_consulting" ? "mandate_consulting" : LEAD_STATE.leadSource === "alternative_offer_request"
@@ -16040,9 +16019,9 @@ async function inviaOtp() {
           } : null,
           assistanceReason: motivoAssistenzaLead(),
           dataStewardship: {
-            originalPdfStored: (LEAD_STATE.pdfDocuments || []).some((doc) => doc?.archive?.stored === true),
-            internalImprovement: !["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource),
-            anonymizedInsight: !["alternative_offer_request", "mandate_consulting"].includes(LEAD_STATE.leadSource),
+            originalPdfStored: !["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) && (LEAD_STATE.pdfDocuments || []).some((doc) => doc?.archive?.stored === true),
+            internalImprovement: !["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource),
+            anonymizedInsight: !["alternative_offer_request", "mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource),
           },
         },
         consentProof,
@@ -16146,7 +16125,7 @@ async function verificaOtp() {
     });
     const payload = await response.json();
     if (!payload.ok) throw new Error(payload.error || "Codice non corretto");
-    leadStatus(LEAD_STATE.leadSource === "mandate_consulting" ? "Email verificata. Richiesta ricevuta." : LEAD_STATE.leadSource === "alternative_offer_request"
+    leadStatus(["mandate_consulting", "assistance_callback"].includes(LEAD_STATE.leadSource) ? "Email verificata. Richiesta ricevuta." : LEAD_STATE.leadSource === "alternative_offer_request"
       ? "Email verificata. Richiesta di alternativa ricevuta."
       : LEAD_STATE.leadSource === "offer_selection"
       ? "Email verificata. Puoi proseguire con l'offerta scelta. Controlla anche la cartella Spam o Posta indesiderata."
@@ -22151,7 +22130,7 @@ function tracciaPromptAutomaticoMedia(action) {
   if (!trackingApiDisponibile() || staffTrackingEscluso() || !["shown", "accepted", "closed"].includes(action)) return;
   const sid = analyticsSessionId();
   if (!sid) return;
-  const key = `olRecoveryAnalytics142:${sid}:${action}`;
+  const key = `olRecoveryAnalytics143:${sid}:${action}`;
   try { if (sessionStorage.getItem(key) === "1") return; } catch {}
   if (OL_RECOVERY_ANALYTICS_SENT.has(key)) return;
   OL_RECOVERY_ANALYTICS_SENT.add(key);
@@ -22291,7 +22270,16 @@ function collegaEventiUX() {
   window.OLLandingAverageRecovery?.configure({
     observe: tracciaPromptAutomaticoMedia,
     element: () => document.getElementById("offers-personalize-prompt"),
-    ineligible: () => false,
+    viewTarget: () => primaCardMediaLanding(),
+    ineligible: () => !percorsoMediaDirettoLanding() || modalitaCalcolo !== "media" || LEAD_STATE.customerType !== "privato" || SOCIAL_ENTRY_STATE.personalizationDismissed,
+    callback: () => {
+      SOCIAL_ENTRY_STATE.personalizationDismissed = true;
+      nascondiPromptMediaLanding(true);
+      LEAD_STATE.selectedOffer = null;
+      LEAD_STATE.assistance.reason = "ranking_support";
+      trackEvent("assistance_callback_started", { reason: "ranking_support", trigger: "landing_average_recovery" });
+      window.apriLeadModal?.("assistance_callback");
+    },
     accept: () => {
       if (percorsoMediaDirettoLanding() && primaCardMediaLanding()) apriPersonalizzazioneDaPromptLanding();
       else window.OLLandingAverageRecovery.returnToPersonalization();
@@ -22536,11 +22524,14 @@ if (document.readyState === "loading") {
     <button type="button" onclick="document.getElementById('offerte-ranking-group')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Vai alle offerte</button>
 </div>
 <div class="offers-personalize-prompt" id="offers-personalize-prompt" hidden aria-hidden="true">
-    <strong>Scopri quanto risparmieresti con i tuoi consumi reali!</strong>
+    <button type="button" class="offers-personalize-close" id="offers-dismiss-x" aria-label="Chiudi questo invito">×</button>
+    <strong>Vuoi verificare quanto risparmieresti?</strong>
+    <p class="offers-personalize-copy">Ora stai vedendo stime su consumi medi.</p>
     <div class="offers-personalize-actions">
-        <button type="button" class="offers-personalize-upload" id="offers-upload-bill">Carica la bolletta</button>
-        <button type="button" class="offers-personalize-continue" id="offers-keep-average">Continua con la stima media</button>
+        <button type="button" class="offers-personalize-upload" id="offers-upload-bill">Personalizza il confronto<small>Foto, PDF o dati manuali</small></button>
+        <button type="button" class="offers-personalize-callback" id="offers-request-help">Richiedi assistenza<small>Email verificata, cellulare facoltativo</small></button>
     </div>
+    <button type="button" class="offers-personalize-continue" id="offers-keep-average">Continua a vedere le offerte</button>
 </div>
 <div class="offers-ranking-explainer" id="offers-ranking-explainer">Il costo annuo stimato mostra il risultato economico del confronto. I badge di attivazione indicano come puoi procedere con la singola offerta.</div>
 <div class="vertical-cards-container" style="display: flex; flex-direction: column; gap: 15px;">
