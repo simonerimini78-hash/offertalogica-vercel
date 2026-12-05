@@ -9,7 +9,7 @@
   const COMPARISON_RETRY_MS = 125;
   const COMPARISON_RETRY_LIMIT = 240;
   const BILL_COLUMNS = "id, user_id, utility_id, contract_id, commodity, customer_segment, product_code, plan_code_snapshot, billing_period_start, billing_period_end, issue_date, due_date, total_amount_eur, original_file_name, file_size, file_sha256, storage_bucket, storage_path, processing_status, customer_status, automatic_screening_status, automatic_screening_summary, automatic_screening_reasons, automatic_screened_at, automatic_analysis_run_id, customer_analysis_data, red_verification_state, red_verification_result, red_verification_run_id, red_verified_at, created_at, updated_at";
-  const UTILITY_COLUMNS = "id, label, supply_type, expected_bills_per_year, status";
+  const UTILITY_COLUMNS = "id, label, supply_type, expected_bills_per_year, status, address";
   const CONTRACT_COLUMNS = "id, user_id, utility_id, provider_name, offer_name, pricing_type, contract_start, contract_end, fixed_price_expiry, electricity_price_eur_kwh, gas_price_eur_smc, electricity_fixed_fee_eur_year, gas_fixed_fee_eur_year, source, verification_status, is_current, arera_offer_code_electricity, arera_offer_code_gas, electricity_index_name, gas_index_name, electricity_spread_eur_kwh, gas_spread_eur_smc, electricity_formula, gas_formula, automatic_match_status, automatic_match_confidence, automatic_match_method, automatic_match_candidates, automatic_matched_at, automatic_match_catalog_version, customer_confirmation_status, customer_confirmed_at, customer_rejected_at, customer_selected_candidates, customer_confirmation_version, created_at, updated_at";
   const CHECK_COLUMNS = "id, bill_id, user_id, status, outcome, summary, customer_message, started_at, completed_at, created_at, updated_at";
   const ANOMALY_COLUMNS = "id, bill_id, check_id, category, severity, status, title, description, estimated_impact_eur, created_at";
@@ -668,27 +668,69 @@
     state.spendYear.value = availableYears.includes(current) ? String(current) : String(availableYears[0]);
     const year = Number(state.spendYear.value);
     const yearBills = bills.filter(bill => billReferenceDate(bill)?.getFullYear() === year);
-    const included = yearBills
-      .map(bill => ({ bill, amount: finiteBillAmount(bill.total_amount_eur) }))
-      .filter(item => item.amount !== null);
-    const pendingCount = yearBills.filter(bill => finiteBillAmount(bill.total_amount_eur) === null && analysisIsPending(bill)).length;
-    const total = included.reduce((sum, item) => sum + item.amount, 0);
+    const copy = state.spendTotal.parentElement;
+    const heading = copy.querySelector("small");
+    copy.querySelectorAll("[data-home-spend]").forEach(row => row.remove());
 
-    if (included.length) {
-      setText(state.spendTotal, formatMoney(total));
-      const base = included.length === 1
-        ? `Importo di 1 bolletta archiviata nel ${year}.`
-        : `Somma degli importi di ${included.length} bollette archiviate nel ${year}.`;
-      setText(state.spendMeta, pendingCount
-        ? `${base} ${pendingCount} ${pendingCount === 1 ? "bolletta è ancora in analisi" : "bollette sono ancora in analisi"}.`
-        : base);
-      return;
+    const groups = new Map();
+    const utilityKeys = new Map();
+    if (premiumOperationContext().customerSegment !== "business") {
+      for (const utility of utilities) {
+        // Use the same address normalization as the home-limit calculation in app-utilities.js.
+        const address = String(utility.address?.formatted || "").trim();
+        const normalized = address.toLocaleLowerCase("it-IT").replace(/[^a-z0-9à-öø-ÿ]+/g, "");
+        const key = normalized ? `home:${normalized}` : `utility:${utility.id}`;
+        utilityKeys.set(utility.id, key);
+        if (!groups.has(key)) groups.set(key, { labels: new Set(), address, bills: [] });
+        groups.get(key).labels.add(utility.label || "Utenza");
+      }
+      for (const bill of yearBills) {
+        const key = utilityKeys.get(bill.utility_id) || `unknown:${bill.utility_id || ""}`;
+        if (!groups.has(key)) groups.set(key, { labels: new Set(["Utenza non attiva o non associata"]), address: "", bills: [] });
+        groups.get(key).bills.push(bill);
+      }
     }
+    if (!groups.size) groups.set("all", { labels: new Set(), address: "", bills: yearBills });
 
-    setText(state.spendTotal, pendingCount ? "In lettura" : "—");
-    setText(state.spendMeta, pendingCount
-      ? `${pendingCount === 1 ? "L’importo della bolletta è" : `Gli importi di ${pendingCount} bollette sono`} ancora in lettura nel ${year}.`
-      : `Nessuna bolletta con importo disponibile nel ${year}.`);
+    let index = 0;
+    for (const group of groups.values()) {
+      const included = group.bills
+        .map(bill => finiteBillAmount(bill.total_amount_eur))
+        .filter(amount => amount !== null);
+      const pendingCount = group.bills.filter(bill => finiteBillAmount(bill.total_amount_eur) === null && analysisIsPending(bill)).length;
+      const total = included.reduce((sum, amount) => sum + amount, 0);
+      let label = heading;
+      let amount = state.spendTotal;
+      let meta = state.spendMeta;
+      if (index > 0) {
+        const row = document.createElement("div");
+        row.dataset.homeSpend = "";
+        row.style.marginTop = "12px";
+        row.style.paddingTop = "12px";
+        row.style.borderTop = "1px solid var(--line)";
+        label = document.createElement("small");
+        amount = document.createElement("strong");
+        meta = document.createElement("p");
+        row.append(label, amount, meta);
+        copy.append(row);
+      }
+      const names = [...group.labels].join(" / ");
+      setText(label, groups.size > 1 ? `Totale · ${names}${group.address ? ` — ${group.address}` : ""}` : "Totale importi delle bollette");
+      setText(amount, included.length ? formatMoney(total) : (pendingCount ? "In lettura" : "—"));
+      if (included.length) {
+        const base = included.length === 1
+          ? `Importo di 1 bolletta archiviata nel ${year}.`
+          : `Somma degli importi di ${included.length} bollette archiviate nel ${year}.`;
+        setText(meta, pendingCount
+          ? `${base} ${pendingCount} ${pendingCount === 1 ? "bolletta è ancora in analisi" : "bollette sono ancora in analisi"}.`
+          : base);
+      } else {
+        setText(meta, pendingCount
+          ? `${pendingCount === 1 ? "L’importo della bolletta è" : `Gli importi di ${pendingCount} bollette sono`} ancora in lettura nel ${year}.`
+          : `Nessuna bolletta con importo disponibile nel ${year}.`);
+      }
+      index++;
+    }
   }
 
   function priceTypeLabel(value) {
