@@ -462,11 +462,109 @@
     showMode("login");
   }
 
+  let avatarSequence = 0;
+  let avatarBusy = false;
+  let avatarUserId = null;
+  let avatarData = null;
+
+  function renderAvatar() {
+    const image = byId("premiumAvatarImage"), initials = byId("premiumAvatarInitials"), icon = byId("premiumAvatarIcon");
+    const name = String(currentProfile?.full_name || currentSession?.user?.user_metadata?.full_name || "").trim();
+    const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => [...part][0]).join("").toLocaleUpperCase("it-IT");
+    if (!image || !initials || !icon) return;
+    image.hidden = !avatarData;
+    if (avatarData) image.src = avatarData; else image.removeAttribute("src");
+    initials.textContent = letters;
+    initials.hidden = Boolean(avatarData) || !letters;
+    icon.hidden = Boolean(avatarData) || Boolean(letters);
+    const controls = byId("premiumAvatarControls");
+    if (controls) controls.hidden = !avatarUserId;
+    for (const id of ["premiumAvatarChoose", "premiumAvatarCamera", "premiumAvatarRemove"]) {
+      const button = byId(id);
+      if (button) button.disabled = avatarBusy || !avatarUserId;
+    }
+    if (byId("premiumAvatarRemove")) byId("premiumAvatarRemove").hidden = !avatarData;
+  }
+
+  function resetAvatar() {
+    avatarSequence++;
+    avatarUserId = null;
+    avatarData = null;
+    avatarBusy = false;
+    if (byId("premiumAvatarMessage")) byId("premiumAvatarMessage").textContent = "";
+    renderAvatar();
+  }
+
+  async function loadAvatar(userId) {
+    if (avatarUserId === userId && avatarBusy) return;
+    if (avatarUserId !== userId) resetAvatar();
+    avatarUserId = userId;
+    const sequence = ++avatarSequence;
+    avatarBusy = true;
+    renderAvatar();
+    try {
+      const result = await client.from("premium_profile_avatars").select("image_data").eq("user_id", userId).maybeSingle();
+      if (sequence !== avatarSequence || currentSession?.user?.id !== userId) return;
+      if (result.error) throw result.error;
+      const value = result.data?.image_data;
+      avatarData = typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
+    } catch {
+      if (sequence === avatarSequence) byId("premiumAvatarMessage").textContent = "Foto non disponibile. Riprova riaprendo il profilo.";
+    } finally {
+      if (sequence === avatarSequence) { avatarBusy = false; renderAvatar(); }
+    }
+  }
+
+  async function encodeAvatar(file) {
+    if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12_000_000) throw new Error("Scegli una foto JPEG, PNG o WebP fino a 12 MB.");
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      if (!side) throw new Error("Foto non valida.");
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Elaborazione foto non disponibile.");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,256,256);
+      ctx.drawImage(image, (image.naturalWidth-side)/2, (image.naturalHeight-side)/2, side, side, 0,0,256,256);
+      const data = canvas.toDataURL("image/jpeg", 0.82);
+      if (!data.startsWith("data:image/jpeg;base64,") || data.length > 180000) throw new Error("Foto troppo grande.");
+      return data;
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function saveAvatar(file, remove = false) {
+    const userId = avatarUserId;
+    if (!userId || avatarBusy || currentSession?.user?.id !== userId) return;
+    const sequence = ++avatarSequence;
+    avatarBusy = true;
+    const message = byId("premiumAvatarMessage");
+    message.textContent = "Salvataggio…";
+    renderAvatar();
+    try {
+      const data = remove ? null : await encodeAvatar(file);
+      if (sequence !== avatarSequence || currentSession?.user?.id !== userId) return;
+      const result = remove ? await client.from("premium_profile_avatars").delete().eq("user_id", userId)
+        : await client.from("premium_profile_avatars").upsert({ user_id: userId, image_data: data }, { onConflict: "user_id" });
+      if (sequence !== avatarSequence || currentSession?.user?.id !== userId) return;
+      if (result.error) throw result.error;
+      avatarData = data;
+      message.textContent = remove ? "Foto rimossa." : "Foto aggiornata.";
+    } catch (error) {
+      if (sequence === avatarSequence) message.textContent = error instanceof Error ? error.message : "Impossibile salvare la foto. Riprova.";
+    } finally {
+      if (sequence === avatarSequence) { avatarBusy = false; renderAvatar(); }
+    }
+  }
+
   function renderSignedOut() {
     accountLoadSequence += 1;
     showAccountPanels({ signedIn: false });
     currentSession = null;
     currentProfile = null;
+    resetAvatar();
     currentSubscription = null;
     legalRedirectPerformed = false;
     if (state.authSignedOut) state.authSignedOut.hidden = false;
@@ -502,6 +600,7 @@
   }
 
   function renderLoading(session) {
+    if (currentSession?.user?.id !== session?.user?.id) { currentProfile = null; resetAvatar(); }
     currentSession = session || null;
     showAccountPanels({ signedIn: true });
     if (state.authSignedOut) state.authSignedOut.hidden = true;
@@ -885,6 +984,7 @@
     if (state.passwordPanel) state.passwordPanel.hidden = false;
 
     const displayName = String(profile?.full_name || session.user.user_metadata?.full_name || "").trim();
+    if (profile?.account_status === "active") void loadAvatar(session.user.id); else resetAvatar();
     const businessAccount = subscriptionIsBusiness(subscription);
     setText(state.accountEmail, session.user.email || "—");
     setText(state.accountName, displayName || "Nome non indicato");
@@ -1496,6 +1596,12 @@
     byId("premiumForgotPassword")?.addEventListener("click", handleForgotPassword);
     byId("premiumResendConfirmation")?.addEventListener("click", handleResend);
     byId("premiumSignOut")?.addEventListener("click", handleSignOut);
+    byId("premiumAvatarChoose")?.addEventListener("click", () => byId("premiumAvatarFile")?.click());
+    byId("premiumAvatarCamera")?.addEventListener("click", () => byId("premiumAvatarCapture")?.click());
+    for (const id of ["premiumAvatarFile", "premiumAvatarCapture"]) byId(id)?.addEventListener("change", event => {
+      const file = event.target.files?.[0]; event.target.value = ""; if (file) void saveAvatar(file);
+    });
+    byId("premiumAvatarRemove")?.addEventListener("click", () => void saveAvatar(null, true));
     state.legalAcceptButton?.addEventListener("click", handleLegalAcceptance);
     state.subscriptionPurchaseButton?.addEventListener("click", handlePurchasePremium);
     state.subscriptionManageButton?.addEventListener("click", handleManageBilling);

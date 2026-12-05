@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="OffertaLogica Premium">
-  <meta name="offertalogica-app-version" content="APP v0.36.45">
+  <meta name="offertalogica-app-version" content="APP v0.36.46">
   <title>OffertaLogica Premium</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/logo-offertalogica-icon.png?v=19">
@@ -524,6 +524,15 @@
     .protection-ol-section .protection-ol-action{background:#f0faf3;color:#146c3c}
     .protection-ol-section .protection-ol-status{margin:12px 0 0;padding:11px 12px;border:1px solid #b6cbc0;border-radius:12px;background:#fff;overflow-wrap:anywhere}
     .protection-ol-section .protection-ol-note{font-size:12px;color:#475569}
+    .profile-personal-avatar{position:relative;overflow:hidden;border-radius:50%;isolation:isolate}
+    .profile-personal-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .profile-personal-avatar span{font-size:23px;font-weight:800;color:#174b32}
+    .profile-personal-avatar [hidden],.profile-avatar-controls[hidden],.profile-avatar-controls [hidden]{display:none!important}
+    .profile-avatar-controls{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+    .profile-avatar-controls button{border:1px solid rgba(255,255,255,.85);border-radius:13px;background:#f4faf5;color:#185938;padding:9px 11px;font-size:10px;font-weight:850;min-height:40px}
+    .profile-avatar-controls button:disabled{opacity:.55}
+    .profile-avatar-controls p{flex-basis:100%;font-size:12px;margin:0;color:inherit}
+    .profile-avatar-controls p:empty{display:none}
 </style>
 </head>
 <body>
@@ -650,9 +659,17 @@
 
       <section id="premiumProfileSummary" class="profile-card" aria-label="Stato del profilo Premium" hidden>
         <div class="profile-card-head">
-          <div class="profile-avatar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          <div class="profile-avatar profile-personal-avatar"><svg id="premiumAvatarIcon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="premiumAvatarInitials" hidden></span><img id="premiumAvatarImage" alt="Foto profilo" hidden></div>
           <div class="profile-card-copy"><small id="profileAccountKicker">Area Premium</small><strong id="profileAccountTitle">Account non collegato</strong></div>
           <span id="profileAccountBadge" class="pill">ACCESSO</span>
+        </div>
+        <div id="premiumAvatarControls" class="profile-avatar-controls" hidden>
+          <button type="button" id="premiumAvatarChoose">PERSONALIZZA FOTO</button>
+          <button type="button" id="premiumAvatarCamera">FOTOCAMERA</button>
+          <button type="button" id="premiumAvatarRemove" hidden>RIMUOVI</button>
+          <input type="file" id="premiumAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+          <input type="file" id="premiumAvatarCapture" accept="image/*" capture="user" hidden>
+          <p id="premiumAvatarMessage" role="status" aria-live="polite"></p>
         </div>
         <p id="profileAccountDescription">Accedi o crea un account.</p>
         <div class="profile-details">
@@ -707,6 +724,40 @@
       </section>
       <div id="premiumAuthMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
 
+      <div class="section-title"><h2>Le tue utenze</h2><span id="premiumUtilitiesQuota">Non collegato</span></div>
+      <section id="premiumUtilitiesCard" class="utility-card" aria-label="Gestione utenze Premium">
+        <div class="utility-card-head">
+          <div class="utility-card-copy"><strong>Utenze luce e gas</strong><p>Aggiungi le forniture da collegare alle bollette.</p></div>
+          <span id="premiumUtilitiesStatus" class="pill">ACCESSO</span>
+        </div>
+
+        <div id="premiumUtilitiesLocked" class="utility-locked">
+          <strong id="premiumUtilitiesLockedTitle">Accedi per gestire le utenze</strong>
+          <p id="premiumUtilitiesLockedCopy">Serve un account Premium.</p>
+        </div>
+
+        <div id="premiumUtilitiesEnabled" class="utility-enabled" hidden>
+          <div class="utility-toolbar">
+            <button id="premiumUtilityAdd" class="utility-add" type="button">AGGIUNGI UTENZA</button>
+          </div>
+
+          <form id="premiumUtilityForm" class="utility-form" novalidate hidden>
+            <h3 id="premiumUtilityFormTitle">Aggiungi utenza</h3>
+            <label class="utility-field wide"><span id="premiumUtilityNameLabel">Nome utenza</span><input id="premiumUtilityNameInput" name="label" type="text" minlength="2" maxlength="120" placeholder="Esempio: Casa Rimini" required></label>
+            <label class="utility-field"><span>Tipologia</span><select id="premiumUtilityType" name="supply_type" required><option value="electricity">Luce</option><option value="gas">Gas</option><option value="dual">Luce e gas</option></select></label>
+            <label class="utility-field"><span>Fornitore attuale</span><input name="provider_name" type="text" maxlength="120" placeholder="Facoltativo"></label>
+            <label class="utility-field wide"><span id="premiumUtilityAddressLabel">Indirizzo fornitura</span><input id="premiumUtilityAddressInput" name="address" type="text" maxlength="240" autocomplete="street-address" placeholder="Obbligatorio durante la prova"></label>
+            <label id="premiumUtilityPodField" class="utility-field"><span>POD</span><input name="pod" type="text" maxlength="32" autocapitalize="characters" placeholder="Facoltativo"></label>
+            <label id="premiumUtilityPdrField" class="utility-field" hidden><span>PDR</span><input name="pdr" type="text" maxlength="32" inputmode="numeric" placeholder="Facoltativo"></label>
+            <div class="utility-form-actions"><button id="premiumUtilitySubmit" class="utility-save" type="submit">SALVA UTENZA</button><button id="premiumUtilityCancel" class="utility-cancel" type="button">ANNULLA</button></div>
+          </form>
+
+          <div id="premiumUtilityMessage" class="utility-message" role="status" aria-live="polite" hidden></div>
+          <div id="premiumUtilityEmpty" class="utility-empty"><strong>Nessuna utenza registrata</strong></div>
+          <div id="premiumUtilityList" class="utility-list" aria-label="Utenze registrate" hidden></div>
+        </div>
+      </section>
+
       <section id="premiumLegalPanel" class="account-manage" hidden aria-label="Condizioni Premium">
         <div class="account-manage-head"><strong>Condizioni e informativa</strong><span>VERSIONE CORRENTE</span></div>
         <p id="premiumLegalStatus">Verifica delle accettazioni in corso.</p>
@@ -757,40 +808,6 @@
         <div class="account-manage-actions"><button id="premiumDeletionRequest" class="danger" type="button">RICHIEDI CANCELLAZIONE ACCOUNT</button><button id="premiumDeletionCancel" type="button" hidden>ANNULLA RICHIESTA</button></div>
       </section>
 
-      <div class="section-title"><h2>Le tue utenze</h2><span id="premiumUtilitiesQuota">Non collegato</span></div>
-      <section id="premiumUtilitiesCard" class="utility-card" aria-label="Gestione utenze Premium">
-        <div class="utility-card-head">
-          <div class="utility-card-copy"><strong>Utenze luce e gas</strong><p>Aggiungi le forniture da collegare alle bollette.</p></div>
-          <span id="premiumUtilitiesStatus" class="pill">ACCESSO</span>
-        </div>
-
-        <div id="premiumUtilitiesLocked" class="utility-locked">
-          <strong id="premiumUtilitiesLockedTitle">Accedi per gestire le utenze</strong>
-          <p id="premiumUtilitiesLockedCopy">Serve un account Premium.</p>
-        </div>
-
-        <div id="premiumUtilitiesEnabled" class="utility-enabled" hidden>
-          <div class="utility-toolbar">
-            <button id="premiumUtilityAdd" class="utility-add" type="button">AGGIUNGI UTENZA</button>
-          </div>
-
-          <form id="premiumUtilityForm" class="utility-form" novalidate hidden>
-            <h3 id="premiumUtilityFormTitle">Aggiungi utenza</h3>
-            <label class="utility-field wide"><span id="premiumUtilityNameLabel">Nome utenza</span><input id="premiumUtilityNameInput" name="label" type="text" minlength="2" maxlength="120" placeholder="Esempio: Casa Rimini" required></label>
-            <label class="utility-field"><span>Tipologia</span><select id="premiumUtilityType" name="supply_type" required><option value="electricity">Luce</option><option value="gas">Gas</option><option value="dual">Luce e gas</option></select></label>
-            <label class="utility-field"><span>Fornitore attuale</span><input name="provider_name" type="text" maxlength="120" placeholder="Facoltativo"></label>
-            <label class="utility-field wide"><span id="premiumUtilityAddressLabel">Indirizzo fornitura</span><input id="premiumUtilityAddressInput" name="address" type="text" maxlength="240" autocomplete="street-address" placeholder="Obbligatorio durante la prova"></label>
-            <label id="premiumUtilityPodField" class="utility-field"><span>POD</span><input name="pod" type="text" maxlength="32" autocapitalize="characters" placeholder="Facoltativo"></label>
-            <label id="premiumUtilityPdrField" class="utility-field" hidden><span>PDR</span><input name="pdr" type="text" maxlength="32" inputmode="numeric" placeholder="Facoltativo"></label>
-            <div class="utility-form-actions"><button id="premiumUtilitySubmit" class="utility-save" type="submit">SALVA UTENZA</button><button id="premiumUtilityCancel" class="utility-cancel" type="button">ANNULLA</button></div>
-          </form>
-
-          <div id="premiumUtilityMessage" class="utility-message" role="status" aria-live="polite" hidden></div>
-          <div id="premiumUtilityEmpty" class="utility-empty"><strong>Nessuna utenza registrata</strong></div>
-          <div id="premiumUtilityList" class="utility-list" aria-label="Utenze registrate" hidden></div>
-        </div>
-      </section>
-
       <div class="section-title"><h2>Archivio cloud</h2><span>Dati Premium</span></div>
       <section class="local-data-card" aria-label="Riepilogo archivio cloud Premium">
         <div class="local-data-head">
@@ -833,7 +850,7 @@
 
       <section id="premiumSupportPanel" class="account-manage" aria-label="Richiesta assistenza" hidden></section>
 
-      <span class="version-badge">APP Premium v0.36.45</span>
+      <span class="version-badge">APP Premium v0.36.46</span>
     </section>
   </main>
 
@@ -1083,7 +1100,7 @@
       globalThis.OffertaLogicaPremiumBills?.init();
 
       if(!('serviceWorker' in navigator))return;
-      const CURRENT_RELEASE="0.36.45";
+      const CURRENT_RELEASE="0.36.46";
       let refreshing=false;let activationRequested=false;let registration=null;let pendingWorker=null;let manifestReloadPending=false;let controlledAtStart=Boolean(navigator.serviceWorker.controller);
       const boundRegistrations=new WeakSet();
       let updateCheckInFlight=null;let updateTimer=null;let retryTimer=null;let lastInteractionAt=Date.now();
