@@ -296,7 +296,7 @@ export function marinChunks(text){
   const parts=speechChunks(text,140),out=[];
   for(const part of parts){
     const i=out.length-1,limit=i===0?140:260;
-    if(i>=0&&(i!==0||out[i].length<75)&&out[i].length+1+part.length<=limit)out[i]+=' '+part;
+    if(i>=0&&(i!==0||(out[i].length<75&&out[i]!=='Ecco la classifica basata sui consumi medi ARERA.'))&&out[i].length+1+part.length<=limit)out[i]+=' '+part;
     else out.push(part);
   }
   return out;
@@ -535,10 +535,12 @@ function boot() {
     }
     // Do not fall back just because Safari's resume promise has not settled yet.
     notice.textContent='Marin sta preparando la voce…';
-    waitForAudio().then(ready=>{
+    const firstAudio=prepare(chunks[0]);
+    const audioReady=waitForAudio();
+    Promise.all([firstAudio,audioReady]).then(([decoded,ready])=>{
       if(!active()){finish();return;}
       if(!ready){defer(0);return;}
-      play(0,prepare(chunks[0]));
+      play(0,Promise.resolve(decoded));
     }).catch(()=>{if(active())defer(0);else finish();});
   }
   function speakLocal(text=lastSpoken, greeting=false, acknowledgement=false){
@@ -548,6 +550,7 @@ function boot() {
     const epoch=speechEpoch,chunks=speechChunks(text);
     let voices=[];try{voices=window.speechSynthesis.getVoices().filter(v=>/^it(?:[-_]|$)/i.test(v.lang));}catch{}
     const italian=voices.find(v=>v.localService&&/premium|enhanced|natural|neural|avanzat|migliorat/i.test(v.name||''))||voices.find(v=>v.localService)||voices[0];
+    if(!italian){notice.textContent='Voce italiana del dispositivo non disponibile. La risposta resta leggibile.';scheduleMic();return;}
     const finish=()=>{if(epoch===speechEpoch){if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}currentUtterance=null;syncMicUI();scheduleMic();}};
     function next(){
       if(epoch!==speechEpoch)return;
@@ -707,8 +710,8 @@ function boot() {
     }
     return null;
   }
-  const averageReply=()=>({text:'Ecco la classifica basata sui consumi medi ARERA. Per una classifica personalizzata e il tuo risparmio reale, carica la bolletta o chiedi assistenza gratuita.',spoken:'Ecco la classifica sui consumi medi ARERA. Carica la bolletta per conoscere il tuo risparmio reale.',actions:['pdf','contatti']});
-  const averagePending=()=>({text:'Sto aprendo la classifica sui consumi medi ARERA. Per personalizzarla, carica la bolletta o chiedi assistenza.',actions:['pdf','contatti']});
+  const averageReply=()=>({text:'Ecco la classifica basata sui consumi medi ARERA. Per una classifica personalizzata e il tuo risparmio reale, carica la bolletta o chiedi assistenza gratuita.',spoken:'Ecco la classifica basata sui consumi medi ARERA. Per una classifica personalizzata e il tuo risparmio reale, carica la bolletta o chiedi assistenza gratuita.',actions:['pdf','contatti']});
+  const averagePending=()=>({text:'Sto aprendo la classifica sui consumi medi ARERA. Per personalizzarla, carica la bolletta o chiedi assistenza.',spoken:'Userai un profilo medio: non è una stima personalizzata.',actions:['pdf','contatti']});
   function goHome(action){
     rememberOpen(true);if(micEnabled)minimizeVoice();storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
     storage.remove(REPLY_SESSION);
@@ -873,7 +876,7 @@ function boot() {
     const panelVisible=!blocked&&isEngaged();
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
-    if(panelVisible&&pendingArrival&&!document.hidden&&!awaitingAverage){pendingArrival=false;speak();}
+    if(panelVisible&&pendingArrival&&!document.hidden){pendingArrival=false;speak(awaitingAverage?averagePending().spoken:lastSpoken);}
     if(panelVisible&&(previousBlocked||(!recognition&&micTimer===null)))scheduleMic();
   }
   let queued=false;
@@ -934,16 +937,16 @@ function boot() {
     const results=document.querySelector('.fornitori-consigliati-section');
     const updateAverage=()=>{
       if(!awaitingAverage)return;
-      if(rankingCard()){awaitingAverage=false;show(averageReply(),true);scheduleMic();}
+      if(rankingCard()){awaitingAverage=false;pendingArrival=false;show(averageReply(),!currentUtterance);scheduleMic();}
       else if(document.getElementById('ol-external-average-status')&&!document.body.classList.contains('ol-landing-average-loading')){
-        awaitingAverage=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},true);scheduleMic();
+        awaitingAverage=false;pendingArrival=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},true);scheduleMic();
       }
     };
     if(results)new MutationObserver(updateAverage).observe(results,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
     if(awaitingAverage){updateAverage();setTimeout(updateAverage,31000);}
   }
   syncMicUI();schedule();
-  if(desiredOpen&&!awaitingAverage&&destination&&lastSpoken&&!['rank','start','rank-average','media'].includes(destination))pendingArrival=true;
+  if(desiredOpen&&destination&&lastSpoken&&!['rank','start'].includes(destination)&&(awaitingAverage||!['rank-average','media'].includes(destination)))pendingArrival=true;
   if(desiredOpen&&micEnabled&&!pendingArrival&&!awaitingAverage)scheduleMic();
   scheduleGreeting();
 }
