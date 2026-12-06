@@ -1,6 +1,6 @@
 # Stato progetto OffertaLogica
 
-Aggiornato: 2026-07-27
+Aggiornato: 2026-12-06
 
 ## Architettura attiva
 
@@ -8,8 +8,8 @@ Aggiornato: 2026-07-27
 - 12 funzioni Vercel in `api/`.
 - Redis/Upstash per OTP e stato temporaneo.
 - Supabase per clienti, eventi e archivio PDF privato.
-- Aruba SMS o Twilio per OTP.
-- OpenAI GPT-4.1 per lettura nativa del PDF.
+- OTP via email per selezione/offerta alternativa, consulenza e richiesta di assistenza; SMS per i percorsi che lo prevedono.
+- Lettura nativa del PDF con modello OpenAI configurabile.
 - Catalogo ARERA separato dai metadati commerciali partner.
 
 ## Lettore bollette
@@ -36,13 +36,14 @@ shadow reader. Restano separati:
 - Le offerte partner restano distinte dalle offerte con consulente.
 - Il catalogo ARERA fornisce dati economici; il catalogo partner aggiunge link,
   logo, stato commerciale e tracciamento.
-- Prima dell'OTP non si espongono importi riservati nelle card.
+- Le regole di accesso alle card e ai dati riservati sono definite nel frontend e nelle API correnti. Verificarle sul branch prima di modificare il flusso.
 
 ## Sicurezza e consensi
 
 - Il consenso privacy abilita confronto e gestione richiesta.
 - Il consenso partner precede la trasmissione a fornitore o partner.
-- Chiavi OpenAI, Supabase service role, Redis e SMS sono server-side.
+- Chiavi OpenAI, Supabase service role, Redis e provider OTP sono server-side.
+- Il percorso consulente verifica l'email prima di registrare la richiesta e comunicare il riferimento pratica.
 - L'archivio PDF e privato, facoltativo e soggetto a retention.
 - Gli eventi analytics non devono contenere dati personali o testo della
   bolletta.
@@ -59,8 +60,12 @@ shadow reader. Restano separati:
 
 ## Vincoli
 
-- Non superare 12 funzioni API senza revisione del piano Vercel.
-- Non fare deployment durante audit o test locali.
+- Mantenere esattamente 12 file in `api/`.
+- Non modificare motore, aggiornamenti automatici o infrastruttura senza autorizzazione specifica. Non pubblicare durante audit o test senza autorizzazione.
 - Non caricare uno ZIP completo su `main` senza confrontare prima i file ARERA.
 - Ogni modifica deve dichiarare cosa cambia, cosa non cambia e come viene
   verificata.
+
+## Report e documentazione
+
+I report di audit e ranking generati dagli script vanno rigenerati sui dati correnti prima di usarli come prova di verifica; gli esiti storici restano consultabili nella cronologia Git. Le altre guide in `docs/` devono essere confrontate con il codice attuale prima di applicare istruzioni operative.
