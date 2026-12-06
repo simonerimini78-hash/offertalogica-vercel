@@ -303,7 +303,46 @@ export function marinChunks(text){
   return out;
 }
 const CATALOG_INTRO='Puoi consultare le offerte qui. Per verificare quanto risparmi, confronta la tua bolletta.';
-const marinEligible=text=>typeof text==='string'&&text.length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
+const marinEligible=text=>typeof text==='string'&&text.length>0&&text.length<=420&&!/\d{5,}|[@<>]|https?:|www\./i.test(text);
+const conversationSafe=t=>typeof t==='string'&&t.length>0&&t.length<=500&&!/@|https?:|www\.|\d{5,}|\b(?:iban|password|codice fiscale|otp|pod|pdr)\b/i.test(t);
+const rankWords=/\b(classific(?:a|he)|ranking|offerte migliori|migliori offerte|primo posto|prima offerta|offerta prima)\b/;
+const explainWords=/^(?:e\s+)?(?:come|perche|cosa|cos e|che|qual e|quale|quanto|quali|mi spieghi|spiegami|mi dici|non capisco|non ho|non voglio|e se|ma|quindi|in che|a cosa|da dove|devo|posso)\b/;
+const actionCommand=/^(?:(?:oli|ciao|ok|va bene|per favore) )*(?:mostra(?:mi)?|fammi vedere|portami|apri(?:mi)?|vai|visualizza|consulta|carica|allega|fotografa|scatta|inserisci|avvia|controlla|completa|fai|confronta|vorrei vedere|voglio vedere|voglio caricare|vorrei caricare|vorrei inserire|voglio inserire|puoi mostrarmi|puoi farmi vedere|puoi aprire|mi mostri|mi fai vedere|mi porti|mi apri)\b/;
+const personalizedHelp={text:'Puoi usare il PDF della bolletta, scattare una foto oppure inserire i consumi manualmente nel calcolatore. Dopo aver controllato i dati, premi Scopri le offerte: otterrai un confronto basato sui tuoi consumi.',actions:['pdf','foto','manuale']};
+const manualHelp={text:'Non serve avere il PDF: puoi scegliere Inserisci i dati manualmente e usare i consumi annui che conosci. Se non li conosci, puoi partire da una stima media, ma non sarà una previsione personalizzata.',actions:['manuale','media']};
+const rankingHelp=mode=>({text:'La classifica ordina le offerte per costo annuo stimato, non per partnership. '+(mode==='ranking-personal'?'La stima si basa sui dati che hai inserito.':'Con il profilo medio non possiamo sapere quanto risparmieresti davvero.')+' Apri Dettagli e condizioni per controllare prezzo, quote e condizioni.',actions:mode==='ranking-personal'?[]:['pdf','foto','manuale']});
+export async function contextualReply(q,home,{history=[],page='other',firstOffer='',firstCost='',ask,lookup=answer}={}){
+  const n=norm(q),local=localReply(q,home),explanation=explainWords.test(n),command=actionCommand.test(n),rank=['ranking-average','ranking-personal'].includes(page);
+  const previousRanking=rank||history.some(t=>rankWords.test(norm(t.text))||/personalizz|consumi medi/.test(norm(t.text)));
+  const lastAssistant=[...history].reverse().find(t=>t.role==='assistant')?.text||'';
+  if(!conversationSafe(q))return {text:'Non inserire dati personali o codici in chat. Per questi dati usa i moduli dedicati.'};
+  if(/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)&&!explanation)return local||{text:'Le conferme spettano sempre a te.'};
+  // A question about a displayed result must not rerun the calculator or navigate.
+  if(page==='ranking-loading'&&/\b(?:prim[ao]|in cima)\b/.test(n))return {text:'Il confronto non è ancora pronto. Appena compaiono le offerte potremo vedere quale è in cima.'};
+  if(rank&&/\b(?:perche|come mai)\b/.test(n)&&/\b(?:prim[ao]|lassu|in cima|ordine|classifica|convenient[ei])\b/.test(n))return rankingHelp(page);
+  if(rank&&/\b(?:cost[ao]|spesa|prezzo|pago)\b/.test(n)&&/\b(?:prim[ao]|in cima)\b/.test(n)){
+    if(page==='ranking-average'&&firstOffer&&firstCost)return {text:'Per '+firstOffer+' la spesa mostrata è '+firstCost+'. È una stima annua su consumi medi, non un preventivo sulla tua bolletta.'};
+    return {text:'Guarda la voce costo stimato nella prima card. La cifra è una stima annua, non un prezzo garantito. Per i valori esatti fai riferimento al confronto che vedi.'};
+  }
+  if(rank&&firstOffer&&/\b(?:qual e|quale|chi e|dimmi)\b/.test(n)&&/\b(?:prim[ao]|in cima|piu conveniente)\b/.test(n))return {text:'La prima offerta visibile è '+firstOffer+'. È in cima al confronto attualmente mostrato, in base al costo annuo stimato. Verifica anche le condizioni prima di scegliere.'};
+  if(/\b(?:non ho (?:la |una )?bolletta|non ho (?:il )?pdf|senza (?:la |una )?bolletta|non voglio caricare)\b/.test(n)&&!command)return manualHelp;
+  if(!command&&/\bpersonalizz\w*\b/.test(n)&&/\b(?:come|faccio|posso|stima|confronto|classifica|voglio)\b/.test(n))return personalizedHelp;
+  if(!command&&previousRanking&&/^(?:e )?(?:come faccio|come posso farlo|come si fa|come la personalizzo)$/.test(n)&&!/(?:inserire|inserisci|scattare|caricare|premi)/i.test(lastAssistant))return personalizedHelp;
+  if(command&&rankWords.test(n)&&!/\bpersonalizz\w*\b/.test(n))return compareReply(true);
+  if(command&&/\bpersonalizz\w*\b/.test(n))return {...personalizedHelp,action:'start',direct:true};
+  if(command&&local?.direct)return local;
+  if(!explanation&&!command&&local?.direct){
+    // Preserve concise explicit selections, but not a question that happens to mention a page.
+    if(/^(?:catalogo|offerte aggiornate|classifica|ranking|pdf|foto|manuale|stima media|calcolatore|fotovoltaico|internet casa|speed test)$/.test(n))return local;
+  }
+  if(!local&&!rank&&(!explanation||/^(?:quali|quale) (?:sono |ha |offre )?.*\b(offert[ae]|tariff[ae])\b/.test(n))&&/\b(offert[ae]|tariff[ae]|cerco|cerca|fornitore)\b/.test(n))return lookup(q,home);
+  const fallback=rank&&/\b(classifica|ranking|ordine|offerte|costo|risparmio)\b/.test(n)?rankingHelp(page):local?{...local,direct:false}:null;
+  let response;
+  try{response=await ask(q,history,page);}catch{}
+  if(conversationSafe(response))return {text:response,actions:fallback?.actions||[],links:fallback?.links||[]};
+  // Do not silently transform an unanswered explanatory question into navigation.
+  return fallback||{text:'Non riesco a chiarire questa domanda in questo momento. Riprova oppure dimmi quale passaggio ti crea difficoltà.'};
+}
 function boot() {
   if (!ENABLED || window.OLI2) return;
   // Marin is the sole outgoing voice. Discard the old session override.
@@ -311,7 +350,7 @@ function boot() {
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   let voiceContext=null,voiceRequest=null,voiceGain=null,voicePrimed=false;
   const voiceSources=new Set();
-  let pendingArrival=false,retryVoice=null,arrivalSpeech='';
+  let pendingArrival=false,retryVoice=null,arrivalSpeech='',queuedRankingSpeech='';
   function ensureVoiceContext(){
     if(!AudioContextClass)return null;
     try{
@@ -340,7 +379,7 @@ function boot() {
       if(e.isTrusted===false||!speechEnabled||legacy||document.hidden)return;
       const epoch=speechEpoch;
       resumeVoiceContext(true).then(ready=>{
-        if(!ready||epoch!==speechEpoch||!retryVoice||blocked||!isEngaged()||busy||currentUtterance)return;
+        if(!ready||epoch!==speechEpoch||!retryVoice||blocked||!isEngaged()||busy||currentUtterance||!voiceLaunchers.some(el=>el.contains(e.target)))return;
         const retry=retryVoice;retryVoice=null;speak(retry);
       });
     };
@@ -434,7 +473,7 @@ function boot() {
   }
   function stopVoice(){
     if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
-    speechEpoch++;currentUtterance=null;retryVoice=null;
+    speechEpoch++;currentUtterance=null;retryVoice=null;queuedRankingSpeech='';
     if(voiceRequest){voiceRequest.abort();voiceRequest=null;}
     for(const source of voiceSources){try{source.onended=null;source.stop();source.disconnect();}catch{}}voiceSources.clear();
     if(voiceGain){try{voiceGain.disconnect();}catch{}voiceGain=null;}
@@ -444,11 +483,11 @@ function boot() {
     if(!ensureVoiceContext()){notice.textContent='Marin non disponibile in questo browser.';scheduleMic();return;}
     stopVoice();stopMic();
     const epoch=speechEpoch,controller=new AbortController(),chunks=marinEligible(text)?[text]:marinChunks(text).filter(marinEligible);
-    if(!chunks.length){scheduleMic();return;}
+    if(!chunks.length){notice.textContent='Questa risposta resta disponibile in forma scritta.';scheduleMic();return;}
     voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
     const active=()=>epoch===speechEpoch&&!controller.signal.aborted;
-    const finish=()=>{if(active()){stopVoice();syncMicUI();scheduleMic();}};
-    const defer=()=>{if(!active())return;finish();retryVoice=text;notice.textContent='Per ascoltare Oli, premi il pulsante Ascolta.';listenAgain.hidden=false;};
+    const finish=(completed=false)=>{if(active()){const next=completed?queuedRankingSpeech:'';stopVoice();syncMicUI();if(next&&!busy)speak(next);else scheduleMic();}};
+    const defer=()=>{if(!active())return;finish();retryVoice=text;notice.textContent='Per ascoltare Oli, premi il pulsante Ascolta.';listenAgain.hidden=false;if(micEnabled&&!isOpen()){settingsOpen=true;restoreVisual();}};
     notice.textContent='Marin sta rispondendo…';listenAgain.hidden=true;
     (async()=>{
       let timer;
@@ -476,8 +515,8 @@ function boot() {
         }if(pending.length%2||!total)throw Error('audio');if(pending.length)queue(pending);}
         finally{await reader.cancel().catch(()=>{});}
       }
-      if(active())speechTimer=setTimeout(finish,Math.max(0,(next-ctx.currentTime)*1000)+100);
-    })().catch(()=>{if(active()){finish();notice.textContent='Marin momentaneamente non disponibile. Puoi leggere la risposta o premere Ascolta.';retryVoice=text;listenAgain.hidden=false;}});
+      if(active())speechTimer=setTimeout(()=>finish(true),Math.max(0,(next-ctx.currentTime)*1000)+100);
+    })().catch(()=>{if(active()){finish();notice.textContent='Marin momentaneamente non disponibile. Puoi leggere la risposta o premere Ascolta.';retryVoice=text;listenAgain.hidden=false;if(micEnabled&&!isOpen()){settingsOpen=true;restoreVisual();}}});
   }
   function syncMicUI(){
     if(!micSupported)return;
@@ -613,8 +652,27 @@ function boot() {
     }
     return null;
   }
-  const averageReply=()=>({text:'Ecco la classifica: le offerte sono confrontate usando i consumi medi ARERA. Per capire quale conviene a te, possiamo usare i tuoi consumi reali.',actions:['pdf','foto','manuale']});
-  const averagePending=()=>({text:'Ti sto mostrando la classifica basata sui consumi medi ARERA. Se vuoi scoprire cosa conviene a te, possiamo usare i tuoi consumi reali.',actions:['pdf','foto','manuale']});
+  function pageContext(){
+    if(onHome&&rankingCard()){
+      const mode=typeof modalitaCalcolo!=='undefined'?modalitaCalcolo:null;
+      return mode==='media'||(!mode&&document.getElementById('btn-attiva-medi')?.classList.contains('selected'))?'ranking-average':'ranking-personal';
+    }
+    if(onHome)return awaitingAverage?'ranking-loading':'calculator';
+    if(location.pathname===CATALOG)return 'catalog';
+    return serviceFromPage(location.pathname)||'other';
+  }
+  function firstVisibleOffer(){
+    const group=document.getElementById('offerte-ranking-group');
+    if(!visible(group))return {};
+    const card=[...group.querySelectorAll('.offer-group-cards .partner-vertical-card')].find(visible);
+    const title=card?.querySelector('.partner-title');
+    const text=visible(title)?String(title.textContent||'').trim().slice(0,100):'';
+    const cost=card?.querySelector('.offer-cost-line strong');
+    const costText=visible(cost)?String(cost.textContent||'').trim().slice(0,55):'';
+    return {firstOffer:conversationSafe(text)?text:'',firstCost:/^[\d., €]+\s*\/\s*anno$/i.test(costText)&&conversationSafe(costText)?costText.replace('/ anno','all’anno'):''};
+  }
+  const averageReply=()=>({text:'Ecco la classifica. Le offerte sono ordinate per costo annuo stimato. Questa stima usa un profilo medio, non i tuoi consumi della bolletta. Vuoi sapere come ottenere un confronto personalizzato?',actions:['pdf','foto','manuale']});
+  const averagePending=()=>({text:'Sto aprendo il confronto sui consumi medi. Ti spiego come leggere i risultati appena sono disponibili.',actions:['pdf','foto','manuale']});
   function goHome(action){
     rememberOpen(true);if(micEnabled)minimizeVoice();storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
     storage.remove(REPLY_SESSION);
@@ -627,7 +685,7 @@ function boot() {
   function ranking(read=true){
     if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('rank');return true;}
     const card=rankingCard();
-    const average=document.getElementById('btn-attiva-medi')?.classList.contains('selected')||document.body.classList.contains('mobile-fast-mode-average')||new URLSearchParams(location.search).get('compare_start')==='average';
+    const average=typeof modalitaCalcolo!=='undefined'?modalitaCalcolo==='media':document.getElementById('btn-attiva-medi')?.classList.contains('selected')||document.body.classList.contains('mobile-fast-mode-average');
     if(card){if(micEnabled)minimizeVoice();else setCompact(true);scrollTo(card);show(average?averageReply():{text:'Ecco la classifica sui tuoi consumi. Controlla costi e condizioni; puoi chiedere assistenza.',actions:['contatti']},read);return true;}
     const personal=!!document.querySelector('#pdf-selected-files .pdf-file-item')||document.getElementById('btn-attiva-precisi')?.classList.contains('selected')||
       (typeof LEAD_STATE!=='undefined'&&!!LEAD_STATE.pdfDocuments?.length)||(typeof PDF_PENDING_FILES!=='undefined'&&!!PDF_PENDING_FILES.length);
@@ -665,7 +723,7 @@ function boot() {
   function show(reply, read=true){
     lastText=String(reply.text||'');lastSpoken=String(reply.spoken||reply.text||'');
     // Reassure whenever Oli proposes our own energy consultant, never mislabel an external specialist.
-    if(reply.action==='contatti'||reply.actions?.includes('contatti')||['pv','internet'].includes(reply.service)){
+    if(reply.action==='contatti'||reply.consult&&['pv','internet'].includes(reply.service)){
       if(!lastText.includes(CONSULT_ASSURANCE))lastText+=' '+CONSULT_ASSURANCE;
       if(reply.action==='contatti'&&!lastSpoken.includes(CONSULT_ASSURANCE))lastSpoken+=' '+CONSULT_ASSURANCE;
     }result.textContent=lastText;links.replaceChildren();
@@ -688,8 +746,8 @@ function boot() {
     if(read)speak();
   }
   function executeReply(reply,fromVoice=false){
-    awaitingAverage=false;
     if(!reply.direct)return false;
+    awaitingAverage=false;
     if(reply.action==='offerte'){ranking();return true;}
     if(['start','contatti','pdf','foto','manuale','media','business','completa','avvia'].includes(reply.action)){
       show(reply,false);
@@ -702,20 +760,13 @@ function boot() {
   }
   show({text:welcome()},false);
   const chatKey='ol_oli_chat_v1';
-  const safeChat=t=>typeof t==='string'&&t.length>0&&t.length<=500&&!/@|https?:|www\.|\d{5,}|\b(?:iban|password|codice fiscale|otp|pod|pdr)\b/i.test(t);
-  function chatHistory(){try{const h=JSON.parse(storage.get(chatKey)||'null');return h&&Date.now()-h.time<TTL&&Array.isArray(h.turns)?h.turns.slice(-6):[];}catch{return [];}}
-  function rememberTurn(q,a){if(!safeChat(q)||!safeChat(a))return;storage.set(chatKey,JSON.stringify({time:Date.now(),turns:[...chatHistory(),{role:'user',text:q},{role:'assistant',text:a}].slice(-6)}));}
-  async function conversationAnswer(q,home){
-    const n=norm(q),local=localReply(q,home),history=chatHistory();
-    const personal=/\b(?:personalizzat[aoei]|non ho (?:la |una )?bolletta|come faccio|come posso)\b/.test(n)&&/personalizz|classific|consum|bolletta/i.test(n+' '+history.map(t=>t.text).join(' '));
-    if(!safeChat(q))return {text:'Non inserire dati personali o codici in chat.'};
-    if(local?.direct&&(!personal||explicitNavigation(n)))return local;
-    if(/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n))return local||{text:'Le conferme spettano a te.'};
-    if(!personal&&!local&&!/^(come|cosa|perche|spiega|quindi|e se|ma|in che|non ho|non capisco)\b/.test(n)&&/\b(offert[ae]|tariff[ae]|prezzo|luce|gas|fisso|variabile|fornitore)\b/.test(n))return answer(q,home);
-    const fallback=personal?{text:'Puoi caricare il PDF, fotografare la bolletta oppure inserire manualmente i consumi. Controlla i dati e avvia il confronto per vedere la tua classifica.',actions:['pdf','foto','manuale']}:local;
-    try{const response=await fetch('/api/health?oli_chat=1',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history}),signal:AbortSignal.timeout(9000)});if(response.ok){const data=await response.json();if(safeChat(data.text))return {text:data.text,actions:fallback?.actions||[]};}}catch{}
-    return fallback||answer(q,home);
+  function chatHistory(){try{const h=JSON.parse(storage.get(chatKey)||'null');return h&&Date.now()-h.time<TTL&&Array.isArray(h.turns)?h.turns.slice(-8):[];}catch{return [];}}
+  function rememberTurn(q,a){if(!conversationSafe(q)||!conversationSafe(a))return;storage.set(chatKey,JSON.stringify({time:Date.now(),turns:[...chatHistory(),{role:'user',text:q},{role:'assistant',text:a}].slice(-8)}));}
+  async function askConversation(question,history,page){
+    const response=await fetch('/api/health?oli_chat=1',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history,page}),signal:AbortSignal.timeout(9000)});
+    if(!response.ok)return null;return (await response.json()).text;
   }
+  async function conversationAnswer(q,home){return contextualReply(q,home,{history:chatHistory(),page:pageContext(),...firstVisibleOffer(),ask:askConversation});}
   async function submitQuestion(q,fromVoice=false){
     q=String(q||'').trim().slice(0,180);if(!q||legacy||!isEngaged()||busy)return;
     pendingArrival=false;const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
@@ -723,9 +774,9 @@ function boot() {
     let reply;try{reply=await conversationAnswer(q,onHome);}catch{reply={text:'Non riesco a rispondere ora. Riprova.'};}
     if(id!==requestId)return;
     busy=false;send.disabled=false;input.value='';
-    rememberTurn(q,reply.action==='offerte'?averagePending().text:reply.text);
     if(reply.filters&&lastCatalog)remember(reply.filters,lastCatalog);
     if(isEngaged()){rememberOpen(true);if(!executeReply(reply,fromVoice))show(reply);}else show(reply,false);
+    rememberTurn(q,navigating&&reply.action==='offerte'?averagePending().text:lastText||reply.text);
     syncMicUI();scheduleMic();
   }
   form.addEventListener('submit',e=>{e.preventDefault();if(e.isTrusted!==false&&speechEnabled)resumeVoiceContext(true);return submitQuestion(input.value);});
@@ -751,7 +802,7 @@ function boot() {
       return;
     }
     rememberOpen(open);
-    if(open){setCompact(false);speak(retryVoice||lastSpoken||welcome());}
+    if(open){setCompact(false);if(!currentUtterance)speak(retryVoice||lastSpoken||welcome());}
     else{pendingArrival=false;stopVoice();disableMic();}
   }
   function setGeneric(open,user=false){
@@ -796,7 +847,7 @@ function boot() {
     const panelVisible=!blocked&&isEngaged();
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
-    if(pendingArrival&&!document.hidden&&isEngaged()&&!blocked){pendingArrival=false;const intro=arrivalSpeech;arrivalSpeech='';speak(awaitingAverage?averagePending().spoken:intro||lastSpoken);}
+    if(pendingArrival&&!document.hidden&&isEngaged()&&!blocked){pendingArrival=false;const intro=arrivalSpeech;arrivalSpeech='';speak(intro||lastSpoken);}
     if(panelVisible&&(previousBlocked||(!recognition&&micTimer===null)))scheduleMic();
   }
   let queued=false;
@@ -857,7 +908,7 @@ function boot() {
     const results=document.querySelector('.fornitori-consigliati-section');
     const updateAverage=()=>{
       if(!awaitingAverage)return;
-      if(rankingCard()){awaitingAverage=false;pendingArrival=false;show(averageReply(),!currentUtterance);scheduleMic();}
+      if(rankingCard()){awaitingAverage=false;pendingArrival=false;if(!busy&&lastText===averagePending().text){const reply=averageReply();if(currentUtterance){show(reply,false);queuedRankingSpeech=reply.text;}else show(reply,true);}scheduleMic();}
       else if(document.getElementById('ol-external-average-status')&&!document.body.classList.contains('ol-landing-average-loading')){
         awaitingAverage=false;pendingArrival=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},true);scheduleMic();
       }
@@ -866,9 +917,9 @@ function boot() {
     if(awaitingAverage){updateAverage();setTimeout(updateAverage,31000);}
   }
   syncMicUI();schedule();
-  if(desiredOpen&&destination&&lastSpoken&&!['rank','start'].includes(destination)&&(awaitingAverage||!['rank-average','media'].includes(destination)))pendingArrival=true;
-  if(pendingArrival&&!blocked){pendingArrival=false;speak(lastSpoken);}
-  if(desiredOpen&&micEnabled&&!pendingArrival&&!awaitingAverage)scheduleMic();
+  if(desiredOpen&&destination&&lastSpoken&&!['rank','start'].includes(destination)&&!currentUtterance&&!retryVoice)pendingArrival=true;
+  if(pendingArrival&&!blocked&&!document.hidden&&isEngaged()){pendingArrival=false;speak(lastSpoken);}
+  if(desiredOpen&&micEnabled&&!pendingArrival)scheduleMic();
   scheduleGreeting();
 }
 if(typeof document!=='undefined'){
