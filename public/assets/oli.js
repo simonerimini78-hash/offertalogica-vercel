@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.162 — local-only controller. No API calls or personal-data storage.
+// OLI 2.0 · 0.10.163 — local-only controller. No API calls or personal-data storage.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -14,6 +14,7 @@ const contains = (hay, needle) => !!needle && (' ' + hay + ' ').includes(' ' + n
 const safeTypes = ['fisso', 'variabile'];
 const commodities = ['luce', 'gas', 'dual'];
 const actions = {
+  start: ['Apri il calcolatore','Ti porto al confronto delle offerte.'],
   pdf: ['Carica la bolletta PDF', 'Aprirai il selettore del documento. Controlla i dati letti prima del confronto.'],
   foto: ['Fotografa la bolletta', 'Aprirai la fotocamera o il selettore. Controlla i dati letti prima del confronto.'],
   media: ['Fai una stima media', 'Userai un profilo medio: non è una stima personalizzata.'],
@@ -59,7 +60,19 @@ function serviceFromPage(path) {
   if(path==='/fotovoltaico-aziende-agricole.html')return 'pv';
   return Object.keys(services).find(k=>services[k].path===path)||'';
 }
-const explicitNavigation = n => /\b(mostra(?:mi)?|fammi vedere|vedere|portami|apri|vai|voglio vedere|vorrei vedere|visualizza|visualizzare|fammi consultare)\b/.test(n);
+const explicitNavigation = n => /\b(mostra(?:mi)?|mostrarmi|fammi vedere|vedere|portami|portarmi|apri(?:mi)?|aprire|vai|andiamo|andare|accedere|accedi|visualizza|visualizzare|consultare|consulta|raggiungere|raggiungi|indirizzami|indirizzarmi|fammi consultare)\b/.test(n);
+const wantsAction=n=>explicitNavigation(n)||/\b(voglio|vorrei|desidero|carica|caricare|allega|allegare|fotografa|fotografare|scatta|inserisci|inserire|avvia|avviare|fai|fare|usa|usare|controlla|completa)\b/.test(n);
+const namedPages=[
+  [/\b(catalogo|offerte aggiornate)\b/,CATALOG,'Catalogo delle offerte aggiornate'],
+  [/\b(partner|affiliazion[ei])\b/,'/partner.html','Partner'],
+  [/\bswitcho\b/,'/switcho.html','Switcho'],
+  [/\b(tutela energia|servizio a tutele graduali|mercato tutelato)\b/,'/tutela-energia.html','Tutela energia'],
+  [/\b(sigle (?:della )?bolletta|glossario)\b/,'/sigle-bolletta-luce-gas.html','Sigle della bolletta'],
+  [/\b(allevamento avicolo|avicol[oa])\b/,'/energia-allevamento-avicolo.html','Energia per allevamenti avicoli'],
+  [/\b(costi energetici (?:per )?(?:gli )?allevamenti|energia (?:per )?(?:gli )?allevamenti)\b/,'/costi-energetici-allevamenti.html','Costi energetici degli allevamenti'],
+  [/\b(energia (?:per )?(?:le )?aziende agricole|aziende agricole)\b/,'/energia-aziende-agricole.html','Energia per aziende agricole'],
+];
+
 const personalized = n => /\b(miglior[ei]|piu conveniente|piu indicat[aoe]|piu adatt[aoe]|fa al caso mio|per me|sui miei consumi|miei risparmi|quanto risparmio|quale (?:offerta|tariffa) scegliere|quale conviene|risparmiare|convenienza|quale scegliere|piu vantaggios[aoe]|mi consigli|mi consiglieresti)\b/.test(n);
 const compareReply = (direct=false) => ({
   text:'Per sapere quale offerta ti conviene, confrontiamo i tuoi consumi reali. Carica la bolletta oppure richiedi assistenza gratuita.',
@@ -116,7 +129,7 @@ export function prepareCatalog(arera, partner, proposals, now = new Date()) {
   }
   return {rows:out, aliases};
 }
-const filler = new Set(words('cerco cerca cercami cercare vorrei voglio mostrami mostra vedere vedi trova trovare avete hai ci sono quali quale quanto costa una un uno il lo la le i gli di del della delle dei per con a al alla nel nella sul su e o ad da in che mi puoi potresti farmi sapere dimmi offerta offerte tariffa tariffe prezzo prezzi fisso fissa fisse fissi variabile variabili indicizzato indicizzata luce gas energia elettrica elettrico dual entrambe entrambi domestico privato privati azienda aziende business disponibile disponibili oggi quelle solo invece anche grazie ciao fornitore fornitori sapere fa fai ha propone proponi consigliate proponete casa abitazione residenziale mostri mostrarmi vedere visualizzare visualizza fammi fammi vedere potrebbe aiutami aiutare aiutarmi vorrei sapere indicami elenca elencami disponibili attualmente'));
+const filler = new Set(words('cerco cerca cercami cercare vorrei voglio mostrami mostra vedere vedi trova trovare avete hai ci sono quali quale quanto costa una un uno il lo la le i gli di del della delle dei per con a al alla nel nella sul su e o ad da in che mi puoi potresti farmi sapere dimmi offerta offerte tariffa tariffe prezzo prezzi fisso fissa fisse fissi variabile variabili indicizzato indicizzata luce gas energia elettrica elettrico dual entrambe entrambi domestico privato privati azienda aziende business disponibile disponibili oggi quelle solo invece anche grazie ciao fornitore fornitori sapere fa fai ha propone proponi consigliate proponete casa abitazione residenziale mostri mostrarmi vedere visualizzare visualizza fammi fammi vedere potrebbe aiutami aiutare aiutarmi vorrei sapere indicami elenca elencami disponibili attualmente apri aprimi aprire portami portarmi vai andiamo andare accedi accedere consulta consultare raggiungi raggiungere indirizzami indirizzarmi catalogo aggiornate pagina lista'));
 export function searchCatalog(question, catalog, previous = {}) {
   const q = norm(question);
   const candidates = [...catalog.aliases].flatMap(([provider, names]) => [...names].map(alias => ({provider,alias})))
@@ -141,6 +154,7 @@ export function localReply(q, onHome, page = typeof location==='undefined'?'':lo
   if (/^(ciao|salve|buongiorno|buonasera|chi sei|come ti chiami|aiuto)$/.test(n)) return {text:'Come posso aiutarti? Possiamo confrontare la bolletta o cercare un’offerta.'};
   if (/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)) return {text:'Posso guidarti. Conferme, consensi e attivazioni spettano sempre a te.'};
   if (/quanto costa (?:il )?servizio|servizio (?:e )?gratuito|si paga|devo pagare/.test(n)) return {text:'La consultazione e il confronto sono gratuiti. Puoi caricare la bolletta o chiedere assistenza.',actions:['pdf','contatti']};
+  if(explicitNavigation(n)&&/\b(calcolatore|pagina iniziale|home page|homepage|home)\b/.test(n)&&! /\b(pdf|bolletta|fotovoltaic|offert[ae]|tariff[ae]|consulent[ei])\b/.test(n))return {text:actions.start[1],action:'start',direct:true};
   const consultation=/\b(consulente|consulenza|assistenza|contattare|ricontatto|ricontattare|contattarmi)\b/.test(n);
   const serviceKey=Object.keys(services).sort((a,b)=>a==='speed'?-1:b==='speed'?1:0).find(k=>services[k].match.test(n))||'';
   const currentService=serviceFromPage(page);
@@ -155,15 +169,20 @@ export function localReply(q, onHome, page = typeof location==='undefined'?'':lo
     return {text:service.consult,actions:['contatti'],...(consultDirect?{action:'contatti',direct:true}:{})};
   }
   if(serviceKey){
-    const direct=explicitNavigation(n)||/\b(vorrei|voglio|installare|installassi|installazione|installo|volessi|avvia)\b/.test(n);
+    const direct=wantsAction(n)||/\b(installare|installassi|installazione|installo|volessi)\b/.test(n);
     const extras=['pv','internet'].includes(serviceKey)?[]:serviceKey==='speed'?[]:['pdf','contatti'];
-    const links=[{url:serviceUrl(service),label:service.label}];
+    const url=serviceKey==='pv'&&/\b(agricol[aeo]|agricoltura)\b/.test(n)?service.path+'?profilo=azienda&tipo=agricola#'+service.anchor:serviceUrl(service);
+    const links=[{url,label:service.label}];
     if(serviceKey==='speed')links.push({url:serviceUrl(services.internet),label:'Confronta i servizi internet'});
-    return {text:service.text,service:serviceKey,direct,links,actions:extras};
+    return {text:service.text,service:serviceKey,serviceTarget:url,direct,links,actions:extras};
   }
   if (/\b(classifica|ranking|offerte migliori|migliori offerte|risultati del confronto|offerte calcolate|card)\b/.test(n) && (explicitNavigation(n)||/\b(classifica|ranking|risultati del confronto|offerte calcolate|card)\b/.test(n))) return compareReply(true);
   if (personalized(n)&&!consultation) return compareReply(explicitNavigation(n)&&/\b(miglior[ei]|convenient[ei]|vantaggios[ei])\b/.test(n));
   if (consultation) return {text:'Puoi richiedere assistenza gratuita dal modulo. Decidi tu se inviare la richiesta; la risposta arriva via email.',action:'contatti',direct:consultDirect};
+  for(const [pattern,url,label] of namedPages)if(explicitNavigation(n)&&pattern.test(n)){
+    if(url===CATALOG&&words(n.replace(pattern,'')).some(w=>!filler.has(w)&&!['apri','aprire','aprimi','portami','portarmi','vai','andare','andiamo','accedi','accedere','consultare','consulta','raggiungi','raggiungere','indirizzami','indirizzarmi','catalogo','aggiornate','pagina','mostrami','mostra'].includes(w)))continue;
+    return {text:url===CATALOG?'Ti porto al catalogo. Per conoscere i tuoi risparmi, confronta la bolletta.':'Ti porto alla pagina '+label+'.',navigate:url,direct:true,actions:url===CATALOG?['pdf','contatti']:[]};
+  }
   for (const [pattern,url,label,text] of guides) if (pattern.test(n)) return {text:text+' Se vuoi verificare la convenienza sui tuoi consumi, confronta la bolletta.',links:[{url,label}],actions:guideActions(url),...(explicitNavigation(n)?{navigate:url,direct:true}:{})};
   let action = '';
   if (/\b(pdf|documento|caricare|carica|allegare|bolletta da caricare)\b/.test(n)) action='pdf';
@@ -174,7 +193,7 @@ export function localReply(q, onHome, page = typeof location==='undefined'?'':lo
   if (/\b(completa|controlla i dati)\b/.test(n)) action='completa';
   if (/\b(avvia|scopri le offerte)\b/.test(n) && !/\b(fisso|variabile|gas|luce)\b/.test(n)) action='avvia';
   if (/\b(confronta|conviene|confronto)\b/.test(n) && !/\b(offert[ae]|tariff[ae]|fisso|variabile)\b/.test(n)) return compareReply(false);
-  if (action) return {text:(!onHome?'Ti porto al calcolatore. ':'')+actions[action][1], action, direct:!['pdf','foto'].includes(action)&&explicitNavigation(n)};
+  if (action) return {text:(!onHome?'Ti porto al calcolatore. ':'')+actions[action][1], action, direct:wantsAction(n)};
   if (/\b(parlare con te|microfono|voce|ascoltarti)\b/.test(n)) return {text:'Puoi scrivermi qui. Attiva o silenzia la voce con il comando del pannello.'};
   return null;
 }
@@ -269,7 +288,7 @@ function boot() {
   if (!ENABLED || window.OLI2) return;
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.162';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.163';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -378,7 +397,7 @@ function boot() {
       r.start();listening=true;mic.textContent='Ferma microfono';mic.setAttribute('aria-pressed','true');
     }catch{stopMic();notice.textContent='Non riesco ad avviare il microfono. Puoi scrivere.';}
   }
-  const allowedPaths=new Set([CATALOG,...guides.map(g=>g[1]),...Object.values(services).map(g=>g.path),'/casa-smart.html']);
+  const allowedPaths=new Set([CATALOG,...guides.map(g=>g[1]),...namedPages.map(g=>g[1]),...Object.values(services).map(g=>g.path),'/casa-smart.html']);
   const allowedAnchors=new Map(Object.values(services).map(g=>[g.path,g.anchor]));
   function safeURL(value){
     try{
@@ -419,9 +438,11 @@ function boot() {
   let awaitingAverage=false;
   function goHome(action){
     rememberOpen(true);storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
-    storage.set('ol_guide_landing_action',action==='rank'?'media':action);
+    if(action!=='start')storage.set('ol_guide_landing_action',action==='rank'?'media':action);
     stopVoice();stopMic();
-    location.assign(HOME+(action==='rank'?'&compare_start=average':''));
+    const fast={rank:'average',media:'average',pdf:'pdf',foto:'photo',manuale:'manual'};
+    location.assign(HOME+(fast[action]?'&compare_start='+fast[action]:action==='start'?'#mobile-fast-start':''));
+
   }
   function ranking(read=true){
     if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('rank');return true;}
@@ -438,6 +459,11 @@ function boot() {
     if(!Object.prototype.hasOwnProperty.call(actions,action))return;
     rememberOpen(true);stopVoice();stopMic();
     if(action==='offerte'){ranking();return;}
+    if(action==='start'){
+      if(!onHome||document.documentElement.classList.contains('social-entry-requested'))goHome('start');
+      else{setCompact(true);scrollTo(document.getElementById('mobile-fast-start'))||scrollTo(document.getElementById('pdf-upload-panel'));show({text:actions.start[1],actions:['pdf','media','contatti']},false);}
+      return;
+    }
     if(onHome){
       if(document.documentElement.classList.contains('social-entry-requested')){goHome(action);return;}
       if(typeof window.OLI2GuidedAction==='function'){
@@ -453,7 +479,7 @@ function boot() {
       const c=['pv-quick-consult','pv-detailed-consult'].map(id=>document.getElementById(id)).find(visible);
       if(c){setCompact(true);c.click();return false;}
     }
-    return gotoPublic(serviceUrl(service),reply.consult?'consult:'+reply.service:'service:'+reply.service);
+    return gotoPublic(reply.serviceTarget||serviceUrl(service),reply.consult?'consult:'+reply.service:'service:'+reply.service);
   }
   function show(reply, read=true){
     lastText=String(reply.text||'');lastSpoken=String(reply.spoken||lastText);result.textContent=lastText;links.replaceChildren();
@@ -479,7 +505,7 @@ function boot() {
     awaitingAverage=false;
     if(!reply.direct)return false;
     if(reply.action==='offerte'){ranking();return true;}
-    if(reply.action==='contatti'||['manuale','media','business','completa','avvia'].includes(reply.action)){
+    if(['start','contatti','pdf','foto','manuale','media','business','completa','avvia'].includes(reply.action)){
       show(reply,false);dispatch(reply.action);return true;
     }
     if(reply.service){show(reply,false);if(!serviceNavigate(reply))speak();return true;}
@@ -567,7 +593,12 @@ function boot() {
       if(service&&location.pathname===service.path)show({text:kind==='consult'?service.consult:service.text,service:k,consult:kind==='consult',actions:['pv','internet'].includes(k)?[]:['pdf','contatti']},false);
     }else if(onHome&&destination==='rank'){setTimeout(()=>{if(isOpen())ranking(false);},0);}
     else if(onHome&&destination==='contatti'){setTimeout(()=>{if(isOpen()&&!document.documentElement.classList.contains('social-entry-requested'))dispatch('contatti');},0);}
-    else if(onHome&&['pdf','foto','media','manuale','business','completa','avvia'].includes(destination))show({text:actions[destination][1],action:destination},false);
+    else if(onHome&&destination==='start')dispatch('start');
+    else if(onHome&&destination==='media'){awaitingAverage=true;show(averagePending(),false);}
+    else if(onHome&&['pdf','foto','manuale','business','completa','avvia'].includes(destination)){
+      show({text:actions[destination][1],action:destination},false);
+      if(['business','completa','avvia'].includes(destination))setTimeout(()=>{if(isOpen())dispatch(destination);},0);
+    }
     else if(location.pathname===CATALOG)show({text:'Per capire quale offerta ti conviene, confrontiamo i tuoi consumi.',actions:['pdf','contatti']},false);
   }
   if(onHome){
