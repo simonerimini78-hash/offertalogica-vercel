@@ -1,0 +1,40 @@
+/* OLI 2.0 · 0.10.161 — scoped to Oli, preserving site and popup CTA styles. */
+.oli-launcher,.oli-panel,.oli-conversation {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183326;box-sizing:border-box}
+.oli-launcher,.oli-panel {position:fixed;right:max(12px,env(safe-area-inset-right));z-index:900}
+.oli-launcher {bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border:1px solid #a6c5b0;border-radius:999px;padding:5px 13px 5px 5px;background:#fff;color:#14532d;font-size:15px;font-weight:750;min-height:48px;box-shadow:0 3px 14px #132c1920;cursor:pointer}
+.oli-launcher img,.oli-header img,.oli-popup-guide img {object-fit:contain;flex:none}
+.oli-panel {bottom:calc(74px + env(safe-area-inset-bottom) + var(--oli-keyboard,0px));width:min(390px,calc(100% - 24px));max-height:calc(100vh - 90px);max-height:min(600px,calc(var(--oli-vh,100dvh) - 90px));display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #bdd4c3;border-radius:18px;box-shadow:0 12px 36px #132c1930}
+.oli-panel[hidden],.oli-blocked .oli-launcher,.oli-blocked .guided-assistant-launcher,.oli-blocked .guided-assistant-mobile-toggle {display:none!important}
+.oli-header {display:flex;gap:8px;align-items:center;padding:12px;background:#f2f8f3;border-bottom:1px solid #d8e8db}
+.oli-header div {min-width:0;flex:1}
+.oli-header p {font-size:13px;margin:2px 0;line-height:1.35}
+.oli-header button,.oli-conversation button,.oli-conversation a {font:inherit;cursor:pointer;color:#15452b;border:1px solid #a7c7b0;background:#fff;border-radius:9px;min-height:44px;padding:7px 10px;text-decoration:none;text-align:left}
+.oli-panel .oli-conversation {overflow:auto;overscroll-behavior:contain;padding:12px}
+.oli-conversation {font-size:15px;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+.oli-conversation *, .oli-panel * {box-sizing:border-box}
+.oli-conversation .oli-content {display:grid;gap:9px}
+.oli-form {display:grid;gap:6px;margin:0}
+.oli-form label {font-weight:750}
+.oli-inputline {display:flex;align-items:stretch;gap:6px}
+.oli-inputline input {flex:1;min-width:0;width:0;font:inherit;font-size:16px;border:1px solid #8ab29a;border-radius:9px;padding:10px;color:#163829;background:#fff}
+.oli-inputline button,.oli-links button,.oli-links a {background:#14532d;color:#fff;border-color:#14532d;font-weight:650}
+.oli-conversation button:disabled {opacity:.65;cursor:wait}
+.oli-result {background:#edf8ee;border-radius:12px;padding:11px;white-space:pre-line}
+.oli-links,.oli-controls,.oli-footer {display:flex;flex-wrap:wrap;gap:6px}
+.oli-links {flex-direction:column}
+.oli-controls button,.oli-footer button {font-size:13px}
+.oli-volume {display:flex;align-items:center;gap:5px;font-size:13px}
+.oli-volume input {width:70px;accent-color:#14532d}
+.oli-note {font-size:12px!important;line-height:1.4!important;color:#486154;margin:0!important}
+.oli-note:empty,.oli-links:empty {display:none}
+.oli-conversation :focus-visible,.oli-panel :focus-visible,.oli-launcher:focus-visible {outline:3px solid #2563eb;outline-offset:2px}
+.oli-conversation.oli-legacy .oli-content {display:none}
+.guided-assistant-body>.oli-conversation {border-bottom:1px solid #d8e8db;padding-bottom:10px;margin-bottom:10px}
+.guided-assistant-body>.oli-conversation>button {margin-top:8px;font-size:13px}
+#guided-assistant-panel:has(.oli-conversation) {max-height:min(700px,calc(var(--oli-vh,100dvh) - 155px));bottom:calc(146px + var(--oli-keyboard,0px))}
+.oli-popup-guide {display:flex;align-items:center;gap:8px;text-align:left;font-size:13px;line-height:1.4;margin:2px 0}
+@media(max-width:700px) {
+  .oli-panel {left:10px;right:10px;width:auto;max-height:calc(100vh - 95px);max-height:calc(var(--oli-vh,100dvh) - 95px)}
+  #guided-assistant-panel:has(.oli-conversation) {bottom:calc(82px + env(safe-area-inset-bottom) + var(--oli-keyboard,0px));max-height:calc(var(--oli-vh,100dvh) - 108px - env(safe-area-inset-bottom))}
+  .oli-controls {gap:5px}.oli-controls button {padding:6px 8px}
+}

@@ -17051,6 +17051,7 @@ function mostraRichiestaAssistenza(reason = "manual", options = {}) {
   const { force = false, success = false } = options;
   if (!force && assistenzaGiaMostrata()) return false;
   if (!success && assistenzaModalAperta()) return false;
+  if (!force && !success && ["inactivity", "exit_intent"].includes(reason) && window.OLI2?.shouldSuppressPopup()) return false;
   const backdrop = document.getElementById("assistance-rescue-backdrop");
   const title = document.getElementById("assistance-rescue-title");
   const copy = document.getElementById("assistance-rescue-copy");
@@ -17069,6 +17070,7 @@ function mostraRichiestaAssistenza(reason = "manual", options = {}) {
   successBox.querySelectorAll("button").forEach((button) => { button.disabled = !success; });
   backdrop.style.display = "flex";
   a11yApriDialog(backdrop, success ? "#assistance-rescue-success-close" : "#assistance-rescue-callback");
+  if (!success && ["inactivity", "exit_intent"].includes(reason)) window.OLI2?.popupShown();
   if (!success) trackEvent("assistance_prompt_shown", { reason });
   return true;
 }
@@ -23477,6 +23479,8 @@ if (document.readyState === "loading") {
         link.addEventListener("click", () => trackOli("oli_resource_clicked", link.getAttribute("href") || ""));
     });
     window.chiudiAssistenteGuidato = () => setOpen(false, "offers_focus");
+    // Bridge limited to the existing guided action allowlist; no new calculator logic.
+    window.OLI2GuidedAction = (action) => { if (oliActions.has(action)) handleAction(action); };
     document.querySelectorAll("[data-assistant-action]").forEach((button) => {
         button.addEventListener("click", () => handleAction(button.dataset.assistantAction));
     });
@@ -24103,6 +24107,7 @@ if (document.readyState === "loading") {
   }
 })();
 </script>
+<script type="module" src="/assets/oli.js?v=0.10.161"></script>
 </body>
 </html>
 

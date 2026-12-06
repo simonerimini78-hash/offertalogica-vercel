@@ -553,7 +553,18 @@
   function populate(){
     providers=new Map();for(const x of all)if(!providers.has(x.provider))providers.set(x.provider,x.label);
     refreshOptions();
-    const selected=key(new URLSearchParams(location.search).get('fornitore'));if(providers.has(selected))$('catalog-provider').value=selected;
+    const params=new URLSearchParams(location.search);
+    if(params.get('oli')==='1'){
+      for(const [id,param] of [['catalog-commodity','commodity'],['catalog-type','type'],['catalog-customer','customer']]){
+        const select=$(id),value=params.get(param)||'';
+        if([...select.options].some(option=>option.value===value))select.value=value;
+      }
+      const offer=params.get('offer')||'';
+      if(offer.length<=180&&all.some(row=>row.name===offer))$('catalog-search').value=offer;
+      refreshOptions();
+      $('catalog-filter-details').open=true;
+    }
+    const selected=key(params.get('fornitore'));if(providers.has(selected))$('catalog-provider').value=selected;
     $('catalog-meta').replaceChildren(h('span',`${providers.size} fornitori`),h('span',`${all.length} offerte`));
     $('catalog-source-counts').textContent=`${all.filter(x=>x.source==='arera').length} offerte ARERA · ${all.filter(x=>x.source==='partner').length} offerte Partner`;
   }
@@ -598,5 +609,6 @@
 
 <script src="/assets/seo-energy-interactions.js" defer></script>
 <script src="/assets/ol-mobile-journey.js?v=0.10.69" defer></script>
+<script type="module" src="/assets/oli.js?v=0.10.161"></script>
 </body>
 </html>

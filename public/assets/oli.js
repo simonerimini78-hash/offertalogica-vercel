@@ -1,0 +1,373 @@
+// OLI 2.0 · 0.10.161 — local-only controller. No API calls or personal-data storage.
+const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
+const CATALOG = '/offerte-luce-gas-aggiornate.html';
+const HOME = '/index.html?landing=0&from=landing';
+const SESSION = 'ol_oli_context_v2';
+const TTL = 30 * 60 * 1000;
+const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const key = value => String(value ?? '').trim().toLowerCase() === 'tate' ? 'eni' : String(value ?? '').trim().toLowerCase();
+const words = value => norm(value).split(' ').filter(Boolean);
+const contains = (hay, needle) => !!needle && (' ' + hay + ' ').includes(' ' + needle + ' ');
+const safeTypes = ['fisso', 'variabile'];
+const commodities = ['luce', 'gas', 'dual'];
+const actions = {
+  pdf: ['Carica la bolletta PDF', 'Aprirai il selettore del documento. Controlla i dati letti prima del confronto.'],
+  foto: ['Fotografa la bolletta', 'Aprirai la fotocamera o il selettore. Controlla i dati letti prima del confronto.'],
+  media: ['Fai una stima media', 'Userai un profilo medio: non è una stima personalizzata.'],
+  manuale: ['Inserisci i dati manualmente', 'Potrai inserire i dati della tua fornitura e avviare il confronto.'],
+  business: ['Percorso aziende', 'Vai alla sezione di analisi preliminare per aziende.'],
+  completa: ['Controlla i dati', 'Ti porto ai dati da controllare prima del confronto.'],
+  avvia: ['Scopri le offerte', 'Il calcolatore verifica i dati e mostra le card se il confronto è possibile.'],
+  offerte: ['Vai alle card del confronto', 'Ti porto alle card già calcolate, se presenti. Altrimenti occorre avviare il confronto.'],
+  contatti: ['Apri il modulo consulente', 'Aprirai il modulo di assistenza. Decidi tu se inviare la richiesta; la risposta arriva via email, non per telefono.'],
+};
+const guides = [
+  [/truff|telefonat|call center/, '/truffe-telefoniche-luce-gas.html', 'Come difendersi dalle chiamate sospette', 'Non comunicare codici o dati a chiamanti non verificati.'],
+  [/reclam|contestaz/, '/reclami-luce-gas.html', 'Guida ai reclami', 'Trovi il percorso per presentare un reclamo.'],
+  [/pun oggi|prezzo luce oggi/, '/pun-oggi.html', 'PUN oggi', 'Consulta gli indici e la data di aggiornamento.'],
+  [/psv oggi|prezzo gas oggi/, '/psv-gas-oggi.html', 'PSV oggi', 'Consulta gli indici e la data di aggiornamento.'],
+  [/\b(pun|psv|spread)\b/, '/pun-psv-spread-luce-gas.html', 'PUN, PSV e spread', 'PUN e PSV sono riferimenti di mercato; lo spread è una componente del prezzo.'],
+  [/quota fissa|consumi bassi/, '/quota-fissa-luce-gas-consumi-bassi.html', 'Quota fissa e consumi', 'La quota fissa pesa anche quando consumi poco.'],
+  [/fisso.*variabile|variabile.*fisso|differenza.*prezzo/, '/prezzo-fisso-o-variabile-luce-gas.html', 'Prezzo fisso o variabile', 'Il fisso stabilizza la componente prevista dal contratto; il variabile segue un indice. Non significa che la bolletta intera resti fissa.'],
+  [/cambiar(e|lo).*fornitore|cambio fornitore/, '/come-cambiare-fornitore-luce-gas.html', 'Come cambiare fornitore', 'Consulta i passaggi prima di decidere.'],
+  [/leggere.*bolletta|sigle.*bolletta|capire.*bolletta/, '/come-leggere-bolletta-luce-gas.html', 'Guida alla bolletta', 'Ti aiuto a orientarti tra consumi, prezzi e quote fisse.'],
+  [/storico|stesso periodo|simulatore/, '/simulatore-bolletta.html', 'Simulatore storico', 'Confronta bollette riferite allo stesso periodo.'],
+  [/fotovoltaic|pannelli solari/, '/fotovoltaico.html', 'Fotovoltaico', 'Consulta lo strumento dedicato.'],
+  [/pompa di calore|climatizz/, '/climatizzazione-pompa-di-calore.html', 'Climatizzazione e pompa di calore', 'Consulta lo strumento dedicato.'],
+  [/speed test|velocita internet/, '/speed-test.html', 'Speed test', 'Puoi verificare la velocità della connessione.'],
+  [/internet|fibra|telefonia/, '/internet-casa.html', 'Internet casa', 'Consulta le informazioni sui servizi internet.'],
+  [/articol|notizie|novita/, '/articoli.html', 'OffertaLogica Informa', 'Consulta guide e approfondimenti della redazione.'],
+  [/fornitori|operatori/, '/fornitori/', 'Conosci i fornitori', 'Consulta le schede dei fornitori.'],
+  [/come funziona|cos e offertalogica/, '/come-funziona.html', 'Come funziona', 'Puoi consultare le offerte senza registrarti. Per confrontarle sui tuoi consumi, usa il calcolatore.'],
+  [/privacy|consens|\botp\b|registrar|registrazione/, '/termini-condizioni.html', 'Termini e condizioni', 'Consultare le offerte non richiede contatti o consensi facoltativi. Le eventuali richieste sono sempre una tua scelta.'],
+];
+function datePart(value) {
+  const s = String(value ?? '').trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T_ ](\d{2}:\d{2}:\d{2}))?/);
+  const it = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[T_ ](\d{2}:\d{2}:\d{2}))?/);
+  return iso ? [iso[1]+'-'+iso[2]+'-'+iso[3],iso[4]] : it ? [it[3]+'-'+it[2]+'-'+it[1],it[4]] : null;
+}
+function valid(row, today, clock) {
+  const start = datePart(row.dataInizio), end = datePart(row.dataFine);
+  // Without a verified expiry do not promise availability.
+  if (!end || (row.dataInizio && !start)) return false;
+  return (!start || start[0] < today || (start[0] === today && (!start[1] || start[1] <= clock)))
+    && (end[0] > today || (end[0] === today && (!end[1] || end[1] >= clock)));
+}
+export function prepareCatalog(arera, partner, proposals, now = new Date()) {
+  const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+  const out = [], seen = new Set(), areraCodes = new Set(), aliases = new Map();
+  function add(r, source, customer, dual) {
+    if (!r || r.eligible === false || r.economicCompleteness === 'partial' || !valid(r, today, clock)) return;
+    const provider = key(r.providerKey), name = String(r.nome || '').trim(), id = String(r.codice || '').trim().toUpperCase(), commodity = dual ? 'dual' : r.commodity;
+    if (!provider || !name || !id || !commodities.includes(commodity) || !safeTypes.includes(r.tipo)) return;
+    const identity = commodity+'|'+id;
+    if (seen.has(identity)||(source==='partner'&&areraCodes.has(identity))) return;
+    seen.add(identity);
+    if(source==='arera'&&dual)for(const c of ['luce','gas']){const child=String(r[c]?.codice||r[c==='luce'?'codiceOffertaLuce':'codiceOffertaGas']||'').toUpperCase();if(child)areraCodes.add(c+'|'+child);}
+    const label = provider === 'eni' ? 'Eni Plenitude' : String(r.providerLabel || r.fornitore || provider).trim();
+    out.push({provider, label, name, id, commodity, type:r.tipo, source, customer});
+    if (!aliases.has(provider)) aliases.set(provider,new Set());
+    for (const a of [provider,label,r.fornitore]) if (norm(a)) aliases.get(provider).add(norm(a));
+  }
+  for (const [k,c,d] of [['offerte','privato',false],['offerteBusiness','business',false],['offerteDual','privato',true],['offerteDualBusiness','business',true]]) {
+    for (const row of Array.isArray(arera?.[k]) ? arera[k] : []) add(row,'arera',c,d);
+  }
+  for (const [k,c] of [['offerte','privato'],['offerteBusiness','business']]) {
+    for (const row of Array.isArray(partner?.[k]) ? partner[k] : []) add(row,'partner',c,false);
+  }
+  // Commercial proposals are not an availability source: only associate an alias through a confirmed code.
+  for (const proposal of Array.isArray(proposals?.offerte) ? proposals.offerte : []) {
+    const codes = Object.values(proposal.certificazione?.codici || {}).map(v => String(v).toUpperCase());
+    const confirmed = out.find(row => codes.includes(row.id));
+    if (confirmed && norm(proposal.provider)) aliases.get(confirmed.provider).add(norm(proposal.provider));
+  }
+  for (const [provider, names] of aliases) {
+    if (provider === 'eni') names.add('plenitude');
+    if (provider === 'eon') names.add('e on');
+    if (provider === 'octopus') names.add('octopus energy');
+  }
+  return {rows:out, aliases};
+}
+const filler = new Set(words('cerco cerca cercami cercare vorrei voglio mostrami mostra vedere vedi trova trovare avete hai ci sono quali quale quanto costa una un uno il lo la le i gli di del della delle dei per con a al alla nel nella sul su e o ad da in che mi puoi potresti farmi sapere dimmi offerta offerte tariffa tariffe prezzo prezzi fisso fissa fisse fissi variabile variabili indicizzato indicizzata luce gas energia elettrica elettrico dual entrambe entrambi domestico privato privati azienda aziende business disponibile disponibili oggi quelle solo invece anche grazie ciao fornitore fornitori sapere fa fai ha propone proponi consigliate proponete'));
+export function searchCatalog(question, catalog, previous = {}) {
+  const q = norm(question);
+  const candidates = [...catalog.aliases].flatMap(([provider, names]) => [...names].map(alias => ({provider,alias})))
+    .filter(({alias}) => contains(q,alias)).sort((a,b)=>b.alias.length-a.alias.length);
+  const provider = candidates[0]?.provider || '';
+  let rest = q;
+  if (provider) for (const {alias} of candidates.filter(x=>x.provider===provider)) rest = (' '+rest+' ').replace(' '+alias+' ',' ').trim();
+  const tokens = words(rest).filter(w=>!filler.has(w));
+  const type = /\bfiss[oaie]\b/.test(q) ? 'fisso' : /\b(variabil[ei]|indicizzat[oa])\b/.test(q) ? 'variabile' : '';
+  const commodity = /\bdual\b|\bentrambe\b/.test(q) || (/\bluce\b|\belettrica\b/.test(q) && /\bgas\b/.test(q)) ? 'dual' : /\bgas\b/.test(q) ? 'gas' : /\bluce\b|\belettrica\b/.test(q) ? 'luce' : '';
+  const customer = /\b(aziend[ae]|business)\b/.test(q) ? 'business' : /\b(privat[oi]|domestico)\b/.test(q) ? 'privato' : '';
+  const followup = !provider && !tokens.length && (type || commodity || customer) && /^(e |invece |anche |solo |quelle )/.test(q);
+  const filters = {provider:provider||(followup?previous.provider:'')||'', type:type||(followup?previous.type:'')||'', commodity:commodity||(followup?previous.commodity:'')||'', customer:customer||(followup?previous.customer:'')||''};
+  const rows = catalog.rows.filter(r => (!filters.provider || r.provider === filters.provider) && (!filters.type || r.type===filters.type)
+    && (!filters.commodity || r.commodity===filters.commodity) && (!filters.customer || r.customer===filters.customer)
+    && tokens.every(t=>contains(norm(r.name+' '+r.id),t)));
+  return {rows,filters,exactName:tokens.length>0,unknown:tokens.length>0 && !rows.length, multipleProviders:new Set(candidates.map(x=>x.provider)).size>1};
+}
+export function localReply(q, onHome) {
+  const n = norm(q);
+  if (/\b(iban|codice fiscale|password|numero di telefono|codice otp)\b/.test(n)) return {text:'Non inserire dati personali o codici in questa conversazione. Usa solo i moduli dedicati, se necessario.'};
+  if (/^(ciao|salve|buongiorno|buonasera|chi sei|come ti chiami|aiuto)$/.test(n)) return {text:'Sono Oli, la scintilla che illumina le tue scelte. Chiedimi un’offerta, come leggere la bolletta o come iniziare un confronto.'};
+  if (/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)) return {text:'Non posso inviare richieste, accettare consensi o attivare contratti al posto tuo. Posso spiegarti i passaggi.'};
+  for (const [pattern,url,label,text] of guides) if (pattern.test(n)) return {text,links:[{url,label}]};
+  let action = '';
+  if (/\b(pdf|documento|caricare|carica|allegare)\b/.test(n)) action='pdf';
+  if (/\b(foto|fotografare|fotocamera|scatta)\b/.test(n)) action='foto';
+  if (/\b(stima|media|senza bolletta)\b/.test(n)) action='media';
+  if (/\b(manuale|manualmente|inserire i dati)\b/.test(n)) action='manuale';
+  if (/\b(consulente|consulenza|assistenza|contattare|ricontatto)\b/.test(n)) action='contatti';
+  if (/\b(azienda|aziende|partita iva)\b/.test(n) && !/\b(offert[ae]|tariff[ae])\b/.test(n)) action='business';
+  if (/\b(card|risultati del confronto|offerte calcolate)\b/.test(n)) action='offerte';
+  if (/\b(completa|controlla i dati)\b/.test(n)) action='completa';
+  if (/\b(avvia|scopri le offerte)\b/.test(n) && !/\b(fisso|variabile|gas|luce)\b/.test(n)) action='avvia';
+  if (/\b(risparmio|risparmiare|confronta|conviene|convenienza|confronto)\b/.test(n) && !/\b(offert[ae]|tariff[ae]|fisso|variabile)\b/.test(n)) action ||= 'manuale';
+  if (action) return {text:(!onHome?'Ti porto al calcolatore. ':'')+actions[action][1], action};
+  return null;
+}
+const make = (tag, text, cls) => { const el=document.createElement(tag); if(text)el.textContent=text; if(cls)el.className=cls; return el; };
+const button = (label, handler) => {const b=make('button',label);b.type='button';b.addEventListener('click',handler);return b;};
+const storage = {
+  get(k) {try{return sessionStorage.getItem(k);}catch{return null;}},
+  set(k,v) {try{sessionStorage.setItem(k,v);return true;}catch{return false;}},
+  remove(k) {try{sessionStorage.removeItem(k);}catch{}}
+};
+function context() {try{const v=JSON.parse(storage.get(SESSION)||'null');return v && Date.now()-v.at<TTL && Date.now()>=v.at ? v.filters||{} : {};}catch{return {};}}
+function remember(filters,catalog) {
+  storage.set(SESSION,JSON.stringify({at:Date.now(),filters:{provider:catalog.aliases.has(filters.provider)?filters.provider:'',commodity:commodities.includes(filters.commodity)?filters.commodity:'',type:safeTypes.includes(filters.type)?filters.type:'',customer:['privato','business'].includes(filters.customer)?filters.customer:''}}));
+}
+function fetchJSON(path) {
+  const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),8000);
+  return fetch(path,{cache:'no-store',credentials:'same-origin',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).then(d=>{if(!Array.isArray(d?.offerte))throw Error('catalog');return d;}).finally(()=>clearTimeout(timer));
+}
+let lastCatalog, lastLoad=0, loading;
+async function loadCatalog() {
+  if(lastCatalog && Date.now()-lastLoad<60000)return lastCatalog;
+  if(loading)return loading;
+  loading=Promise.allSettled(['/data/offerte-arera-menu.json','/data/offerte-partner.json','/data/offerte-proposte.json'].map(fetchJSON)).then(results=>{
+    const [a,p,c]=results.map(r=>r.status==='fulfilled'?r.value:null);
+    if(!a&&!p)throw Error('catalog');
+    const data=prepareCatalog(a,p,c);
+    lastCatalog={...data,partial:!a||!p};lastLoad=Date.now();return lastCatalog;
+  }).finally(()=>{loading=null;});
+  return loading;
+}
+function catalogURL(row, filters, exactName) {
+  const p=new URLSearchParams({fornitore:row.provider,oli:'1',commodity:filters.commodity||'',type:filters.type||'',customer:filters.customer||''});
+  if(exactName)p.set('offer',row.name);
+  return CATALOG+'?'+p.toString();
+}
+// Structured local results are the seam for a future approved IA layer. Only local allowlisted actions execute.
+export async function answer(question,onHome) {
+  const local=localReply(question,onHome);
+  if(local)return local;
+  try {
+    const catalog=await loadCatalog();
+    const previous=context();
+    if(!catalog.aliases.has(previous.provider))previous.provider='';
+    if(!safeTypes.includes(previous.type))previous.type='';
+    if(!commodities.includes(previous.commodity))previous.commodity='';
+    if(!['privato','business'].includes(previous.customer))previous.customer='';
+    let query=question;
+    if(typeof location!=='undefined'&&/^\/fornitori\/[^/]+\.html$/.test(location.pathname)){
+      const slug=location.pathname.split('/').pop().replace('.html','');
+      const provider=slug==='plenitude'?'eni':slug;
+      if(catalog.aliases.has(provider)&&/\b(questo fornitore|queste offerte|qui)\b/.test(norm(query)))query=norm(query).replace(/\b(questo fornitore|queste offerte|qui)\b/g,provider);
+    }
+    const result=searchCatalog(query,catalog,previous);
+    const n=norm(query);
+    if(result.multipleProviders)return {text:'Ho riconosciuto più fornitori. Indicami un fornitore alla volta.'};
+    if(!result.rows.length || (!result.filters.provider&&!result.filters.type&&!result.filters.commodity&&!result.exactName&&!/\b(offert[ae]|tariff[ae])\b/.test(n))){
+      if(!/\b(offert[ae]|tariff[ae]|prezzo|luce|gas|fisso|variabile|cerco|cerca|fornitore)\b/.test(n)&&!result.filters.provider)
+        return {text:'Non ho una risposta verificata a questa domanda. Posso aiutarti con le offerte, la bolletta o le guide.',links:[{url:'/come-funziona.html',label:'Come funziona'}]};
+      return {text:(catalog.partial?'Una parte del catalogo non è raggiungibile. ':'')+'Non trovo offerte corrispondenti nei dati verificabili ora. Prova un altro fornitore o un altro filtro.',links:[{url:CATALOG,label:'Apri il catalogo'}]};
+    }
+    const groups=new Map();
+    for(const row of result.rows) if(!groups.has(row.provider)||result.exactName)groups.set(result.exactName?row.provider+'|'+row.name:row.provider,row);
+    const links=[...groups.values()].slice(0,4).map(row=>({url:catalogURL(row,result.filters,result.exactName),label:result.exactName?row.label+' · '+row.name:row.label+' · Vedi offerte'}));
+    const examples=[...new Set(result.rows.slice(0,3).map(r=>r.label+' – '+r.name))];
+    if(groups.size>4)links.push({url:CATALOG,label:'Apri tutto il catalogo'});
+    return {text:(catalog.partial?'Ricerca parziale: alcuni dati non sono raggiungibili. ':'')+'Ho trovato '+result.rows.length+' '+(result.rows.length===1?'offerta':'offerte')+' nel catalogo con validità verificabile. Esempi: '+examples.join('; ')+'. Apri le schede per controllare condizioni e disponibilità. Per la convenienza serve un confronto sui tuoi consumi.',links,filters:result.filters};
+  } catch {
+    return {text:'Il catalogo non è raggiungibile in questo momento. Non posso verificare le offerte. Riprova o usa il calcolatore.',links:[{url:CATALOG,label:'Apri il catalogo'}]};
+  }
+}
+function boot() {
+  if (!ENABLED || window.OLI2) return;
+  const homePanel=document.getElementById('guided-assistant-panel');
+  const onHome=!!homePanel;
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.161';document.head.append(style);
+  let panel=homePanel, launcher, close, opened=false;
+  if(!onHome){
+    launcher=button('Chiedi a Oli',()=>setGeneric(!opened));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
+    const icon=make('img');icon.src='/assets/oli-mascotte.webp';icon.alt='';icon.width=38;icon.height=38;launcher.prepend(icon);
+    panel=make('section',null,'oli-panel');panel.id='oli-panel';panel.hidden=true;panel.setAttribute('aria-label','Oli, assistente OffertaLogica');
+    const header=make('div',null,'oli-header');const avatar=icon.cloneNode();avatar.width=48;avatar.height=48;
+    const identity=make('div');identity.append(make('strong','Oli · OffertaLogica'),make('p','La scintilla che illumina le tue scelte.'));
+    close=button('Chiudi',()=>setGeneric(false));close.setAttribute('aria-label','Chiudi Oli');header.append(avatar,identity,close);panel.append(header);
+    document.body.append(launcher,panel);
+  }
+  const container=make('section',null,'oli-conversation');container.setAttribute('aria-label','Conversazione con Oli');
+  const form=make('form',null,'oli-form');
+  const label=make('label','Chiedimi qualcosa');label.htmlFor='oli-question';
+  const input=make('input');input.id='oli-question';input.type='text';input.maxLength=180;input.autocomplete='off';input.placeholder='Es. offerte Enel luce a prezzo fisso';input.setAttribute('aria-describedby','oli-privacy');
+  const inputline=make('div',null,'oli-inputline');const send=make('button','Invia');send.type='submit';inputline.append(input,send);form.append(label,inputline);
+  const privacy=make('p','Non scrivere dati personali, codici o dettagli della bolletta.','oli-note');privacy.id='oli-privacy';
+  const result=make('div',null,'oli-result');result.setAttribute('role','status');result.setAttribute('aria-live','polite');result.setAttribute('aria-atomic','true');
+  const links=make('div',null,'oli-links');
+  const controls=make('div',null,'oli-controls');
+  const notice=make('p',null,'oli-note');notice.setAttribute('role','status');
+  const recognitionClass=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  let micAllowed=true;try{if(policy?.allowsFeature)micAllowed=policy.allowsFeature('microphone');}catch{}
+  let speechEnabled=false, recognition=null, listening=false, volume=0.8, requestId=0, legacy=false, wasVisible=false;
+  const speechSupported=!!window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function';
+  const speakButton=button('Voce dispositivo: disattivata',()=>{
+    speechEnabled=!speechEnabled;speakButton.textContent=speechEnabled?'Voce dispositivo: attiva':'Voce dispositivo: disattivata';speakButton.setAttribute('aria-pressed',String(speechEnabled));
+    if(speechEnabled)speak();else stopVoice();
+  });speakButton.setAttribute('aria-pressed','false');
+  const stopButton=button('Stop voce',()=>{stopVoice();stopMic();});
+  const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
+  const slider=make('input');slider.type='range';slider.min='0';slider.max='1';slider.step='0.1';slider.value=String(volume);slider.setAttribute('aria-label','Volume voce');slider.addEventListener('input',()=>{volume=Number(slider.value);stopVoice();});
+  volumeLabel.append(slider);
+  if(speechSupported){ controls.append(speakButton,stopButton,volumeLabel); notice.textContent='La voce del dispositivo è facoltativa e varia in base al browser.'; }
+  else notice.textContent='La voce in uscita non è disponibile in questo browser.';
+  const mic=button('Microfono',()=>{if(listening){stopMic();return;} startMic();});
+  if(recognitionClass && micAllowed){
+    mic.setAttribute('aria-pressed','false');controls.append(mic);
+    privacy.textContent+=' Se usi il microfono, il browser potrebbe inviare l’audio a un servizio di trascrizione.';
+  } else {
+    const msg=make('p',!micAllowed?'Microfono non abilitato sul sito: puoi scrivere.':'Microfono non disponibile in questo browser: puoi scrivere.','oli-note');
+    form.append(msg);
+  }
+  const clear=button('Nuova conversazione',()=>{
+    requestId++;storage.remove(SESSION);input.value='';send.disabled=false;stopVoice();stopMic();show({text:welcome()},false);input.focus();
+  });
+  const footer=make('div',null,'oli-footer');footer.append(clear);
+  const mode=button('Usa la guida precedente',()=>{
+    legacy=!legacy;container.classList.toggle('oli-legacy',legacy);schedule();mode.textContent=legacy?'Torna alla conversazione':'Usa la guida precedente';
+    if(legacy){requestId++;send.disabled=false;input.value='';stopVoice();stopMic();document.querySelector('.oli-popup-guide')?.remove();}
+  });
+
+  const content=make('div',null,'oli-content');content.append(form,privacy,result,links,controls,notice,footer);
+  container.append(content);if(onHome){container.append(mode); // mode always reachable, including legacy view
+    const body=panel.querySelector('.guided-assistant-body');body.prepend(container);
+  }else panel.append(container);
+  function welcome(){
+    if(onHome)return 'Ciao! Sono Oli. Posso cercare offerte e aiutarti a scegliere come iniziare. Prova “offerte luce a prezzo fisso”.';
+    if(location.pathname===CATALOG)return 'Sono Oli. Dimmi il fornitore, luce o gas e il tipo di prezzo: ti indirizzo alle schede disponibili.';
+    if(/^\/fornitori\//.test(location.pathname))return 'Sono Oli. Posso cercare le offerte del fornitore o spiegarti come confrontarle.';
+    if(/^\/(articol|autori)/.test(location.pathname))return 'Sono Oli. Posso indirizzarti alle guide o al confronto delle offerte.';
+    return 'Ciao! Sono Oli, la scintilla che illumina le tue scelte. Posso aiutarti con questa pagina, con la bolletta o con le offerte.';
+  }
+  let lastText='';
+  function stopVoice(){if(speechSupported)try{window.speechSynthesis.cancel();}catch{}}
+  function speak(){
+    if(!speechEnabled||!speechSupported||!lastText||!isOpen()||legacy)return;
+    stopVoice();
+    try{
+      const u=new SpeechSynthesisUtterance(lastText);u.lang='it-IT';u.volume=volume;
+      const voices=window.speechSynthesis.getVoices().filter(v=>/^it(?:[-_]|$)/i.test(v.lang));
+      const italian=voices.find(v=>v.localService&&/premium|enhanced|natural|neural|avanzat|migliorat/i.test(v.name||''))||voices.find(v=>v.localService)||voices[0];
+      if(italian)u.voice=italian;
+      u.onerror=()=>{if(isOpen())notice.textContent='Se la voce non parte, riprova attivandola o leggi il testo.';};
+      window.speechSynthesis.speak(u);
+    }catch{notice.textContent='Voce non disponibile: la risposta resta leggibile.';}
+  }
+  function stopMic(){
+    if(!recognition&&!listening)return;
+    const active=recognition;recognition=null;listening=false;mic.textContent='Microfono';mic.setAttribute('aria-pressed','false');
+    if(active)try{active.abort();}catch{}
+  }
+  function startMic(){
+    if(!recognitionClass||!micAllowed||!isOpen())return;
+    stopVoice();notice.textContent='In ascolto…';
+    try{
+      const r=new recognitionClass(); recognition=r; r.lang='it-IT';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
+      r.onresult=e=>{if(recognition!==r||!isOpen())return;input.value=String(e.results?.[0]?.[0]?.transcript||'').slice(0,180);notice.textContent='Controlla il testo e premi Invia.';};
+      r.onerror=()=>{if(recognition===r)notice.textContent='Microfono non disponibile o permesso negato. Puoi scrivere.';};
+      r.onend=()=>{if(recognition===r){recognition=null;listening=false;mic.textContent='Microfono';mic.setAttribute('aria-pressed','false');if(notice.textContent==='In ascolto…')notice.textContent='Ascolto terminato. Puoi riprovare o scrivere.';}};
+      r.start();listening=true;mic.textContent='Ferma microfono';mic.setAttribute('aria-pressed','true');
+    }catch{stopMic();notice.textContent='Non riesco ad avviare il microfono. Puoi scrivere.';}
+  }
+  function dispatch(action){
+    if(!Object.prototype.hasOwnProperty.call(actions,action))return;
+    stopVoice();stopMic();
+    if(onHome){
+      // Reuse the original controller; native pickers run only on a direct button click.
+      if(typeof window.OLI2GuidedAction==='function'){window.OLI2GuidedAction(action);return;}
+      show({text:'Apri il percorso guidato qui sotto per continuare.'},false);return;
+    }
+    storage.set('ol_guide_landing_action',action);location.assign(HOME);
+  }
+  function show(reply, read=true){
+    lastText=String(reply.text||'');result.textContent=lastText;links.replaceChildren();
+    if(Object.prototype.hasOwnProperty.call(actions,reply.action||''))links.append(button(actions[reply.action][0],()=>dispatch(reply.action)));
+    for(const item of reply.links||[]){
+      const url=new URL(item.url,location.origin);
+      if(url.origin!==location.origin||![CATALOG,...guides.map(g=>g[1])].includes(url.pathname))continue;
+      const a=make('a',item.label);a.href=url.pathname+url.search;a.addEventListener('click',()=>{stopVoice();stopMic();});links.append(a);
+    }
+    if(read)speak();
+  }
+  show({text:welcome()},false);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const q=input.value.trim();if(!q||legacy||!isOpen())return;
+    const id=++requestId;stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
+    show({text:'Sto controllando…'},false);
+    const reply=await answer(q,onHome);if(id!==requestId)return;
+    send.disabled=false;input.value='';
+    if(reply.filters&&lastCatalog)remember(reply.filters,lastCatalog);
+    if(isOpen())show(reply);else show(reply,false);
+  });
+  function isOpen(){return onHome?panel.classList.contains('is-open'):opened;}
+  function setGeneric(open){
+    opened=open;panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));
+    if(open)close.focus({preventScroll:true});
+    else{stopVoice();stopMic();launcher.focus({preventScroll:true});}
+  }
+  function hideForModal(){
+    const modal=[...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(el=>el!==panel&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+    const active=document.activeElement;
+    const menuOpen=!!document.querySelector('#ol-menu-backdrop.is-open');
+    const editing=active&&!panel.contains(active)&&active.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]');
+    const blocked=modal||menuOpen||editing||document.body.classList.contains('mobile-pdf-status-visible')||document.body.classList.contains('lead-modal-visible')||document.body.classList.contains('staff-preview-open');
+    document.body.classList.toggle('oli-blocked',!legacy&&blocked);
+    if(!legacy&&blocked&&isOpen()){
+      if(onHome)window.chiudiAssistenteGuidato?.();else{opened=false;panel.hidden=true;launcher.setAttribute('aria-expanded','false');}
+    }
+    const visible=!blocked&&isOpen();
+    if(wasVisible&&!visible){stopVoice();stopMic();}
+    wasVisible=visible;
+  }
+  let queued=false;
+  const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;hideForModal();});};
+  const observers=new MutationObserver(records=>{if(records.some(r=>r.target===panel||r.target===document.body||r.target.matches?.('[aria-modal],dialog,#ol-menu-backdrop')))schedule();});
+  observers.observe(document.body,{attributes:true,subtree:true,childList:true,attributeFilter:['class','style','hidden','open','aria-hidden']});
+  document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false);}});
+  const resize=()=>{if(window.visualViewport){const v=window.visualViewport;panel.style.setProperty('--oli-vh',v.height+'px');panel.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');}};
+  window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize();
+  window.addEventListener('pagehide',()=>{stopVoice();stopMic();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stopMic();}});
+  window.OLI2=Object.freeze({
+    shouldSuppressPopup:()=>!legacy&&(isOpen()||document.body.classList.contains('mobile-pdf-status-visible')||!!document.activeElement?.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')),
+    popupShown:()=>{
+      if(legacy)return;
+      const target=document.getElementById('assistance-rescue-actions');
+      if(!target||target.querySelector('.oli-popup-guide'))return;
+      const note=make('div',null,'oli-popup-guide');
+      const img=make('img');img.src='/assets/oli-mascotte.webp';img.alt='Oli';img.width=36;img.height=36;
+      note.append(img,make('span','Oli: la consulenza apre il modulo. Se invii la richiesta, ti risponderemo via email. Puoi anche continuare senza chiedere assistenza.'));
+      target.prepend(note);
+    }
+  });
+  schedule();
+}
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+}
