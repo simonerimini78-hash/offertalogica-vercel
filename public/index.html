@@ -23433,10 +23433,10 @@ if (document.readyState === "loading") {
         }
     } catch { /* Se lo storage e' bloccato, l'utente puo' riaprire OLI normalmente. */ }
 
-    window.apriAssistenteGuidato = function apriAssistenteGuidato(customMessage = "") {
+    window.apriAssistenteGuidato = function apriAssistenteGuidato(customMessage = "", focus = true) {
         setOpen(true);
         if (customMessage) setMessage(customMessage);
-        window.setTimeout(() => close?.focus(), 30);
+        if (focus) window.setTimeout(() => close?.focus(), 30);
     };
 
     toggle.addEventListener("click", () => setOpen(!panel.classList.contains("is-open"), "desktop_toggle"));
@@ -24107,7 +24107,7 @@ if (document.readyState === "loading") {
   }
 })();
 </script>
-<script type="module" src="/assets/oli.js?v=0.10.161"></script>
+<script type="module" src="/assets/oli.js?v=0.10.162"></script>
 </body>
 </html>
 

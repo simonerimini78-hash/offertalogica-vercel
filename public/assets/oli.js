@@ -1,8 +1,11 @@
-// OLI 2.0 · 0.10.161 — local-only controller. No API calls or personal-data storage.
+// OLI 2.0 · 0.10.162 — local-only controller. No API calls or personal-data storage.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
 const SESSION = 'ol_oli_context_v2';
+const OPEN_SESSION = 'ol_oli_open_v2';
+const MUTE_SESSION = 'ol_oli_muted_v2';
+const DESTINATION_SESSION = 'ol_oli_destination_v2';
 const TTL = 30 * 60 * 1000;
 const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const key = value => String(value ?? '').trim().toLowerCase() === 'tate' ? 'eni' : String(value ?? '').trim().toLowerCase();
@@ -41,6 +44,29 @@ const guides = [
   [/come funziona|cos e offertalogica/, '/come-funziona.html', 'Come funziona', 'Puoi consultare le offerte senza registrarti. Per confrontarle sui tuoi consumi, usa il calcolatore.'],
   [/privacy|consens|\botp\b|registrar|registrazione/, '/termini-condizioni.html', 'Termini e condizioni', 'Consultare le offerte non richiede contatti o consensi facoltativi. Le eventuali richieste sono sempre una tua scelta.'],
 ];
+// Existing public services. Consultation is never fabricated or used to bypass a form's eligibility.
+const services = {
+  pv: {match:/fotovoltaic|pannell[io] solar/,path:'/fotovoltaico.html',anchor:'pv-quick-evaluation',label:'Valuta il fotovoltaico',text:'Fai una prima valutazione. Se il progetto è idoneo, puoi chiedere la verifica di un professionista.',consult:'Per la consulenza tecnica, completa la prima valutazione. Se il progetto è idoneo, troverai la richiesta di verifica gratuita.'},
+  climate: {match:/pompa di calore|climatizz|condizionat/,path:'/climatizzazione-pompa-di-calore.html',anchor:'ol-clima-tool',label:'Stima i consumi',text:'Stima i consumi dell’impianto. Per chiarire il costo dell’energia puoi chiedere assistenza sul confronto.',consult:'Per chiarimenti sulla fornitura energetica puoi chiedere assistenza OffertaLogica. La stima non è un preventivo tecnico.'},
+  internet: {match:/internet|fibra|telefonia|connettivit|\bsim\b/,path:'/internet-casa.html',anchor:'partner-internet',label:'Vedi i servizi internet',text:'Scegli il servizio e il piano. Poi puoi richiedere il ricontatto del consulente per verificare la proposta.',consult:'Scegli prima il piano che ti interessa. La sua scheda permette di richiedere il ricontatto del consulente.'},
+  speed: {match:/speed test|velocita (?:della )?connessione|velocita internet/,path:'/speed-test.html',anchor:'startButton',label:'Misura la velocità',text:'Puoi misurare la connessione con lo speed test. Se cerchi un’altra offerta, confronta i servizi internet.',consult:'Per la connettività, scegli una proposta nella pagina internet e richiedi il ricontatto del consulente.'},
+  smart: {match:/casa smart|domotica|smart home/,path:'/casa-smart.html',anchor:'selezione',label:'Vedi la selezione casa smart',text:'Esamina i prodotti e i servizi della selezione. Per il costo delle utenze, confronta la bolletta.',consult:'Per la fornitura luce e gas puoi richiedere l’assistenza OffertaLogica.'},
+  historical: {match:/simulatore|stesso periodo|confronto storico/,path:'/simulatore-bolletta.html',anchor:'risultato',label:'Simula la bolletta',text:'Carica una bolletta e confronta la stessa fornitura nello stesso periodo. Per un confronto attuale usa anche il calcolatore.',consult:'Per chiarire i risultati del confronto puoi richiedere assistenza OffertaLogica.'},
+  complaints: {match:/reclam|contestaz/,path:'/reclami-luce-gas.html',anchor:'verifica-caso',label:'Verifica il tuo caso',text:'Ricostruisci il problema con la verifica guidata. Per chiarire i costi puoi confrontare i dati della bolletta.',consult:'Puoi usare la verifica guidata del reclamo. Per il confronto energetico è disponibile l’assistenza OffertaLogica.'},
+};
+const serviceUrl = service => service.path+'#'+service.anchor;
+function serviceFromPage(path) {
+  if(path==='/fotovoltaico-aziende-agricole.html')return 'pv';
+  return Object.keys(services).find(k=>services[k].path===path)||'';
+}
+const explicitNavigation = n => /\b(mostra(?:mi)?|fammi vedere|vedere|portami|apri|vai|voglio vedere|vorrei vedere|visualizza|visualizzare|fammi consultare)\b/.test(n);
+const personalized = n => /\b(miglior[ei]|piu conveniente|piu indicat[aoe]|piu adatt[aoe]|fa al caso mio|per me|sui miei consumi|miei risparmi|quanto risparmio|quale (?:offerta|tariffa) scegliere|quale conviene|risparmiare|convenienza|quale scegliere|piu vantaggios[aoe]|mi consigli|mi consiglieresti)\b/.test(n);
+const compareReply = (direct=false) => ({
+  text:'Per sapere quale offerta ti conviene, confrontiamo i tuoi consumi reali. Carica la bolletta oppure richiedi assistenza gratuita.',
+  spoken:'Confrontiamo i tuoi consumi reali. Carica la bolletta o chiedi assistenza gratuita.',
+  actions:['pdf','media','contatti'], ...(direct?{action:'offerte',direct:true}:{}),
+});
+const guideActions=url=>url==='/termini-condizioni.html'?[]:['pdf','contatti'];
 function datePart(value) {
   const s = String(value ?? '').trim();
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T_ ](\d{2}:\d{2}:\d{2}))?/);
@@ -90,7 +116,7 @@ export function prepareCatalog(arera, partner, proposals, now = new Date()) {
   }
   return {rows:out, aliases};
 }
-const filler = new Set(words('cerco cerca cercami cercare vorrei voglio mostrami mostra vedere vedi trova trovare avete hai ci sono quali quale quanto costa una un uno il lo la le i gli di del della delle dei per con a al alla nel nella sul su e o ad da in che mi puoi potresti farmi sapere dimmi offerta offerte tariffa tariffe prezzo prezzi fisso fissa fisse fissi variabile variabili indicizzato indicizzata luce gas energia elettrica elettrico dual entrambe entrambi domestico privato privati azienda aziende business disponibile disponibili oggi quelle solo invece anche grazie ciao fornitore fornitori sapere fa fai ha propone proponi consigliate proponete'));
+const filler = new Set(words('cerco cerca cercami cercare vorrei voglio mostrami mostra vedere vedi trova trovare avete hai ci sono quali quale quanto costa una un uno il lo la le i gli di del della delle dei per con a al alla nel nella sul su e o ad da in che mi puoi potresti farmi sapere dimmi offerta offerte tariffa tariffe prezzo prezzi fisso fissa fisse fissi variabile variabili indicizzato indicizzata luce gas energia elettrica elettrico dual entrambe entrambi domestico privato privati azienda aziende business disponibile disponibili oggi quelle solo invece anche grazie ciao fornitore fornitori sapere fa fai ha propone proponi consigliate proponete casa abitazione residenziale mostri mostrarmi vedere visualizzare visualizza fammi fammi vedere potrebbe aiutami aiutare aiutarmi vorrei sapere indicami elenca elencami disponibili attualmente'));
 export function searchCatalog(question, catalog, previous = {}) {
   const q = norm(question);
   const candidates = [...catalog.aliases].flatMap(([provider, names]) => [...names].map(alias => ({provider,alias})))
@@ -101,7 +127,7 @@ export function searchCatalog(question, catalog, previous = {}) {
   const tokens = words(rest).filter(w=>!filler.has(w));
   const type = /\bfiss[oaie]\b/.test(q) ? 'fisso' : /\b(variabil[ei]|indicizzat[oa])\b/.test(q) ? 'variabile' : '';
   const commodity = /\bdual\b|\bentrambe\b/.test(q) || (/\bluce\b|\belettrica\b/.test(q) && /\bgas\b/.test(q)) ? 'dual' : /\bgas\b/.test(q) ? 'gas' : /\bluce\b|\belettrica\b/.test(q) ? 'luce' : '';
-  const customer = /\b(aziend[ae]|business)\b/.test(q) ? 'business' : /\b(privat[oi]|domestico)\b/.test(q) ? 'privato' : '';
+  const customer = /\b(aziend[ae]|business)\b/.test(q) ? 'business' : /\b(privat[oi]|domestic[oa]|casa|abitazione|residenziale)\b/.test(q) ? 'privato' : '';
   const followup = !provider && !tokens.length && (type || commodity || customer) && /^(e |invece |anche |solo |quelle )/.test(q);
   const filters = {provider:provider||(followup?previous.provider:'')||'', type:type||(followup?previous.type:'')||'', commodity:commodity||(followup?previous.commodity:'')||'', customer:customer||(followup?previous.customer:'')||''};
   const rows = catalog.rows.filter(r => (!filters.provider || r.provider === filters.provider) && (!filters.type || r.type===filters.type)
@@ -109,24 +135,47 @@ export function searchCatalog(question, catalog, previous = {}) {
     && tokens.every(t=>contains(norm(r.name+' '+r.id),t)));
   return {rows,filters,exactName:tokens.length>0,unknown:tokens.length>0 && !rows.length, multipleProviders:new Set(candidates.map(x=>x.provider)).size>1};
 }
-export function localReply(q, onHome) {
+export function localReply(q, onHome, page = typeof location==='undefined'?'':location.pathname) {
   const n = norm(q);
-  if (/\b(iban|codice fiscale|password|numero di telefono|codice otp)\b/.test(n)) return {text:'Non inserire dati personali o codici in questa conversazione. Usa solo i moduli dedicati, se necessario.'};
-  if (/^(ciao|salve|buongiorno|buonasera|chi sei|come ti chiami|aiuto)$/.test(n)) return {text:'Sono Oli, la scintilla che illumina le tue scelte. Chiedimi un’offerta, come leggere la bolletta o come iniziare un confronto.'};
-  if (/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)) return {text:'Non posso inviare richieste, accettare consensi o attivare contratti al posto tuo. Posso spiegarti i passaggi.'};
-  for (const [pattern,url,label,text] of guides) if (pattern.test(n)) return {text,links:[{url,label}]};
+  if (/\b(iban|codice fiscale|password|numero di telefono|codice otp)\b/.test(n)) return {text:'Non inserire dati personali o codici. Usa solo i moduli dedicati, se necessario.'};
+  if (/^(ciao|salve|buongiorno|buonasera|chi sei|come ti chiami|aiuto)$/.test(n)) return {text:'Come posso aiutarti? Possiamo confrontare la bolletta o cercare un’offerta.'};
+  if (/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)) return {text:'Posso guidarti. Conferme, consensi e attivazioni spettano sempre a te.'};
+  if (/quanto costa (?:il )?servizio|servizio (?:e )?gratuito|si paga|devo pagare/.test(n)) return {text:'La consultazione e il confronto sono gratuiti. Puoi caricare la bolletta o chiedere assistenza.',actions:['pdf','contatti']};
+  const consultation=/\b(consulente|consulenza|assistenza|contattare|ricontatto|ricontattare|contattarmi)\b/.test(n);
+  const serviceKey=Object.keys(services).sort((a,b)=>a==='speed'?-1:b==='speed'?1:0).find(k=>services[k].match.test(n))||'';
+  const currentService=serviceFromPage(page);
+  const service=services[serviceKey||currentService];
+  const consultDirect=consultation&&/\b(voglio|vorrei|desidero|chiedi|chiedere|richiedi|richiedere|apri|parlare|parla|contattare|contattarmi|ricontattare|ricontatto)\b/.test(n);
+  if(consultation&&service){
+    const k=serviceKey||currentService;
+    if(k==='pv'||k==='internet'||k==='speed'){
+      const target=k==='speed'?'internet':k;
+      return {text:service.consult,service:target,consult:true,direct:consultDirect,links:[{url:serviceUrl(services[target]),label:services[target].label}]};
+    }
+    return {text:service.consult,actions:['contatti'],...(consultDirect?{action:'contatti',direct:true}:{})};
+  }
+  if(serviceKey){
+    const direct=explicitNavigation(n)||/\b(vorrei|voglio|installare|installassi|installazione|installo|volessi|avvia)\b/.test(n);
+    const extras=['pv','internet'].includes(serviceKey)?[]:serviceKey==='speed'?[]:['pdf','contatti'];
+    const links=[{url:serviceUrl(service),label:service.label}];
+    if(serviceKey==='speed')links.push({url:serviceUrl(services.internet),label:'Confronta i servizi internet'});
+    return {text:service.text,service:serviceKey,direct,links,actions:extras};
+  }
+  if (/\b(classifica|ranking|offerte migliori|migliori offerte|risultati del confronto|offerte calcolate|card)\b/.test(n) && (explicitNavigation(n)||/\b(classifica|ranking|risultati del confronto|offerte calcolate|card)\b/.test(n))) return compareReply(true);
+  if (personalized(n)&&!consultation) return compareReply(explicitNavigation(n)&&/\b(miglior[ei]|convenient[ei]|vantaggios[ei])\b/.test(n));
+  if (consultation) return {text:'Puoi richiedere assistenza gratuita dal modulo. Decidi tu se inviare la richiesta; la risposta arriva via email.',action:'contatti',direct:consultDirect};
+  for (const [pattern,url,label,text] of guides) if (pattern.test(n)) return {text:text+' Se vuoi verificare la convenienza sui tuoi consumi, confronta la bolletta.',links:[{url,label}],actions:guideActions(url),...(explicitNavigation(n)?{navigate:url,direct:true}:{})};
   let action = '';
-  if (/\b(pdf|documento|caricare|carica|allegare)\b/.test(n)) action='pdf';
+  if (/\b(pdf|documento|caricare|carica|allegare|bolletta da caricare)\b/.test(n)) action='pdf';
   if (/\b(foto|fotografare|fotocamera|scatta)\b/.test(n)) action='foto';
-  if (/\b(stima|media|senza bolletta)\b/.test(n)) action='media';
+  if (/\b(stima|media|senza (?:la |una )?bolletta|non ho (?:la |una )?bolletta)\b/.test(n)) action='media';
   if (/\b(manuale|manualmente|inserire i dati)\b/.test(n)) action='manuale';
-  if (/\b(consulente|consulenza|assistenza|contattare|ricontatto)\b/.test(n)) action='contatti';
-  if (/\b(azienda|aziende|partita iva)\b/.test(n) && !/\b(offert[ae]|tariff[ae])\b/.test(n)) action='business';
-  if (/\b(card|risultati del confronto|offerte calcolate)\b/.test(n)) action='offerte';
+  if (/\b(azienda|aziende|partita iva|agricol[aoe]|allevamento)\b/.test(n) && !/\b(offert[ae]|tariff[ae])\b/.test(n)) action='business';
   if (/\b(completa|controlla i dati)\b/.test(n)) action='completa';
   if (/\b(avvia|scopri le offerte)\b/.test(n) && !/\b(fisso|variabile|gas|luce)\b/.test(n)) action='avvia';
-  if (/\b(risparmio|risparmiare|confronta|conviene|convenienza|confronto)\b/.test(n) && !/\b(offert[ae]|tariff[ae]|fisso|variabile)\b/.test(n)) action ||= 'manuale';
-  if (action) return {text:(!onHome?'Ti porto al calcolatore. ':'')+actions[action][1], action};
+  if (/\b(confronta|conviene|confronto)\b/.test(n) && !/\b(offert[ae]|tariff[ae]|fisso|variabile)\b/.test(n)) return compareReply(false);
+  if (action) return {text:(!onHome?'Ti porto al calcolatore. ':'')+actions[action][1], action, direct:!['pdf','foto'].includes(action)&&explicitNavigation(n)};
+  if (/\b(parlare con te|microfono|voce|ascoltarti)\b/.test(n)) return {text:'Puoi scrivermi qui. Attiva o silenzia la voce con il comando del pannello.'};
   return null;
 }
 const make = (tag, text, cls) => { const el=document.createElement(tag); if(text)el.textContent=text; if(cls)el.className=cls; return el; };
@@ -183,32 +232,52 @@ export async function answer(question,onHome) {
     if(result.multipleProviders)return {text:'Ho riconosciuto più fornitori. Indicami un fornitore alla volta.'};
     if(!result.rows.length || (!result.filters.provider&&!result.filters.type&&!result.filters.commodity&&!result.exactName&&!/\b(offert[ae]|tariff[ae])\b/.test(n))){
       if(!/\b(offert[ae]|tariff[ae]|prezzo|luce|gas|fisso|variabile|cerco|cerca|fornitore)\b/.test(n)&&!result.filters.provider)
-        return {text:'Non ho una risposta verificata a questa domanda. Posso aiutarti con le offerte, la bolletta o le guide.',links:[{url:'/come-funziona.html',label:'Come funziona'}]};
-      return {text:(catalog.partial?'Una parte del catalogo non è raggiungibile. ':'')+'Non trovo offerte corrispondenti nei dati verificabili ora. Prova un altro fornitore o un altro filtro.',links:[{url:CATALOG,label:'Apri il catalogo'}]};
+        return {text:'Non ho una risposta verificata a questa domanda. Posso aiutarti con le offerte, la bolletta o le guide.',links:[{url:'/come-funziona.html',label:'Come funziona'}],actions:['pdf','contatti']};
+      return {text:(catalog.partial?'Una parte del catalogo non è raggiungibile. ':'')+'Non trovo una corrispondenza esatta. Possiamo comunque confrontare la tua bolletta o chiedere assistenza.',links:[{url:CATALOG,label:'Apri il catalogo'}],actions:['pdf','contatti']};
     }
     const groups=new Map();
     for(const row of result.rows) if(!groups.has(row.provider)||result.exactName)groups.set(result.exactName?row.provider+'|'+row.name:row.provider,row);
     const links=[...groups.values()].slice(0,4).map(row=>({url:catalogURL(row,result.filters,result.exactName),label:result.exactName?row.label+' · '+row.name:row.label+' · Vedi offerte'}));
     const examples=[...new Set(result.rows.slice(0,3).map(r=>r.label+' – '+r.name))];
     if(groups.size>4)links.push({url:CATALOG,label:'Apri tutto il catalogo'});
-    return {text:(catalog.partial?'Ricerca parziale: alcuni dati non sono raggiungibili. ':'')+'Ho trovato '+result.rows.length+' '+(result.rows.length===1?'offerta':'offerte')+' nel catalogo con validità verificabile. Esempi: '+examples.join('; ')+'. Apri le schede per controllare condizioni e disponibilità. Per la convenienza serve un confronto sui tuoi consumi.',links,filters:result.filters};
+    const count='Ho trovato '+result.rows.length+' '+(result.rows.length===1?'offerta':'offerte')+' con validità verificabile.';
+    const next='Per capire quanto puoi risparmiare davvero, confrontiamo i tuoi consumi: carica la bolletta o chiedi assistenza.';
+    const direct=explicitNavigation(n);
+    let navigate='';
+    if(direct&&result.filters.provider&&(!result.exactName||groups.size===1))navigate=links[0]?.url||'';
+    else if(direct&&!result.exactName)navigate=CATALOG+'?'+new URLSearchParams({oli:'1',commodity:result.filters.commodity||'',type:result.filters.type||'',customer:result.filters.customer||''}).toString();
+    return {text:(catalog.partial?'Ricerca parziale. ':'')+count+' '+next+' Esempi: '+examples.join('; ')+'.',spoken:(catalog.partial?'Ricerca parziale. ':'')+count+' '+next,links,actions:['pdf','media','contatti'],filters:result.filters,...(navigate?{navigate,direct:true}:{})};
   } catch {
-    return {text:'Il catalogo non è raggiungibile in questo momento. Non posso verificare le offerte. Riprova o usa il calcolatore.',links:[{url:CATALOG,label:'Apri il catalogo'}]};
+    return {text:'Il catalogo non è raggiungibile ora. Riprova oppure chiedi assistenza.',links:[{url:CATALOG,label:'Apri il catalogo'}],actions:['pdf','contatti']};
   }
+}
+export function speechChunks(text,limit=100) {
+  const parts=String(text||'').trim().split(/([.!?;]+)\s+/);
+  const chunks=[];
+  for(let i=0;i<parts.length;i+=2){
+    let phrase=(parts[i]+(parts[i+1]||'')).trim();
+    while(phrase.length>limit){
+      let cut=phrase.lastIndexOf(' ',limit);
+      if(cut<1)cut=limit;
+      chunks.push(phrase.slice(0,cut).trim());phrase=phrase.slice(cut).trim();
+    }
+    if(phrase)chunks.push(phrase);
+  }
+  return chunks;
 }
 function boot() {
   if (!ENABLED || window.OLI2) return;
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.161';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.162';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
-    launcher=button('Chiedi a Oli',()=>setGeneric(!opened));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
+    launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
     const icon=make('img');icon.src='/assets/oli-mascotte.webp';icon.alt='';icon.width=38;icon.height=38;launcher.prepend(icon);
     panel=make('section',null,'oli-panel');panel.id='oli-panel';panel.hidden=true;panel.setAttribute('aria-label','Oli, assistente OffertaLogica');
     const header=make('div',null,'oli-header');const avatar=icon.cloneNode();avatar.width=48;avatar.height=48;
-    const identity=make('div');identity.append(make('strong','Oli · OffertaLogica'),make('p','La scintilla che illumina le tue scelte.'));
-    close=button('Chiudi',()=>setGeneric(false));close.setAttribute('aria-label','Chiudi Oli');header.append(avatar,identity,close);panel.append(header);
+    const identity=make('div');identity.append(make('strong','Oli · OffertaLogica'),make('p','Assistenza e confronto'));
+    close=button('Chiudi',()=>setGeneric(false,true));close.setAttribute('aria-label','Chiudi Oli');header.append(avatar,identity,close);panel.append(header);
     document.body.append(launcher,panel);
   }
   const container=make('section',null,'oli-conversation');container.setAttribute('aria-label','Conversazione con Oli');
@@ -224,17 +293,19 @@ function boot() {
   const recognitionClass=window.SpeechRecognition||window.webkitSpeechRecognition;
   const policy=document.permissionsPolicy||document.featurePolicy;
   let micAllowed=true;try{if(policy?.allowsFeature)micAllowed=policy.allowsFeature('microphone');}catch{}
-  let speechEnabled=false, recognition=null, listening=false, volume=0.8, requestId=0, legacy=false, wasVisible=false;
+  let speechEnabled=storage.get(MUTE_SESSION)!=='1', recognition=null, listening=false, volume=0.8, requestId=0, legacy=false, wasVisible=false;
+  let desiredOpen=Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL, suspended=false, speechEpoch=0, currentUtterance=null;
   const speechSupported=!!window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function';
-  const speakButton=button('Voce dispositivo: disattivata',()=>{
-    speechEnabled=!speechEnabled;speakButton.textContent=speechEnabled?'Voce dispositivo: attiva':'Voce dispositivo: disattivata';speakButton.setAttribute('aria-pressed',String(speechEnabled));
+  const speakButton=button(speechEnabled?'Silenzia voce':'Attiva voce',()=>{
+    speechEnabled=!speechEnabled;storage.set(MUTE_SESSION,speechEnabled?'0':'1');
+    speakButton.textContent=speechEnabled?'Silenzia voce':'Attiva voce';speakButton.setAttribute('aria-pressed',String(speechEnabled));
     if(speechEnabled)speak();else stopVoice();
-  });speakButton.setAttribute('aria-pressed','false');
+  });speakButton.setAttribute('aria-pressed',String(speechEnabled));
   const stopButton=button('Stop voce',()=>{stopVoice();stopMic();});
   const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
   const slider=make('input');slider.type='range';slider.min='0';slider.max='1';slider.step='0.1';slider.value=String(volume);slider.setAttribute('aria-label','Volume voce');slider.addEventListener('input',()=>{volume=Number(slider.value);stopVoice();});
   volumeLabel.append(slider);
-  if(speechSupported){ controls.append(speakButton,stopButton,volumeLabel); notice.textContent='La voce del dispositivo è facoltativa e varia in base al browser.'; }
+  if(speechSupported){ controls.append(speakButton,stopButton,volumeLabel); notice.textContent='Voce del dispositivo: la qualità varia in base al browser.'; }
   else notice.textContent='La voce in uscita non è disponibile in questo browser.';
   const mic=button('Microfono',()=>{if(listening){stopMic();return;} startMic();});
   if(recognitionClass && micAllowed){
@@ -250,33 +321,46 @@ function boot() {
   const footer=make('div',null,'oli-footer');footer.append(clear);
   const mode=button('Usa la guida precedente',()=>{
     legacy=!legacy;container.classList.toggle('oli-legacy',legacy);schedule();mode.textContent=legacy?'Torna alla conversazione':'Usa la guida precedente';
-    if(legacy){requestId++;send.disabled=false;input.value='';stopVoice();stopMic();document.querySelector('.oli-popup-guide')?.remove();}
+    if(legacy){rememberOpen(false);requestId++;send.disabled=false;input.value='';stopVoice();stopMic();document.querySelector('.oli-popup-guide')?.remove();}
   });
 
-  const content=make('div',null,'oli-content');content.append(form,privacy,result,links,controls,notice,footer);
+  const compactButton=button('Riduci',()=>setCompact(!panel.classList.contains('oli-compact')));
+  controls.prepend(compactButton);
+  const content=make('div',null,'oli-content');content.append(controls,result,form,links,privacy,notice,footer);
   container.append(content);if(onHome){container.append(mode); // mode always reachable, including legacy view
     const body=panel.querySelector('.guided-assistant-body');body.prepend(container);
   }else panel.append(container);
-  function welcome(){
-    if(onHome)return 'Ciao! Sono Oli. Posso cercare offerte e aiutarti a scegliere come iniziare. Prova “offerte luce a prezzo fisso”.';
-    if(location.pathname===CATALOG)return 'Sono Oli. Dimmi il fornitore, luce o gas e il tipo di prezzo: ti indirizzo alle schede disponibili.';
-    if(/^\/fornitori\//.test(location.pathname))return 'Sono Oli. Posso cercare le offerte del fornitore o spiegarti come confrontarle.';
-    if(/^\/(articol|autori)/.test(location.pathname))return 'Sono Oli. Posso indirizzarti alle guide o al confronto delle offerte.';
-    return 'Ciao! Sono Oli, la scintilla che illumina le tue scelte. Posso aiutarti con questa pagina, con la bolletta o con le offerte.';
+  function welcome(){return 'Come posso aiutarti?';}
+  let lastText='', lastSpoken='';
+  function setCompact(value){
+    panel.classList.toggle('oli-compact',value);
+    compactButton.textContent=value?'Espandi':'Riduci';
   }
-  let lastText='';
-  function stopVoice(){if(speechSupported)try{window.speechSynthesis.cancel();}catch{}}
-  function speak(){
-    if(!speechEnabled||!speechSupported||!lastText||!isOpen()||legacy)return;
+  function rememberOpen(value){
+    desiredOpen=value;
+    if(value)storage.set(OPEN_SESSION,String(Date.now()));else storage.remove(OPEN_SESSION);
+  }
+  function stopVoice(){
+    speechEpoch++;currentUtterance=null;
+    if(speechSupported)try{window.speechSynthesis.cancel();}catch{}
+  }
+  function speak(text=lastSpoken){
+    if(!speechEnabled||!speechSupported||!text||!isOpen()||legacy)return;
     stopVoice();
-    try{
-      const u=new SpeechSynthesisUtterance(lastText);u.lang='it-IT';u.volume=volume;
-      const voices=window.speechSynthesis.getVoices().filter(v=>/^it(?:[-_]|$)/i.test(v.lang));
-      const italian=voices.find(v=>v.localService&&/premium|enhanced|natural|neural|avanzat|migliorat/i.test(v.name||''))||voices.find(v=>v.localService)||voices[0];
-      if(italian)u.voice=italian;
-      u.onerror=()=>{if(isOpen())notice.textContent='Se la voce non parte, riprova attivandola o leggi il testo.';};
-      window.speechSynthesis.speak(u);
-    }catch{notice.textContent='Voce non disponibile: la risposta resta leggibile.';}
+    const epoch=speechEpoch, chunks=speechChunks(text);
+    let voices=[];try{voices=window.speechSynthesis.getVoices().filter(v=>/^it(?:[-_]|$)/i.test(v.lang));}catch{}
+    const italian=voices.find(v=>v.localService&&/premium|enhanced|natural|neural|avanzat|migliorat/i.test(v.name||''))||voices.find(v=>v.localService)||voices[0];
+    function next(){
+      if(epoch!==speechEpoch||!speechEnabled||!isOpen()||legacy||!chunks.length){currentUtterance=null;return;}
+      try{
+        const u=new SpeechSynthesisUtterance(chunks.shift());currentUtterance=u;u.lang='it-IT';u.volume=volume;u.rate=0.96;
+        if(italian)u.voice=italian;
+        u.onend=()=>{if(epoch===speechEpoch)next();};
+        u.onerror=e=>{if(epoch===speechEpoch&&isOpen()&&!['canceled','interrupted'].includes(e?.error)){notice.textContent='Voce interrotta. Puoi riattivarla o leggere la risposta.';currentUtterance=null;}};
+        window.speechSynthesis.speak(u);
+      }catch{notice.textContent='Voce non disponibile: la risposta resta leggibile.';currentUtterance=null;}
+    }
+    next();
   }
   function stopMic(){
     if(!recognition&&!listening)return;
@@ -294,25 +378,113 @@ function boot() {
       r.start();listening=true;mic.textContent='Ferma microfono';mic.setAttribute('aria-pressed','true');
     }catch{stopMic();notice.textContent='Non riesco ad avviare il microfono. Puoi scrivere.';}
   }
+  const allowedPaths=new Set([CATALOG,...guides.map(g=>g[1]),...Object.values(services).map(g=>g.path),'/casa-smart.html']);
+  const allowedAnchors=new Map(Object.values(services).map(g=>[g.path,g.anchor]));
+  function safeURL(value){
+    try{
+      const u=new URL(value,location.origin);
+      if(u.origin!==location.origin||!allowedPaths.has(u.pathname))return null;
+      if(u.hash&&u.hash!=='#'+allowedAnchors.get(u.pathname))return null;
+      return u;
+    }catch{return null;}
+  }
+  function visible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';}
+  function scrollTo(el){if(visible(el)){el.scrollIntoView?.({behavior:'smooth',block:'start'});return true;}return false;}
+  function gotoPublic(value,destination=''){
+    const url=safeURL(value);if(!url)return false;
+    rememberOpen(true);setCompact(true);
+    if(url.pathname===location.pathname&&url.search===location.search){
+      const id=url.hash?.slice(1);
+      if(id)scrollTo(document.getElementById(id));
+      else if(url.pathname===CATALOG)scrollTo(document.getElementById('catalog-view-title'))||scrollTo(document.getElementById('catalog-filter-details'));
+      return false;
+    }
+    if(destination)storage.set(DESTINATION_SESSION,destination);
+    stopVoice();stopMic();location.assign(url.pathname+url.search+url.hash);return true;
+  }
+  function rankingCard(){
+    const section=document.querySelector('.fornitori-consigliati-section');
+    if(!section||section.style.display!=='block'||!visible(section))return null;
+    for(const id of ['offerte-ranking-group','offerta-selezionata-group']){
+      const group=document.getElementById(id);
+      if(visible(group)){
+        const card=[...group.querySelectorAll('.offer-group-cards .partner-vertical-card')].find(visible);
+        if(card)return card;
+      }
+    }
+    return null;
+  }
+  const averageReply=()=>({text:'Ecco la classifica basata sui consumi medi ARERA. Per una classifica personalizzata e il tuo risparmio reale, carica la bolletta o chiedi assistenza gratuita.',spoken:'Ecco la classifica sui consumi medi ARERA. Carica la bolletta per conoscere il tuo risparmio reale.',actions:['pdf','contatti']});
+  const averagePending=()=>({text:'Sto aprendo la classifica sui consumi medi ARERA. Per personalizzarla, carica la bolletta o chiedi assistenza.',actions:['pdf','contatti']});
+  let awaitingAverage=false;
+  function goHome(action){
+    rememberOpen(true);storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
+    storage.set('ol_guide_landing_action',action==='rank'?'media':action);
+    stopVoice();stopMic();
+    location.assign(HOME+(action==='rank'?'&compare_start=average':''));
+  }
+  function ranking(read=true){
+    if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('rank');return true;}
+    const card=rankingCard();
+    const average=document.getElementById('btn-attiva-medi')?.classList.contains('selected')||document.body.classList.contains('mobile-fast-mode-average')||new URLSearchParams(location.search).get('compare_start')==='average';
+    if(card){setCompact(true);scrollTo(card);show(average?averageReply():{text:'Ecco la classifica sui tuoi consumi. Controlla costi e condizioni; puoi chiedere assistenza.',actions:['contatti']},read);return true;}
+    const personal=!!document.querySelector('#pdf-selected-files .pdf-file-item')||document.getElementById('btn-attiva-precisi')?.classList.contains('selected')||
+      (typeof LEAD_STATE!=='undefined'&&!!LEAD_STATE.pdfDocuments?.length)||(typeof PDF_PENDING_FILES!=='undefined'&&!!PDF_PENDING_FILES.length);
+    if(personal){setCompact(true);show({text:'Hai già iniziato a inserire i tuoi dati. Completali e avvia il confronto per vedere la tua classifica.',actions:['completa','avvia','contatti']},read);return true;}
+    if(average&&document.body.classList.contains('ol-landing-average-loading')){awaitingAverage=true;show(averagePending(),read);return true;}
+    goHome('rank');return true;
+  }
   function dispatch(action){
     if(!Object.prototype.hasOwnProperty.call(actions,action))return;
-    stopVoice();stopMic();
+    rememberOpen(true);stopVoice();stopMic();
+    if(action==='offerte'){ranking();return;}
     if(onHome){
-      // Reuse the original controller; native pickers run only on a direct button click.
-      if(typeof window.OLI2GuidedAction==='function'){window.OLI2GuidedAction(action);return;}
-      show({text:'Apri il percorso guidato qui sotto per continuare.'},false);return;
+      if(document.documentElement.classList.contains('social-entry-requested')){goHome(action);return;}
+      if(typeof window.OLI2GuidedAction==='function'){
+        setCompact(true);window.OLI2GuidedAction(action);schedule();return;
+      }
+      show({text:'Usa il percorso guidato per continuare.'},false);return;
     }
-    storage.set('ol_guide_landing_action',action);location.assign(HOME);
+    goHome(action);
+  }
+  function serviceNavigate(reply){
+    const service=services[reply.service];if(!service)return false;
+    if(reply.consult&&reply.service==='pv'&&location.pathname===service.path){
+      const c=['pv-quick-consult','pv-detailed-consult'].map(id=>document.getElementById(id)).find(visible);
+      if(c){setCompact(true);c.click();return false;}
+    }
+    return gotoPublic(serviceUrl(service),reply.consult?'consult:'+reply.service:'service:'+reply.service);
   }
   function show(reply, read=true){
-    lastText=String(reply.text||'');result.textContent=lastText;links.replaceChildren();
-    if(Object.prototype.hasOwnProperty.call(actions,reply.action||''))links.append(button(actions[reply.action][0],()=>dispatch(reply.action)));
+    lastText=String(reply.text||'');lastSpoken=String(reply.spoken||lastText);result.textContent=lastText;links.replaceChildren();
+    const actionIds=[...new Set([...(reply.direct?[]:[reply.action]),...(reply.actions||[])].filter(a=>Object.prototype.hasOwnProperty.call(actions,a)))];
+    for(const a of actionIds)links.append(button(actions[a][0],()=>dispatch(a)));
     for(const item of reply.links||[]){
-      const url=new URL(item.url,location.origin);
-      if(url.origin!==location.origin||![CATALOG,...guides.map(g=>g[1])].includes(url.pathname))continue;
-      const a=make('a',item.label);a.href=url.pathname+url.search;a.addEventListener('click',()=>{stopVoice();stopMic();});links.append(a);
+      const url=safeURL(item.url);if(!url)continue;
+      const a=make('a',item.label);a.href=url.pathname+url.search+url.hash;
+      a.addEventListener('click',e=>{
+        if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();gotoPublic(a.href,url.pathname===CATALOG?'catalog':reply.service?'service:'+reply.service:'guide');
+      });links.append(a);
+    }
+    if(['pv','internet'].includes(reply.service)&&!reply.consult){
+      links.append(button(reply.service==='pv'?'Verifica con un professionista':'Richiedi il ricontatto del consulente',()=>{
+        const r={service:reply.service,consult:true,text:services[reply.service].consult};
+        show(r,false);if(!serviceNavigate(r))speak();
+      }));
     }
     if(read)speak();
+  }
+  function executeReply(reply){
+    awaitingAverage=false;
+    if(!reply.direct)return false;
+    if(reply.action==='offerte'){ranking();return true;}
+    if(reply.action==='contatti'||['manuale','media','business','completa','avvia'].includes(reply.action)){
+      show(reply,false);dispatch(reply.action);return true;
+    }
+    if(reply.service){show(reply,false);if(!serviceNavigate(reply))speak();return true;}
+    if(reply.navigate){show(reply,false);if(!gotoPublic(reply.navigate,reply.navigate.startsWith(CATALOG)?'catalog':'guide'))speak();return true;}
+    return false;
   }
   show({text:welcome()},false);
   form.addEventListener('submit',async e=>{
@@ -322,13 +494,31 @@ function boot() {
     const reply=await answer(q,onHome);if(id!==requestId)return;
     send.disabled=false;input.value='';
     if(reply.filters&&lastCatalog)remember(reply.filters,lastCatalog);
-    if(isOpen())show(reply);else show(reply,false);
+    if(isOpen()){rememberOpen(true);if(!executeReply(reply))show(reply);}else show(reply,false);
   });
   function isOpen(){return onHome?panel.classList.contains('is-open'):opened;}
-  function setGeneric(open){
+  function setGeneric(open,user=false){
     opened=open;panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));
-    if(open)close.focus({preventScroll:true});
-    else{stopVoice();stopMic();launcher.focus({preventScroll:true});}
+    if(user){rememberOpen(open);if(open){setCompact(false);close.focus({preventScroll:true});speak(welcome());}else launcher.focus({preventScroll:true});}
+    if(!open){stopVoice();stopMic();}
+  }
+  function restoreVisual(){
+    if(onHome){if(!isOpen())window.apriAssistenteGuidato?.('',false);}
+    else if(!isOpen())setGeneric(true);
+    setCompact(true);
+  }
+  if(onHome){
+    const title=panel.querySelector('.guided-assistant-heading strong'),subtitle=panel.querySelector('.guided-assistant-heading span');
+    if(title)title.textContent='Oli · OffertaLogica';
+    if(subtitle)subtitle.textContent='Assistenza e confronto';
+    for(const id of ['guided-assistant-toggle','guided-assistant-mobile-toggle']){
+      document.getElementById(id)?.addEventListener('click',e=>{
+        if(e.isTrusted===false)return;
+        rememberOpen(isOpen());suspended=false;
+        if(isOpen()){setCompact(false);speak(welcome());}else{stopVoice();stopMic();}
+      });
+    }
+    document.getElementById('guided-assistant-close')?.addEventListener('click',()=>{rememberOpen(false);suspended=false;stopVoice();stopMic();});
   }
   function hideForModal(){
     const modal=[...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(el=>el!==panel&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
@@ -337,9 +527,10 @@ function boot() {
     const editing=active&&!panel.contains(active)&&active.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]');
     const blocked=modal||menuOpen||editing||document.body.classList.contains('mobile-pdf-status-visible')||document.body.classList.contains('lead-modal-visible')||document.body.classList.contains('staff-preview-open');
     document.body.classList.toggle('oli-blocked',!legacy&&blocked);
-    if(!legacy&&blocked&&isOpen()){
-      if(onHome)window.chiudiAssistenteGuidato?.();else{opened=false;panel.hidden=true;launcher.setAttribute('aria-expanded','false');}
-    }
+    if(!legacy&&blocked){
+      if(desiredOpen)suspended=true;
+      if(isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}
+    }else if(!legacy&&desiredOpen&&(suspended||!isOpen())){suspended=false;restoreVisual();}
     const visible=!blocked&&isOpen();
     if(wasVisible&&!visible){stopVoice();stopMic();}
     wasVisible=visible;
@@ -349,7 +540,7 @@ function boot() {
   const observers=new MutationObserver(records=>{if(records.some(r=>r.target===panel||r.target===document.body||r.target.matches?.('[aria-modal],dialog,#ol-menu-backdrop')))schedule();});
   observers.observe(document.body,{attributes:true,subtree:true,childList:true,attributeFilter:['class','style','hidden','open','aria-hidden']});
   document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false);}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false,true);}else if(e.key==='Escape'&&onHome&&panel.contains(e.target)){rememberOpen(false);suspended=false;stopVoice();stopMic();}});
   const resize=()=>{if(window.visualViewport){const v=window.visualViewport;panel.style.setProperty('--oli-vh',v.height+'px');panel.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');}};
   window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize();
   window.addEventListener('pagehide',()=>{stopVoice();stopMic();});
@@ -366,6 +557,31 @@ function boot() {
       target.prepend(note);
     }
   });
+  const destination=storage.get(DESTINATION_SESSION);storage.remove(DESTINATION_SESSION);
+  if(desiredOpen){
+    restoreVisual();
+    if(destination==='rank-average'&&onHome){awaitingAverage=true;show(averagePending(),false);}
+    else if(destination==='catalog')show({text:'Puoi consultare le offerte qui. Per verificare quanto risparmi, confronta la tua bolletta.',actions:['pdf','contatti']},false);
+    else if(destination?.startsWith('service:')||destination?.startsWith('consult:')){
+      const [kind,k]=destination.split(':');const service=services[k];
+      if(service&&location.pathname===service.path)show({text:kind==='consult'?service.consult:service.text,service:k,consult:kind==='consult',actions:['pv','internet'].includes(k)?[]:['pdf','contatti']},false);
+    }else if(onHome&&destination==='rank'){setTimeout(()=>{if(isOpen())ranking(false);},0);}
+    else if(onHome&&destination==='contatti'){setTimeout(()=>{if(isOpen()&&!document.documentElement.classList.contains('social-entry-requested'))dispatch('contatti');},0);}
+    else if(onHome&&['pdf','foto','media','manuale','business','completa','avvia'].includes(destination))show({text:actions[destination][1],action:destination},false);
+    else if(location.pathname===CATALOG)show({text:'Per capire quale offerta ti conviene, confrontiamo i tuoi consumi.',actions:['pdf','contatti']},false);
+  }
+  if(onHome){
+    const results=document.querySelector('.fornitori-consigliati-section');
+    const updateAverage=()=>{
+      if(!awaitingAverage)return;
+      if(rankingCard()){awaitingAverage=false;show(averageReply(),false);}
+      else if(document.getElementById('ol-external-average-status')&&!document.body.classList.contains('ol-landing-average-loading')){
+        awaitingAverage=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},false);
+      }
+    };
+    if(results)new MutationObserver(updateAverage).observe(results,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
+    if(awaitingAverage){updateAverage();setTimeout(updateAverage,31000);}
+  }
   schedule();
 }
 if(typeof document!=='undefined'){

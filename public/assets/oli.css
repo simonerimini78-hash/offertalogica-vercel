@@ -1,4 +1,4 @@
-/* OLI 2.0 · 0.10.161 — scoped to Oli, preserving site and popup CTA styles. */
+/* OLI 2.0 · 0.10.162 — scoped to Oli, preserving site and popup CTA styles. */
 .oli-launcher,.oli-panel,.oli-conversation {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183326;box-sizing:border-box}
 .oli-launcher,.oli-panel {position:fixed;right:max(12px,env(safe-area-inset-right));z-index:900}
 .oli-launcher {bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border:1px solid #a6c5b0;border-radius:999px;padding:5px 13px 5px 5px;background:#fff;color:#14532d;font-size:15px;font-weight:750;min-height:48px;box-shadow:0 3px 14px #132c1920;cursor:pointer}
@@ -38,3 +38,10 @@
   #guided-assistant-panel:has(.oli-conversation) {bottom:calc(82px + env(safe-area-inset-bottom) + var(--oli-keyboard,0px));max-height:calc(var(--oli-vh,100dvh) - 108px - env(safe-area-inset-bottom))}
   .oli-controls {gap:5px}.oli-controls button {padding:6px 8px}
 }
+
+/* Preserve conversation without covering the whole tool after navigation. */
+.oli-panel.oli-compact {max-height:min(350px,46dvh)}
+#guided-assistant-panel.oli-compact:has(.oli-conversation) {max-height:min(350px,46dvh)}
+#guided-assistant-panel.oli-compact .guided-assistant-journey {display:none}
+.oli-compact .oli-controls {position:sticky;top:0;background:#fff;z-index:1;padding:2px 0}
+.oli-compact .oli-conversation {padding-top:6px}
