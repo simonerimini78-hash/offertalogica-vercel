@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { handleOliVoice } from "../lib/oliVoice.js";
 import { json, method } from "../lib/http.js";
 import { checkCustomerDb } from "../lib/customerDb.js";
 import { otpProviderStatus } from "../lib/otp.js";
@@ -485,6 +486,7 @@ async function handleEditorialSitemap(req, res) {
 
 export default async function handler(req, res) {
   const url = requestUrl(req);
+  if (url.searchParams.get("oli_voice") === "1") return handleOliVoice(req, res);
   const publicArticleSlug = url.searchParams.get("editorial_slug");
   if (publicArticleSlug !== null) return handleEditorialArticle(req, res, publicArticleSlug);
   const publicAuthorSlug = url.searchParams.get("editorial_author_slug");

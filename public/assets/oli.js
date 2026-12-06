@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.166 — local-only controller. No API calls or personal-data storage.
+// OLI 2.0 · 0.10.167 — local controller; opt-in Marin speech pilot.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -293,9 +293,27 @@ export function speechChunks(text,limit=100) {
 }
 function boot() {
   if (!ENABLED || window.OLI2) return;
+  const voiceMode=new URLSearchParams(location.search).get('oli_voice');
+  const voicePilotKey='ol_oli_marin_pilot_v1';
+  if(voiceMode==='marin')storage.set(voicePilotKey,String(Date.now()+TTL));
+  if(voiceMode==='local')storage.remove(voicePilotKey);
+  const marinPilot=voiceMode==='marin'||(voiceMode!=='local'&&Number(storage.get(voicePilotKey)||0)>Date.now());
+  let voiceContext=null,voiceRequest=null,voiceSource=null;
+  if(marinPilot){
+    const unlock=()=>{
+      try{
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass)return;
+        if(!voiceContext)voiceContext=new AudioContextClass();
+        if(voiceContext.state!=='running')voiceContext.resume().catch(()=>{});
+      }catch{}
+    };
+    document.addEventListener('click',unlock,true);
+    document.addEventListener('keydown',unlock,true);
+  }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.166';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.167';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -314,6 +332,7 @@ function boot() {
   const input=make('input');input.id='oli-question';input.type='text';input.maxLength=180;input.autocomplete='off';input.placeholder='Es. offerte Enel luce a prezzo fisso';input.setAttribute('aria-describedby','oli-privacy');
   const inputline=make('div',null,'oli-inputline');const send=make('button','Invia');send.type='submit';inputline.append(input,send);form.append(label,inputline);
   const privacy=make('p','Non scrivere dati personali, codici o dettagli della bolletta.','oli-note');privacy.id='oli-privacy';
+  if(marinPilot)privacy.textContent+=' Voce sperimentale Marin, generata da IA: il testo delle risposte può essere inviato a OpenAI per la sintesi vocale. Non vengono inviati audio del microfono o domande a questo servizio.';
   const result=make('div',null,'oli-result');result.setAttribute('role','status');result.setAttribute('aria-live','polite');result.setAttribute('aria-atomic','true');
   const links=make('div',null,'oli-links');
   const controls=make('div',null,'oli-controls');
@@ -381,9 +400,53 @@ function boot() {
   function stopVoice(){
     if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
     speechEpoch++;currentUtterance=null;
+    if(voiceRequest){voiceRequest.abort();voiceRequest=null;}
+    if(voiceSource){try{voiceSource.onended=null;voiceSource.stop();voiceSource.disconnect();}catch{}voiceSource=null;}
     if(speechSupported)try{window.speechSynthesis.cancel();}catch{}
   }
   function speak(text=lastSpoken, greeting=false, acknowledgement=false){
+    const cloudEligible=marinPilot&&voiceContext&&typeof text==='string'&&text.trim().length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
+    if(!cloudEligible||!speechEnabled||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){
+      speakLocal(text,greeting,acknowledgement);return;
+    }
+    stopVoice();stopMic();
+    const epoch=speechEpoch,controller=new AbortController();
+    voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
+    const active=()=>epoch===speechEpoch&&speechEnabled&&!legacy&&!document.hidden&&!blocked&&(isEngaged()||acknowledgement||(greeting&&invitation&&!invitation.hidden));
+    const fallback=()=>{
+      if(epoch!==speechEpoch)return;
+      if(!active()){stopVoice();syncMicUI();scheduleMic();return;}
+      if(!greeting)notice.textContent='Marin non disponibile: uso la voce del dispositivo.';
+      speakLocal(text,greeting,acknowledgement);
+    };
+    speechTimer=setTimeout(()=>{controller.abort();fallback();},18000);
+    (async()=>{
+      try{
+        if(voiceContext.state!=='running')await voiceContext.resume();
+        if(!active())return;
+        const response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim()}),signal:controller.signal});
+        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin')throw Error('voice');
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength<44||bytes.byteLength>1152044)throw Error('audio_size');
+        const decoded=await voiceContext.decodeAudioData(bytes);
+        if(!active()){if(epoch===speechEpoch){stopVoice();syncMicUI();scheduleMic();}return;}
+        if(voiceContext.state!=='running'||decoded.duration>24.1)throw Error('audio_locked');
+        clearTimeout(speechTimer);speechTimer=null;voiceRequest=null;
+        const source=voiceContext.createBufferSource(),gain=voiceContext.createGain();
+        voiceSource=source;source.buffer=decoded;gain.gain.value=volume;source.connect(gain);gain.connect(voiceContext.destination);
+        source.onended=()=>{
+          if(epoch!==speechEpoch)return;
+          if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
+          voiceSource=null;currentUtterance=null;try{source.disconnect();gain.disconnect();}catch{}
+          syncMicUI();scheduleMic();
+        };
+        speechTimer=setTimeout(()=>{if(epoch===speechEpoch){stopVoice();syncMicUI();scheduleMic();}},Math.ceil(decoded.duration*1000)+1500);
+        source.start();
+        notice.textContent='Voce Marin · generata da IA';
+      }catch{fallback();}
+    })();
+  }
+  function speakLocal(text=lastSpoken, greeting=false, acknowledgement=false){
     if(!speechEnabled||!speechSupported||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
     stopVoice();stopMic();
     const epoch=speechEpoch,chunks=speechChunks(text);
