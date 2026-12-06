@@ -1,4 +1,4 @@
-/* OLI 2.0 · 0.10.163 — scoped to Oli, preserving site and popup CTA styles. */
+/* OLI 2.0 · 0.10.164 — scoped to Oli, preserving site and popup CTA styles. */
 .oli-launcher,.oli-panel,.oli-conversation {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183326;box-sizing:border-box}
 .oli-launcher,.oli-panel {position:fixed;right:max(12px,env(safe-area-inset-right));z-index:900}
 .oli-launcher {bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border:1px solid #a6c5b0;border-radius:999px;padding:5px 13px 5px 5px;background:#fff;color:#14532d;font-size:15px;font-weight:750;min-height:48px;box-shadow:0 3px 14px #132c1920;cursor:pointer}
@@ -45,3 +45,23 @@
 #guided-assistant-panel.oli-compact .guided-assistant-journey {display:none}
 .oli-compact .oli-controls {position:sticky;top:0;background:#fff;z-index:1;padding:2px 0}
 .oli-compact .oli-conversation {padding-top:6px}
+
+/* Hands-free voice is explicit, visible and suspended outside the active Oli panel. */
+.oli-conversation .oli-mic {background:#14532d;color:#fff;border-color:#14532d;font-weight:750}
+.oli-conversation .oli-mic[aria-pressed="true"] {background:#fff;color:#14532d}
+.oli-conversation .oli-mic.oli-mic-listening {border:2px solid #0b853d;box-shadow:0 0 0 2px #d9f6e2}
+.oli-mic-state {margin:0;font-size:13px;font-weight:650;color:#215b37}
+.oli-mic-state:empty {display:none}
+.oli-options {font-size:13px;color:#486154}
+.oli-options summary {cursor:pointer;padding:6px 2px}
+.oli-options[open]>*:not(summary) {margin:5px 6px 0 0}
+.oli-legacy-switch {font-size:12px!important;min-height:32px!important}
+.oli-invitation {position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));z-index:899;width:min(325px,calc(100% - 28px));padding:12px 14px;background:#fff;color:#183326;border:1px solid #bdd4c3;border-radius:16px;box-shadow:0 5px 22px #132c1928;font:14px/1.4 system-ui,sans-serif}
+.oli-invitation[hidden],.oli-blocked .oli-invitation {display:none!important}
+.oli-invitation p {margin:0 26px 9px 0}
+.oli-invitation-actions {display:flex;gap:8px;flex-wrap:wrap}
+.oli-invitation button {border:1px solid #a7c7b0;border-radius:9px;background:#fff;color:#14532d;padding:8px;font:inherit;cursor:pointer;min-height:44px}
+.oli-invitation .oli-invitation-close {position:absolute;right:5px;top:4px;padding:0;width:27px;min-height:27px;border:0;font-size:21px}
+.oli-invitation-actions button:first-child {background:#14532d;color:#fff;font-weight:650}
+body:has(#guided-assistant-panel) .oli-invitation {bottom:calc(148px + env(safe-area-inset-bottom))}
+@media(max-width:700px){body:has(#guided-assistant-panel) .oli-invitation {bottom:calc(86px + env(safe-area-inset-bottom))}}
