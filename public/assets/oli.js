@@ -9,7 +9,7 @@ const DESTINATION_SESSION = 'ol_oli_destination_v2';
 const REPLY_SESSION = 'ol_oli_reply_v4';
 const MIC_SESSION = 'ol_oli_mic_v3';
 const GREETING_SESSION = 'ol_oli_greeting_v4';
-const GREETING_DELAY = 5000;
+const GREETING_DELAY = 0;
 const TTL = 30 * 60 * 1000;
 const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const key = value => String(value ?? '').trim().toLowerCase() === 'tate' ? 'eni' : String(value ?? '').trim().toLowerCase();
@@ -308,14 +308,24 @@ const conversationSafe=t=>typeof t==='string'&&t.length>0&&t.length<=500&&!/@|ht
 const rankWords=/\b(classific(?:a|he)|ranking|offerte migliori|migliori offerte|primo posto|prima offerta|offerta prima)\b/;
 const explainWords=/^(?:e\s+)?(?:come|perche|cosa|cos e|che|qual e|quale|quanto|quali|mi spieghi|spiegami|mi dici|non capisco|non ho|non voglio|e se|ma|quindi|in che|a cosa|da dove|devo|posso)\b/;
 const actionCommand=/^(?:(?:oli|ciao|ok|va bene|per favore) )*(?:mostra(?:mi)?|fammi vedere|portami|apri(?:mi)?|vai|visualizza|consulta|carica|allega|fotografa|scatta|inserisci|avvia|controlla|completa|fai|confronta|vorrei vedere|voglio vedere|voglio caricare|vorrei caricare|vorrei inserire|voglio inserire|puoi mostrarmi|puoi farmi vedere|puoi aprire|mi mostri|mi fai vedere|mi porti|mi apri)\b/;
-const personalizedHelp={text:'Puoi usare il PDF della bolletta, scattare una foto oppure inserire i consumi manualmente nel calcolatore. Dopo aver controllato i dati, premi Scopri le offerte: otterrai un confronto basato sui tuoi consumi.',actions:['pdf','foto','manuale']};
-const manualHelp={text:'Non serve avere il PDF: puoi scegliere Inserisci i dati manualmente e usare i consumi annui che conosci. Se non li conosci, puoi partire da una stima media, ma non sarà una previsione personalizzata.',actions:['manuale','media']};
+const personalizedHelp={text:'Premi Carica il PDF oppure Scatta una foto. Se preferisci, inserisci i dati a mano. Controlla i dati e premi Scopri le offerte. Se hai dubbi, ti accompagno a un consulente gratuito.',guide:'personalize',actions:['pdf','foto','manuale','contatti']};
+const manualHelp={text:'Nessun problema. Premi Inserisci i dati a mano e compila quelli che conosci. Se non conosci i consumi, possiamo partire dal confronto medio oppure chiedere aiuto gratuito a un consulente.',guide:'personalize',actions:['manuale','media','contatti']};
 const rankingHelp=mode=>({text:'La classifica ordina le offerte per costo annuo stimato, non per partnership. '+(mode==='ranking-personal'?'La stima si basa sui dati che hai inserito.':'Con il profilo medio non possiamo sapere quanto risparmieresti davvero.')+' Apri Dettagli e condizioni per controllare prezzo, quote e condizioni.',actions:mode==='ranking-personal'?[]:['pdf','foto','manuale']});
 export async function contextualReply(q,home,{history=[],page='other',firstOffer='',firstCost='',ask,lookup=answer}={}){
   const n=norm(q),local=localReply(q,home),explanation=explainWords.test(n),command=actionCommand.test(n),rank=['ranking-average','ranking-personal'].includes(page);
   const previousRanking=rank||history.some(t=>rankWords.test(norm(t.text))||/personalizz|consumi medi/.test(norm(t.text)));
   const lastAssistant=[...history].reverse().find(t=>t.role==='assistant')?.text||'';
   if(!conversationSafe(q))return {text:'Non inserire dati personali o codici in chat. Per questi dati usa i moduli dedicati.'};
+  if(/\b(?:non so (?:che cosa|che fare|cosa|come|dove)|non saprei|da dove (?:inizio|comincio)|guidami|aiutami a (?:iniziare|cominciare|procedere)|quale pulsante|cosa devo (?:fare|cliccare)|come devo fare|dove devo cliccare|cosa clicco|non capisco cosa fare)\b/.test(n)){
+    if(page==='ranking-personal')return {text:'Sei nella classifica. Parti dalla prima offerta, apri Dettagli e condizioni per verificarla. Se vuoi una mano a scegliere, ti accompagno al contatto gratuito con un consulente.',guide:'ranking',actions:['contatti']};
+    return {...personalizedHelp,text:'Ti aiuto io. Se hai una bolletta, premi Carica il PDF o Scatta una foto. Altrimenti scegli Inserisci i dati a mano, oppure parti dalla stima media. Se vuoi, possiamo anche chiedere aiuto gratuito a un consulente.',actions:['pdf','foto','manuale','media','contatti']};
+  }
+  if(!command&&/\b(?:come|dove|quale|quali|posso)\b/.test(n)&&/\b(?:caric\w*|alleg\w*|fotograf\w*|scatt\w*|inser\w*)\b/.test(n)){
+    if(/\b(?:foto|fotografia|fotocamera)\b/.test(n))return {text:'Ti porto al caricamento. Premi Scatta una foto oppure Scegli foto. Inquadra la pagina con i consumi e le condizioni economiche. Poi controlla i dati letti.',guide:'foto',actions:['foto','pdf','contatti']};
+    if(/\b(?:pdf|documento|bolletta)\b/.test(n))return {text:'Ti porto al caricamento. Premi il pulsante del PDF e seleziona la bolletta completa. Dopo la lettura controlla i dati e premi Scopri le offerte.',guide:'pdf',actions:['pdf','foto','contatti']};
+    if(/\b(?:manual\w*|dati|consumi)\b/.test(n))return {text:'Ti porto all’inserimento manuale. Compila i dati richiesti della fornitura, poi premi Scopri le offerte. Se hai dubbi puoi chiedere assistenza gratuita.',guide:'manuale',actions:['manuale','contatti']};
+  }
+  if(/\b(?:come|dove|vorrei|voglio|posso|mi serve)\b/.test(n)&&/\b(?:contatt\w*|consulent\w*|assistenza|ricontatt\w*|parlare con qualcuno|parlare con una persona)\b/.test(n)&&!/\bnon (?:voglio|desidero|intendo)\b/.test(n))return {text:'Ti accompagno al modulo di assistenza gratuita. Compila i campi richiesti e invia la richiesta solo se lo desideri. Riceverai una risposta via email, senza impegno.',guide:'contatti',actions:['contatti']};
   if(/\b(annulla|cancella|invia|accetta|attiva|sottoscrivi|compra)\b/.test(n)&&!explanation)return local||{text:'Le conferme spettano sempre a te.'};
   // A question about a displayed result must not rerun the calculator or navigate.
   if(page==='ranking-loading'&&/\b(?:prim[ao]|in cima)\b/.test(n))return {text:'Il confronto non è ancora pronto. Appena compaiono le offerte potremo vedere quale è in cima.'};
@@ -329,7 +339,7 @@ export async function contextualReply(q,home,{history=[],page='other',firstOffer
   if(!command&&/\bpersonalizz\w*\b/.test(n)&&/\b(?:come|faccio|posso|stima|confronto|classifica|voglio)\b/.test(n))return personalizedHelp;
   if(!command&&previousRanking&&/^(?:e )?(?:come faccio|come posso farlo|come si fa|come la personalizzo)$/.test(n)&&!/(?:inserire|inserisci|scattare|caricare|premi)/i.test(lastAssistant))return personalizedHelp;
   if(command&&rankWords.test(n)&&!/\bpersonalizz\w*\b/.test(n))return compareReply(true);
-  if(command&&/\bpersonalizz\w*\b/.test(n))return {...personalizedHelp,action:'start',direct:true};
+  if(command&&/\bpersonalizz\w*\b/.test(n))return personalizedHelp;
   if(command&&local?.direct)return local;
   if(!explanation&&!command&&local?.direct){
     // Preserve concise explicit selections, but not a question that happens to mention a page.
@@ -350,7 +360,7 @@ function boot() {
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   let voiceContext=null,voiceRequest=null,voiceGain=null,voicePrimed=false;
   const voiceSources=new Set();
-  let pendingArrival=false,retryVoice=null,arrivalSpeech='',queuedRankingSpeech='';
+  let pendingArrival=false,retryVoice=null,arrivalSpeech='',queuedRankingSpeech='',pendingGuide=null,contactNarration=false;
   function ensureVoiceContext(){
     if(!AudioContextClass)return null;
     try{
@@ -425,7 +435,7 @@ function boot() {
   const speakButton=button(speechEnabled?'Silenzia voce':'Attiva voce',()=>{
     speechEnabled=!speechEnabled;storage.set(MUTE_SESSION,speechEnabled?'0':'1');
     speakButton.textContent=speechEnabled?'Silenzia voce':'Attiva voce';speakButton.setAttribute('aria-pressed',String(speechEnabled));
-    if(speechEnabled)speak();else{pendingArrival=false;stopVoice();scheduleMic();}
+    if(speechEnabled){rememberOpen(true);resumeVoiceContext(true);closeOptionalPrompts();if(micEnabled)minimizeVoice();else setCompact(true);speak(lastSpoken||welcome());}else{pendingArrival=false;stopVoice();scheduleMic();}
   });speakButton.setAttribute('aria-pressed',String(speechEnabled));
   const stopButton=button('Stop voce',()=>{pendingArrival=false;stopVoice();scheduleMic();});
   const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
@@ -445,7 +455,7 @@ function boot() {
   const extras=make('details',null,'oli-options');extras.append(make('summary','Altre opzioni'));
   if(AudioContextClass)extras.append(stopButton,volumeLabel);
   const clear=button('Nuova conversazione',()=>{
-    pendingArrival=false;requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);storage.remove('ol_oli_chat_v1');input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
+    pendingArrival=false;pendingGuide=null;contactNarration=false;requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);storage.remove('ol_oli_chat_v1');input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
   });
   const listenAgain=button('Ascolta',()=>{resumeVoiceContext(true);speak(retryVoice||lastSpoken);});listenAgain.hidden=true;controls.append(listenAgain);
   const footer=make('div',null,'oli-footer');footer.append(extras);extras.append(clear);
@@ -460,7 +470,7 @@ function boot() {
   container.append(content);if(onHome){container.append(mode);mode.className='oli-legacy-switch'; // fallback always reachable
     const body=panel.querySelector('.guided-assistant-body');body.prepend(container);
   }else panel.append(container);
-  function welcome(){return micSupported?'Ciao, sono Oli. Attiva il microfono e potremo parlare. Se preferisci, scrivimi.':'Ciao, sono Oli. Come posso aiutarti? Puoi scrivermi qui.';}
+  function welcome(){return micSupported?'Ciao, sono Oli. Ti aiuto a confrontare le offerte e ti accompagno passo passo. Attiva il microfono e dimmi da dove vuoi iniziare.':'Ciao, sono Oli. Ti aiuto a confrontare le offerte e ti accompagno passo passo. Scrivimi da dove vuoi iniziare.';}
   let lastText='', lastSpoken='';
   function setCompact(value){
     panel.classList.toggle('oli-compact',value);
@@ -494,7 +504,7 @@ function boot() {
       const ready=await Promise.race([resumeVoiceContext(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),700);})]);clearTimeout(timer);
       if(!active())return;if(!ready){defer();return;}
       const ctx=voiceContext,gain=ctx.createGain();voiceGain=gain;gain.gain.value=volume;gain.connect(ctx.destination);
-      let next=ctx.currentTime+.08;
+      let next=0;
       for(const chunk of chunks){
         if(!active())return;
         const response=await fetch('/api/health?oli_voice=1&stream=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])});
@@ -505,13 +515,13 @@ function boot() {
           const buffer=ctx.createBuffer(1,bytes.length/2,24000),out=buffer.getChannelData(0),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
           for(let i=0;i<out.length;i++)out[i]=view.getInt16(i*2,true)/32768;
           const source=ctx.createBufferSource();source.buffer=buffer;source.connect(gain);voiceSources.add(source);source.onended=()=>{voiceSources.delete(source);source.disconnect();};
-          next=Math.max(next,ctx.currentTime+.045);source.start(next);next+=buffer.duration;notice.textContent='Voce Marin · generata da IA';
+          if(!next)next=ctx.currentTime+.32;else if(next<ctx.currentTime)next=ctx.currentTime+.08;source.start(next);next+=buffer.duration;notice.textContent='Voce Marin · generata da IA';
         };
         try{while(active()){
           const {done,value}=await reader.read();if(done)break;
           total+=value.length;if(total>1152000)throw Error('size');
           const joined=new Uint8Array(pending.length+value.length);joined.set(pending);joined.set(value,pending.length);
-          let offset=0;while(joined.length-offset>=9600){queue(joined.subarray(offset,offset+9600));offset+=9600;}pending=joined.slice(offset);
+          let offset=0;while(joined.length-offset>=19200){queue(joined.subarray(offset,offset+19200));offset+=19200;}pending=joined.slice(offset);
         }if(pending.length%2||!total)throw Error('audio');if(pending.length)queue(pending);}
         finally{await reader.cancel().catch(()=>{});}
       }
@@ -545,7 +555,7 @@ function boot() {
     micUntil=Date.now()+TTL;storage.set(MIC_SESSION,String(micUntil));
   }
   function canListen(){
-    return micEnabled&&micSupported&&micUntil>Date.now()&&desiredOpen&&!legacy&&!blocked&&!document.hidden&&!busy&&!navigating&&!currentUtterance&&!pendingArrival&&document.activeElement!==input;
+    return micEnabled&&micSupported&&micUntil>Date.now()&&desiredOpen&&!legacy&&!blocked&&!contactNarration&&!document.hidden&&!busy&&!navigating&&!currentUtterance&&!pendingArrival&&document.activeElement!==input;
   }
   function scheduleMic(delay=450){
     if(micTimer!==null){clearTimeout(micTimer);micTimer=null;}
@@ -558,7 +568,7 @@ function boot() {
     if(micEnabled){disableMic();return;}
     if(!micSupported||!isOpen())return;
     micEnabled=true;settingsOpen=false;micFailures=0;rememberOpen(true);refreshMicConsent();notice.textContent='';
-    stopVoice();input.blur();minimizeVoice();startMic();
+    stopVoice();input.blur();resumeVoiceContext(true);closeOptionalPrompts();minimizeVoice();const greeting='Ciao, sono Oli. Sono qui per guidarti. Dimmi cosa vuoi fare oppure chiedimi da dove iniziare.';show({text:greeting},false);if(speechEnabled)speak(greeting);else startMic();
   }
   function startMic(){
     if(!canListen()||recognition)return;
@@ -671,15 +681,42 @@ function boot() {
     const costText=visible(cost)?String(cost.textContent||'').trim().slice(0,55):'';
     return {firstOffer:conversationSafe(text)?text:'',firstCost:/^[\d., €]+\s*\/\s*anno$/i.test(costText)&&conversationSafe(costText)?costText.replace('/ anno','all’anno'):''};
   }
-  const averageReply=()=>({text:'Ecco la classifica. Le offerte sono ordinate per costo annuo stimato. Questa stima usa un profilo medio, non i tuoi consumi della bolletta. Vuoi sapere come ottenere un confronto personalizzato?',actions:['pdf','foto','manuale']});
+  const averageReply=()=>({text:'Ecco la classifica, ordinata per costo annuo stimato. Per sapere quanto conviene a te, ti guido nel caricamento della bolletta. Se preferisci, posso accompagnarti a un consulente gratuito.',actions:['pdf','foto','manuale','contatti']});
   const averagePending=()=>({text:'Sto aprendo il confronto sui consumi medi. Ti spiego come leggere i risultati appena sono disponibili.',actions:['pdf','foto','manuale']});
-  function goHome(action){
-    rememberOpen(true);if(micEnabled)minimizeVoice();storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
-    storage.remove(REPLY_SESSION);
-    if(action!=='start')storage.set('ol_guide_landing_action',action==='rank'?'media':action);
+  function guideTarget(reply){
+    const mode=reply.guide;
+    if(!['personalize','pdf','foto','manuale','ranking','contatti'].includes(mode))return false;
+    closeOptionalPrompts();
+    if(mode==='contatti'){show(reply,false);if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('contatti',true);return true;}contactNarration=true;dispatch('contatti');if(!navigating&&!blocked)speak(lastSpoken,false,true);return true;}
+    if(!onHome||document.documentElement.classList.contains('social-entry-requested')){
+      show(reply,false);goHome(mode==='personalize'?'personalize':mode==='ranking'?'rank':mode,true);return true;
+    }
+    if(micEnabled)minimizeVoice();else setCompact(true);
+    let target=null;
+    if(mode==='personalize'){
+      target=document.querySelector('.mobile-fast-personalized-panel');
+      if(!visible(target)){window.__OL_OPEN_MOBILE_FAST_PDF__?.();target=document.getElementById('pdf-upload-panel');}
+    }else if(mode==='pdf'||mode==='foto'){
+      window.__OL_OPEN_MOBILE_FAST_PDF__?.();
+      target=document.getElementById(mode==='pdf'?'pdf-select-files-button':'bill-photo-camera-button');
+    }else if(mode==='manuale'){
+      window.OLI2GuidedAction?.('manuale');target=document.getElementById('mobile-private-input-flow');
+    }else if(mode==='ranking'){
+      target=rankingCard();
+    }
+    const fallback=mode==='ranking'?document.getElementById('offerte-ranking-group'):document.getElementById('mobile-fast-start');
+    if(!scrollTo(target))scrollTo(fallback);
+    // Highlight the real control without clicking it, focusing file inputs or covering the page.
+    if(visible(target)){target.classList.add('guided-assistant-highlight');setTimeout(()=>target.classList.remove('guided-assistant-highlight'),1800);}
+    show(reply,true);return true;
+  }
+  function goHome(action,guide=false){
+    rememberOpen(true);if(micEnabled)minimizeVoice();storage.set(DESTINATION_SESSION,guide?'guided:'+action:action==='rank'?'rank-average':action);
+    if(guide&&lastSpoken)storage.set(REPLY_SESSION,lastSpoken.slice(0,500));else storage.remove(REPLY_SESSION);
+    if(action!=='start'&&action!=='personalize'&&!guide)storage.set('ol_guide_landing_action',action==='rank'?'media':action);else storage.remove('ol_guide_landing_action');
     navigating=true;stopVoice();stopMic();
     const fast={rank:'average',media:'average',pdf:'pdf',foto:'photo',manuale:'manual'};
-    location.assign(HOME+(fast[action]?'&compare_start='+fast[action]:action==='start'?'#mobile-fast-start':''));
+    location.assign(HOME+(fast[action]?'&compare_start='+fast[action]:['start','personalize'].includes(action)?'#mobile-fast-start':''));
 
   }
   function ranking(read=true){
@@ -691,7 +728,7 @@ function boot() {
       (typeof LEAD_STATE!=='undefined'&&!!LEAD_STATE.pdfDocuments?.length)||(typeof PDF_PENDING_FILES!=='undefined'&&!!PDF_PENDING_FILES.length);
     if(personal){setCompact(true);show({text:'Hai già iniziato a inserire i tuoi dati. Completali e avvia il confronto per vedere la tua classifica.',actions:['completa','avvia','contatti']},read);return true;}
     if(average&&document.body.classList.contains('ol-landing-average-loading')){awaitingAverage=true;show(averagePending(),read);return true;}
-    if(typeof window.OLI2GuidedAction==='function'&&micEnabled&&typeof DATI_UFFICIALI_CONFRONTO_PRONTI!=='undefined'&&DATI_UFFICIALI_CONFRONTO_PRONTI&&new URLSearchParams(location.search).get('landing')==='0'){awaitingAverage=true;window.OLI2GuidedAction('media');show(averagePending(),read);return true;}
+    const fast=document.getElementById('mobile-fast-average');if(visible(fast)&&!fast.disabled&&(document.documentElement.classList.contains('mobile-fast-flow')||document.body.classList.contains('unified-comparison-flow'))){awaitingAverage=true;if(micEnabled)minimizeVoice();else setCompact(true);show(averagePending(),read);fast.click();return true;}
     goHome('rank');return true;
   }
   function dispatch(action){
@@ -728,7 +765,7 @@ function boot() {
       if(reply.action==='contatti'&&!lastSpoken.includes(CONSULT_ASSURANCE))lastSpoken+=' '+CONSULT_ASSURANCE;
     }result.textContent=lastText;links.replaceChildren();
     const actionIds=[...new Set([...(reply.direct?[]:[reply.action]),...(reply.actions||[])].filter(a=>Object.prototype.hasOwnProperty.call(actions,a)))];
-    for(const a of actionIds)links.append(button(actions[a][0],()=>dispatch(a)));
+    for(const a of actionIds)links.append(button(actions[a][0],()=>{if(['pdf','foto','manuale','contatti'].includes(a)){const descriptions={pdf:'Premi Scegli file e seleziona il PDF completo della bolletta. Controlla i dati letti prima del confronto.',foto:'Premi Scatta foto oppure Scegli foto e inquadra la pagina con consumi e condizioni economiche.',manuale:'Compila i dati della fornitura che conosci, poi premi Scopri le offerte.',contatti:'Compila il modulo di assistenza gratuita. Invia la richiesta solo se lo desideri; riceverai una risposta via email.'};guideTarget({guide:a,text:descriptions[a]});}else dispatch(a);}));
     for(const item of reply.links||[]){
       const url=safeURL(item.url);if(!url)continue;
       const a=make('a',item.label);a.href=url.pathname+url.search+url.hash;
@@ -746,12 +783,13 @@ function boot() {
     if(read)speak();
   }
   function executeReply(reply,fromVoice=false){
+    if(reply.guide){awaitingAverage=false;return guideTarget(reply);}
     if(!reply.direct)return false;
     awaitingAverage=false;
     if(reply.action==='offerte'){ranking();return true;}
     if(['start','contatti','pdf','foto','manuale','media','business','completa','avvia'].includes(reply.action)){
       show(reply,false);
-      if(fromVoice&&['pdf','foto'].includes(reply.action)){goHome(reply.action);return true;}
+      if(['pdf','foto'].includes(reply.action))return guideTarget({...reply,guide:reply.action,text:reply.action==='pdf'?'Premi Scegli file o Carica il PDF e seleziona la bolletta. Poi controlla i dati letti.':'Premi Scatta foto oppure Scegli foto. Inquadra la pagina con consumi e condizioni economiche, poi controlla i dati letti.',actions:[reply.action,'contatti']});
       dispatch(reply.action);if(!navigating&&!blocked&&isEngaged()&&!currentUtterance)speak();return true;
     }
     if(reply.service){show(reply,false);if(!serviceNavigate(reply))speak();return true;}
@@ -769,7 +807,7 @@ function boot() {
   async function conversationAnswer(q,home){return contextualReply(q,home,{history:chatHistory(),page:pageContext(),...firstVisibleOffer(),ask:askConversation});}
   async function submitQuestion(q,fromVoice=false){
     q=String(q||'').trim().slice(0,180);if(!q||legacy||!isEngaged()||busy)return;
-    pendingArrival=false;const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
+    pendingArrival=false;pendingGuide=null;contactNarration=false;const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
     show({text:'Sto controllando…'},false);syncMicUI();
     let reply;try{reply=await conversationAnswer(q,onHome);}catch{reply={text:'Non riesco a rispondere ora. Riprova.'};}
     if(id!==requestId)return;
@@ -827,32 +865,44 @@ function boot() {
     }
     document.getElementById('guided-assistant-close')?.addEventListener('click',()=>onPanelToggle(false));
   }
+  function closeOptionalPrompts(){
+    if(!onHome||legacy||!desiredOpen||(!speechEnabled&&!micEnabled))return;
+    const rescue=document.getElementById('assistance-rescue-backdrop');
+    const reason=typeof LEAD_STATE!=='undefined'?LEAD_STATE.assistance?.reason:'';
+    if(visible(rescue)&&['inactivity','exit_intent'].includes(reason)&&typeof chiudiRichiestaAssistenza==='function')chiudiRichiestaAssistenza('oli_voice');
+    const promo=document.getElementById('offers-personalize-prompt');
+    if(visible(promo)&&typeof nascondiPromptMediaLanding==='function')nascondiPromptMediaLanding(true);
+  }
   function hideForModal(){
-    const modal=[...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(el=>el!==panel&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+    closeOptionalPrompts();
+    const lead=document.getElementById('lead-modal-backdrop');
+    const speakingContact=contactNarration&&visible(lead);if(contactNarration&&!speakingContact&&!navigating)contactNarration=false;
+    const modal=[...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(el=>el!==panel&&!(speakingContact&&(el===lead||lead.contains(el)))&&visible(el));
     const active=document.activeElement;
     const menuOpen=!!document.querySelector('#ol-menu-backdrop.is-open');
     const cookieOpen=[...document.querySelectorAll('#iubenda-cs-banner .iubenda-cs-content button')].some(visible);
     const editing=active&&!panel.contains(active)&&active.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]');
-    const previousBlocked=blocked;blocked=modal||menuOpen||cookieOpen||editing||document.body.classList.contains('mobile-pdf-status-visible')||document.body.classList.contains('lead-modal-visible')||document.body.classList.contains('staff-preview-open');
+    const previousBlocked=blocked;blocked=modal||menuOpen||cookieOpen||(editing&&!speakingContact)||document.body.classList.contains('mobile-pdf-status-visible')||(!speakingContact&&document.body.classList.contains('lead-modal-visible'))||document.body.classList.contains('staff-preview-open');
     document.body.classList.toggle('oli-blocked',!legacy&&blocked);
     if(!legacy&&blocked){
       hideInvitation();stopVoice();stopMic();
       if(desiredOpen)suspended=true;
       if(isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}
-    }else if(!legacy&&desiredOpen){
+    }else if(!legacy&&desiredOpen&&!speakingContact){
       if(!micEnabled||settingsOpen){if(suspended||!isOpen())restoreVisual();}
       else if(isOpen())minimizeVoice();
       suspended=false;
     }
-    const panelVisible=!blocked&&isEngaged();
+    const panelVisible=!blocked&&(isEngaged()||speakingContact);
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
-    if(pendingArrival&&!document.hidden&&isEngaged()&&!blocked){pendingArrival=false;const intro=arrivalSpeech;arrivalSpeech='';speak(intro||lastSpoken);}
+    if(pendingGuide&&!document.hidden&&isEngaged()&&!blocked){const guidance=pendingGuide;pendingGuide=null;guideTarget(guidance);}
+    else if(pendingArrival&&!document.hidden&&isEngaged()&&!blocked){pendingArrival=false;const intro=arrivalSpeech;arrivalSpeech='';speak(intro||lastSpoken);}
     if(panelVisible&&(previousBlocked||(!recognition&&micTimer===null)))scheduleMic();
   }
   let queued=false;
   const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;hideForModal();});};
-  const observers=new MutationObserver(records=>{if(records.some(r=>r.target===panel||r.target===document.body||r.target.matches?.('[aria-modal],dialog,#ol-menu-backdrop')))schedule();});
+  const observers=new MutationObserver(records=>{if(records.some(r=>r.target===panel||r.target===document.body||r.target.matches?.('[aria-modal],dialog,#ol-menu-backdrop,#offers-personalize-prompt')))schedule();});
   observers.observe(document.body,{attributes:true,subtree:true,childList:true,attributeFilter:['class','style','hidden','open','aria-hidden']});
   document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false,true);}else if(e.key==='Escape'&&onHome&&panel.contains(e.target))onPanelToggle(false);});
@@ -873,9 +923,10 @@ function boot() {
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hideInvitation();stopVoice();stopMic();}else{schedule();scheduleMic();scheduleGreeting(1000);}});
   window.OLI2=Object.freeze({
-    shouldSuppressPopup:()=>!legacy&&(isOpen()||document.body.classList.contains('mobile-pdf-status-visible')||!!document.activeElement?.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')),
+    shouldSuppressPopup:()=>!legacy&&((desiredOpen&&(speechEnabled||micEnabled))||isOpen()||document.body.classList.contains('mobile-pdf-status-visible')||!!document.activeElement?.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')),
     popupShown:()=>{
       if(legacy)return;
+      if(desiredOpen&&(speechEnabled||micEnabled)){closeOptionalPrompts();return;}
       const target=document.getElementById('assistance-rescue-actions');
       if(!target||target.querySelector('.oli-popup-guide'))return;
       const note=make('div',null,'oli-popup-guide');
@@ -888,7 +939,8 @@ function boot() {
   const arrivedReply=storage.get(REPLY_SESSION);storage.remove(REPLY_SESSION);
   if(desiredOpen){
     restoreVisual();
-    if(destination==='rank-average'&&onHome){awaitingAverage=true;show(averagePending(),false);}
+    if(destination?.startsWith('guided:')&&onHome){const mode=destination.slice(7);const guidance={...personalizedHelp,guide:mode,text:arrivedReply||personalizedHelp.text,actions:mode==='manuale'?['manuale','contatti']:mode==='pdf'||mode==='foto'?[mode,'contatti']:personalizedHelp.actions};requestAnimationFrame(()=>{if(isEngaged()&&!blocked)guideTarget(guidance);else{show(guidance,false);pendingGuide=guidance;}});}
+    else if(destination==='rank-average'&&onHome){awaitingAverage=true;show(averagePending(),false);}
     else if(destination==='guide')show({text:arrivedReply||'Ecco la pagina richiesta. Dimmi pure se vuoi approfondire.'},false);
     else if(destination==='catalog'){arrivalSpeech=arrivedReply||CATALOG_INTRO;show({text:arrivedReply||CATALOG_INTRO,actions:['pdf','contatti']},false);}
     else if(destination?.startsWith('service:')||destination?.startsWith('consult:')){
@@ -913,11 +965,12 @@ function boot() {
         awaitingAverage=false;pendingArrival=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},true);scheduleMic();
       }
     };
-    if(results)new MutationObserver(updateAverage).observe(results,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
+    if(results)new MutationObserver(updateAverage).observe(results,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden','class']});
     if(awaitingAverage){updateAverage();setTimeout(updateAverage,31000);}
   }
   syncMicUI();schedule();
-  if(desiredOpen&&destination&&lastSpoken&&!['rank','start'].includes(destination)&&!currentUtterance&&!retryVoice)pendingArrival=true;
+  if(desiredOpen&&onHome&&!destination&&micEnabled&&speechEnabled&&lastSpoken)pendingArrival=true;
+  if(desiredOpen&&destination&&lastSpoken&&!destination.startsWith('guided:')&&!['rank','start'].includes(destination)&&!currentUtterance&&!retryVoice)pendingArrival=true;
   if(pendingArrival&&!blocked&&!document.hidden&&isEngaged()){pendingArrival=false;speak(lastSpoken);}
   if(desiredOpen&&micEnabled&&!pendingArrival)scheduleMic();
   scheduleGreeting();
