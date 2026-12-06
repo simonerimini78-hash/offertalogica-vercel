@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.167 — local controller; opt-in Marin speech pilot.
+// OLI 2.0 · 0.10.168 — local controller; opt-in Marin speech pilot.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -291,6 +291,17 @@ export function speechChunks(text,limit=100) {
   }
   return chunks;
 }
+// Start with a short phrase; prepare the next while the first plays.
+export function marinChunks(text){
+  const parts=speechChunks(text,140),out=[];
+  for(const part of parts){
+    const i=out.length-1,limit=i===0?140:260;
+    if(i>=0&&(i!==0||out[i].length<75)&&out[i].length+1+part.length<=limit)out[i]+=' '+part;
+    else out.push(part);
+  }
+  return out;
+}
+const marinEligible=text=>typeof text==='string'&&text.length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
 function boot() {
   if (!ENABLED || window.OLI2) return;
   const voiceMode=new URLSearchParams(location.search).get('oli_voice');
@@ -298,14 +309,21 @@ function boot() {
   if(voiceMode==='marin')storage.set(voicePilotKey,String(Date.now()+TTL));
   if(voiceMode==='local')storage.remove(voicePilotKey);
   const marinPilot=voiceMode==='marin'||(voiceMode!=='local'&&Number(storage.get(voicePilotKey)||0)>Date.now());
-  let voiceContext=null,voiceRequest=null,voiceSource=null;
+  let voiceContext=null,voiceRequest=null,voiceSource=null,voiceGain=null;
+  const voiceCache=new Map();
+  let pendingArrival=false,retryVoice=null;
   if(marinPilot){
+    try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass&&Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL)voiceContext=new AudioContextClass();}catch{}
     const unlock=()=>{
       try{
         const AudioContextClass=window.AudioContext||window.webkitAudioContext;
         if(!AudioContextClass)return;
         if(!voiceContext)voiceContext=new AudioContextClass();
-        if(voiceContext.state!=='running')voiceContext.resume().catch(()=>{});
+        const ready=voiceContext.state==='running'?Promise.resolve():voiceContext.resume();
+        ready.then(()=>{
+          if(!retryVoice||!speechEnabled||blocked||document.hidden||!isEngaged()||busy)return;
+          const retry=retryVoice;retryVoice=null;speak(retry);
+        }).catch(()=>{});
       }catch{}
     };
     document.addEventListener('click',unlock,true);
@@ -313,7 +331,7 @@ function boot() {
   }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.167';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.168';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -352,9 +370,9 @@ function boot() {
   const speakButton=button(speechEnabled?'Silenzia voce':'Attiva voce',()=>{
     speechEnabled=!speechEnabled;storage.set(MUTE_SESSION,speechEnabled?'0':'1');
     speakButton.textContent=speechEnabled?'Silenzia voce':'Attiva voce';speakButton.setAttribute('aria-pressed',String(speechEnabled));
-    if(speechEnabled)speak();else{stopVoice();scheduleMic();}
+    if(speechEnabled)speak();else{pendingArrival=false;stopVoice();scheduleMic();}
   });speakButton.setAttribute('aria-pressed',String(speechEnabled));
-  const stopButton=button('Stop voce',()=>{stopVoice();scheduleMic();});
+  const stopButton=button('Stop voce',()=>{pendingArrival=false;stopVoice();scheduleMic();});
   const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
   const slider=make('input');slider.type='range';slider.min='0';slider.max='1';slider.step='0.1';slider.value=String(volume);slider.setAttribute('aria-label','Volume voce');slider.addEventListener('input',()=>{volume=Number(slider.value);stopVoice();scheduleMic();});
   volumeLabel.append(slider);
@@ -372,7 +390,7 @@ function boot() {
   const extras=make('details',null,'oli-options');extras.append(make('summary','Altre opzioni'));
   if(speechSupported)extras.append(stopButton,volumeLabel);
   const clear=button('Nuova conversazione',()=>{
-    requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
+    pendingArrival=false;requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
   });
   const footer=make('div',null,'oli-footer');footer.append(extras);extras.append(clear);
   const mode=button('Usa la guida precedente',()=>{
@@ -399,55 +417,83 @@ function boot() {
   }
   function stopVoice(){
     if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
-    speechEpoch++;currentUtterance=null;
+    speechEpoch++;currentUtterance=null;retryVoice=null;
     if(voiceRequest){voiceRequest.abort();voiceRequest=null;}
     if(voiceSource){try{voiceSource.onended=null;voiceSource.stop();voiceSource.disconnect();}catch{}voiceSource=null;}
+    if(voiceGain){try{voiceGain.disconnect();}catch{}voiceGain=null;}
     if(speechSupported)try{window.speechSynthesis.cancel();}catch{}
   }
-  function speak(text=lastSpoken, greeting=false, acknowledgement=false){
-    const cloudEligible=marinPilot&&voiceContext&&typeof text==='string'&&text.trim().length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
-    if(!cloudEligible||!speechEnabled||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){
+  function speak(text=lastSpoken,greeting=false,acknowledgement=false){
+    if(!speechEnabled||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
+    if(!marinPilot){speakLocal(text,greeting,acknowledgement);return;}
+    if(!voiceContext||voiceContext.state!=='running'){
+      notice.textContent='Voce del dispositivo: tocca Oli per abilitare Marin.';
       speakLocal(text,greeting,acknowledgement);return;
     }
     stopVoice();stopMic();
-    const epoch=speechEpoch,controller=new AbortController();
+    const epoch=speechEpoch,controller=new AbortController(),chunks=marinChunks(text);
     voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
     const active=()=>epoch===speechEpoch&&speechEnabled&&!legacy&&!document.hidden&&!blocked&&(isEngaged()||acknowledgement||(greeting&&invitation&&!invitation.hidden));
-    const fallback=()=>{
+    const finish=()=>{
       if(epoch!==speechEpoch)return;
-      if(!active()){stopVoice();syncMicUI();scheduleMic();return;}
-      if(!greeting)notice.textContent='Marin non disponibile: uso la voce del dispositivo.';
-      speakLocal(text,greeting,acknowledgement);
+      stopVoice();syncMicUI();scheduleMic();
     };
-    speechTimer=setTimeout(()=>{controller.abort();fallback();},18000);
-    (async()=>{
+    const fallback=i=>{
+      if(epoch!==speechEpoch)return;
+      if(!active()){finish();return;}
+      notice.textContent='Marin non disponibile per questa parte: uso la voce del dispositivo.';
+      speakLocal(chunks.slice(i).join(' '),greeting,acknowledgement);
+    };
+    const prepare=async chunk=>{
+      if(!marinEligible(chunk)||!active())return null;
+      if(voiceCache.has(chunk))return voiceCache.get(chunk);
+      const request=new AbortController(),abort=()=>request.abort();
+      controller.signal.addEventListener('abort',abort,{once:true});
+      let timeout;
+      const deadline=new Promise(resolve=>{timeout=setTimeout(()=>{abort();resolve(null);},8000);});
+      const load=async()=>{
       try{
-        if(voiceContext.state!=='running')await voiceContext.resume();
-        if(!active())return;
-        const response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim()}),signal:controller.signal});
-        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin')throw Error('voice');
+        const response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:request.signal});
+        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin')return null;
         const bytes=await response.arrayBuffer();
-        if(bytes.byteLength<44||bytes.byteLength>1152044)throw Error('audio_size');
+        if(bytes.byteLength<44||bytes.byteLength>1152044||!active())return null;
         const decoded=await voiceContext.decodeAudioData(bytes);
-        if(!active()){if(epoch===speechEpoch){stopVoice();syncMicUI();scheduleMic();}return;}
-        if(voiceContext.state!=='running'||decoded.duration>24.1)throw Error('audio_locked');
-        clearTimeout(speechTimer);speechTimer=null;voiceRequest=null;
+        if(request.signal.aborted||!active()||!decoded.duration||decoded.duration>24.1)return null;
+        if(voiceCache.size>=12)voiceCache.delete(voiceCache.keys().next().value);
+        voiceCache.set(chunk,decoded);return decoded;
+      }catch{return null;}
+      };
+      try{return await Promise.race([load(),deadline]);}
+      finally{clearTimeout(timeout);controller.signal.removeEventListener('abort',abort);}
+    };
+    async function play(i,prepared){
+      if(!active()){finish();return;}
+      if(i>=chunks.length){finish();return;}
+      notice.textContent='Marin sta preparando la voce…';
+      const decoded=await prepared;
+      if(!active()){finish();return;}
+      if(!decoded||voiceContext.state!=='running'){fallback(i);return;}
+      try{
         const source=voiceContext.createBufferSource(),gain=voiceContext.createGain();
-        voiceSource=source;source.buffer=decoded;gain.gain.value=volume;source.connect(gain);gain.connect(voiceContext.destination);
+        voiceSource=source;voiceGain=gain;source.buffer=decoded;gain.gain.value=volume;source.connect(gain);gain.connect(voiceContext.destination);
+        let next;
         source.onended=()=>{
           if(epoch!==speechEpoch)return;
           if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
-          voiceSource=null;currentUtterance=null;try{source.disconnect();gain.disconnect();}catch{}
-          syncMicUI();scheduleMic();
+          voiceSource=null;voiceGain=null;try{source.disconnect();gain.disconnect();}catch{}
+          play(i+1,next);
         };
-        speechTimer=setTimeout(()=>{if(epoch===speechEpoch){stopVoice();syncMicUI();scheduleMic();}},Math.ceil(decoded.duration*1000)+1500);
+        speechTimer=setTimeout(()=>{if(epoch===speechEpoch)fallback(i);},Math.ceil(decoded.duration*1000)+1500);
         source.start();
         notice.textContent='Voce Marin · generata da IA';
-      }catch{fallback();}
-    })();
+        next=i+1<chunks.length?prepare(chunks[i+1]):Promise.resolve(null);
+      }catch{fallback(i);}
+    }
+    play(0,prepare(chunks[0]));
   }
   function speakLocal(text=lastSpoken, greeting=false, acknowledgement=false){
-    if(!speechEnabled||!speechSupported||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
+    if(!speechEnabled||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
+    if(!speechSupported){notice.textContent='Voce non disponibile: la risposta resta leggibile.';if(marinPilot)retryVoice=text;scheduleMic();return;}
     stopVoice();stopMic();
     const epoch=speechEpoch,chunks=speechChunks(text);
     let voices=[];try{voices=window.speechSynthesis.getVoices().filter(v=>/^it(?:[-_]|$)/i.test(v.lang));}catch{}
@@ -461,12 +507,17 @@ function boot() {
         const u=new SpeechSynthesisUtterance(chunks.shift());currentUtterance=u;u.lang='it-IT';u.volume=volume;u.rate=0.96;
         if(italian)u.voice=italian;
         syncMicUI();
-        u.onend=next;
-        u.onerror=e=>{if(epoch===speechEpoch){if(!greeting&&!['canceled','interrupted','not-allowed'].includes(e?.error))notice.textContent='La voce non è disponibile: puoi leggere la risposta.';finish();}};
-        speechTimer=setTimeout(()=>{
+        const interrupted=()=>{
           if(epoch!==speechEpoch||currentUtterance!==u)return;
-          stopVoice();syncMicUI();scheduleMic();
-        },20000);
+          const remaining=[u.text,...chunks].join(' ');
+          stopVoice();notice.textContent='Riproduzione interrotta. Tocca Oli per riprovare.';
+          if(marinPilot)retryVoice=remaining;
+          syncMicUI();scheduleMic();
+        };
+        u.onstart=()=>{if(epoch===speechEpoch){clearTimeout(speechTimer);speechTimer=setTimeout(interrupted,Math.max(8000,u.text.length*110+3000));}};
+        u.onend=next;
+        u.onerror=e=>{if(epoch===speechEpoch){if(!['canceled','interrupted'].includes(e?.error))interrupted();else finish();}};
+        speechTimer=setTimeout(interrupted,3500);
         window.speechSynthesis.speak(u);
       }catch{if(!greeting)notice.textContent='Voce non disponibile: la risposta resta leggibile.';finish();}
     }
@@ -499,7 +550,7 @@ function boot() {
     micUntil=Date.now()+TTL;storage.set(MIC_SESSION,String(micUntil));
   }
   function canListen(){
-    return micEnabled&&micSupported&&micUntil>Date.now()&&desiredOpen&&!legacy&&!blocked&&!document.hidden&&!busy&&!navigating&&!currentUtterance&&!awaitingAverage&&document.activeElement!==input;
+    return micEnabled&&micSupported&&micUntil>Date.now()&&desiredOpen&&!legacy&&!blocked&&!document.hidden&&!busy&&!navigating&&!currentUtterance&&!awaitingAverage&&!pendingArrival&&document.activeElement!==input;
   }
   function scheduleMic(delay=450){
     if(micTimer!==null){clearTimeout(micTimer);micTimer=null;}
@@ -591,7 +642,7 @@ function boot() {
       else if(url.pathname===CATALOG)scrollTo(document.getElementById('catalog-view-title'))||scrollTo(document.getElementById('catalog-filter-details'));
       return false;
     }
-    if(destination){storage.set(DESTINATION_SESSION,destination);if(lastSpoken)storage.set(REPLY_SESSION,lastSpoken.slice(0,420));}
+    if(destination){storage.set(DESTINATION_SESSION,destination);if(lastSpoken)storage.set(REPLY_SESSION,lastSpoken.slice(0,2000));}
     navigating=true;stopVoice();stopMic();location.assign(url.pathname+url.search+url.hash);return true;
   }
   function rankingCard(){
@@ -610,6 +661,7 @@ function boot() {
   const averagePending=()=>({text:'Sto aprendo la classifica sui consumi medi ARERA. Per personalizzarla, carica la bolletta o chiedi assistenza.',actions:['pdf','contatti']});
   function goHome(action){
     rememberOpen(true);if(micEnabled)minimizeVoice();storage.set(DESTINATION_SESSION,action==='rank'?'rank-average':action);
+    storage.remove(REPLY_SESSION);
     if(action!=='start')storage.set('ol_guide_landing_action',action==='rank'?'media':action);
     navigating=true;stopVoice();stopMic();
     const fast={rank:'average',media:'average',pdf:'pdf',foto:'photo',manuale:'manual'};
@@ -654,7 +706,7 @@ function boot() {
     return gotoPublic(reply.serviceTarget||serviceUrl(service),reply.consult?'consult:'+reply.service:'service:'+reply.service);
   }
   function show(reply, read=true){
-    lastText=String(reply.text||'');lastSpoken=String(reply.spoken||lastText);
+    lastText=String(reply.text||'');lastSpoken=lastText;
     // Reassure whenever Oli proposes our own energy consultant, never mislabel an external specialist.
     if(reply.action==='contatti'||reply.actions?.includes('contatti')||['pv','internet'].includes(reply.service)){
       if(!lastText.includes(CONSULT_ASSURANCE))lastText+=' '+CONSULT_ASSURANCE;
@@ -694,7 +746,7 @@ function boot() {
   show({text:welcome()},false);
   async function submitQuestion(q,fromVoice=false){
     q=String(q||'').trim().slice(0,180);if(!q||legacy||!isEngaged()||busy)return;
-    const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
+    pendingArrival=false;const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
     show({text:'Sto controllando…'},false);syncMicUI();
     let reply;try{reply=await answer(q,onHome);}catch{reply={text:'Non riesco a rispondere ora. Riprova.'};}
     if(id!==requestId)return;
@@ -727,7 +779,7 @@ function boot() {
     }
     rememberOpen(open);
     if(open){setCompact(false);speak(welcome());}
-    else{stopVoice();disableMic();}
+    else{pendingArrival=false;stopVoice();disableMic();}
   }
   function setGeneric(open,user=false){
     opened=open;panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));
@@ -771,6 +823,7 @@ function boot() {
     const panelVisible=!blocked&&isEngaged();
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
+    if(panelVisible&&pendingArrival&&!document.hidden&&!awaitingAverage){pendingArrival=false;speak();}
     if(panelVisible&&(previousBlocked||(!recognition&&micTimer===null)))scheduleMic();
   }
   let queued=false;
@@ -817,8 +870,8 @@ function boot() {
     else if(destination?.startsWith('service:')||destination?.startsWith('consult:')){
       const [kind,k]=destination.split(':');const service=services[k];
       if(service&&location.pathname===service.path)show({text:kind==='consult'?service.consult:service.text,service:k,consult:kind==='consult',actions:['pv','internet'].includes(k)?[]:['pdf','contatti']},false);
-    }else if(onHome&&destination==='rank'){setTimeout(()=>{if(isEngaged())ranking(false);},0);}
-    else if(onHome&&destination==='contatti'){setTimeout(()=>{if(isEngaged()&&!document.documentElement.classList.contains('social-entry-requested'))dispatch('contatti');},0);}
+    }else if(onHome&&destination==='rank'){setTimeout(()=>{if(isEngaged())ranking(true);},0);}
+    else if(onHome&&destination==='contatti'){show({text:arrivedReply||actions.contatti[1],action:'contatti'},false);setTimeout(()=>{if(isEngaged()&&!document.documentElement.classList.contains('social-entry-requested'))dispatch('contatti');},0);}
     else if(onHome&&destination==='start')dispatch('start');
     else if(onHome&&destination==='media'){awaitingAverage=true;show(averagePending(),false);}
     else if(onHome&&['pdf','foto','manuale','business','completa','avvia'].includes(destination)){
@@ -831,18 +884,17 @@ function boot() {
     const results=document.querySelector('.fornitori-consigliati-section');
     const updateAverage=()=>{
       if(!awaitingAverage)return;
-      if(rankingCard()){awaitingAverage=false;show(averageReply(),micEnabled);scheduleMic();}
+      if(rankingCard()){awaitingAverage=false;show(averageReply(),true);scheduleMic();}
       else if(document.getElementById('ol-external-average-status')&&!document.body.classList.contains('ol-landing-average-loading')){
-        awaitingAverage=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},micEnabled);scheduleMic();
+        awaitingAverage=false;show({text:'Il caricamento delle offerte richiede più tempo. Puoi riprovare o caricare la bolletta per un confronto personalizzato.',actions:['media','pdf','contatti']},true);scheduleMic();
       }
     };
     if(results)new MutationObserver(updateAverage).observe(results,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
     if(awaitingAverage){updateAverage();setTimeout(updateAverage,31000);}
   }
   syncMicUI();schedule();
-  if(desiredOpen&&micEnabled&&!awaitingAverage){
-    if(destination&&lastSpoken)speak();else scheduleMic();
-  }
+  if(desiredOpen&&!awaitingAverage&&destination&&lastSpoken&&!['rank','start','rank-average','media'].includes(destination))pendingArrival=true;
+  if(desiredOpen&&micEnabled&&!pendingArrival&&!awaitingAverage)scheduleMic();
   scheduleGreeting();
 }
 if(typeof document!=='undefined'){
