@@ -109,13 +109,17 @@
         .telecom-results { display: flex; flex-direction: column; gap: 8px; }
         .telecom-operator { border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; overflow: hidden; }
         .telecom-operator:has(.telecom-toggle[aria-expanded="true"]) { border-color: #16a34a; }
-        .telecom-toggle { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border: 0; background: transparent; text-align: left; color: var(--text-color); cursor: pointer; min-height: 70px; }
+        .telecom-toggle { width: 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; align-items: center; gap: 12px; padding: 10px 14px; border: 0; background: transparent; text-align: center; color: var(--text-color); cursor: pointer; min-height: 70px; }
         .telecom-toggle:hover { background: #f8fafc; }
         .telecom-identity { flex: 1; min-width: 0; display: grid; gap: 2px; }
         .telecom-provider { font-size: 17px; font-weight: 850; line-height: 1.2; }
         .telecom-count { color: #64748b; font-size: 13px; line-height: 1.3; }
-        .telecom-logo { width: 56px; max-height: 36px; object-fit: contain; }
-        .telecom-chevron { flex: 0 0 10px; width: 10px; height: 10px; border-right: 2px solid #475569; border-bottom: 2px solid #475569; transform: rotate(45deg); margin-right: 4px; }
+        .telecom-logo-shell { position: relative; display: flex; align-items: center; justify-content: center; width: 104px; height: 48px; padding: 6px 8px; border: 1px solid rgba(148,163,184,.45); border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(15,23,42,.06); overflow: hidden; }
+        .telecom-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+        .telecom-logo-shell .telecom-logo-ho { position: absolute; width: 145px; height: 145px; max-width: none; left: 50%; top: 50%; transform: translate(-46%, -45%); clip-path: inset(30% 27% 33% 19%); }
+        .telecom-logo-shell .telecom-logo-very { position: absolute; width: 88px; height: 88px; max-width: none; left: 50%; top: 50%; transform: translate(-46%, -49%); clip-path: inset(29% 12% 32% 3%); }
+        .telecom-logo-sky { border-radius: 4px; }
+        .telecom-chevron { flex: 0 0 10px; width: 10px; height: 10px; border-right: 2px solid #475569; border-bottom: 2px solid #475569; transform: rotate(45deg); margin-right: 4px; justify-self: end; }
         .telecom-toggle[aria-expanded="true"] .telecom-chevron { transform: rotate(225deg); }
         .telecom-panel { border-top: 1px solid #e2e8f0; padding: 14px; background: #f8fafc; }
         .telecom-panel label { display: block; font-size: 14px; font-weight: 750; margin-bottom: 6px; }
@@ -180,7 +184,8 @@
             #partner-internet { margin-top: 12px; padding: 16px 12px; }
             #partner-internet h3 { font-size: 22px; }
             .telecom-filters { margin: 14px 0 12px; }
-            .telecom-toggle { min-height: 65px; padding: 12px; }
+            .telecom-toggle { grid-template-columns: 88px minmax(0, 1fr) 24px; gap: 8px; min-height: 65px; padding: 10px; }
+            .telecom-logo-shell { width: 88px; height: 44px; padding: 5px 6px; }
         }
     </style>
   <link rel="stylesheet" href="/assets/ol-mobile-journey.css?v=0.10.71">
@@ -278,40 +283,9 @@
             </div>
             <p id="telecom-summary" class="telecom-summary" role="status" aria-live="polite"></p>
             <div class="telecom-results" id="telecom-results">
-                <article class="telecom-operator" data-telecom-provider="TIM">
-                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-0">
-                        <span class="telecom-identity"><span class="telecom-provider">TIM</span><span class="telecom-count"></span></span>
-                        <span class="telecom-chevron" aria-hidden="true"></span>
-                    </button>
-                    <div class="telecom-panel" id="telecom-operator-0" hidden>
-                        <div class="telecom-select-wrap">
-                            <label for="telecom-operator-0-plan">Seleziona l'offerta</label>
-                            <select class="telecom-plan" id="telecom-operator-0-plan"></select>
-                        </div>
-                        <p class="telecom-single" hidden></p>
-                        <p class="telecom-description" hidden></p>
-                        <button type="button" class="telecom-cta" disabled>Richiedi ricontatto</button>
-                        <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
-                    </div>
-                </article>
-                <article class="telecom-operator" data-telecom-provider="Fastweb">
-                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-1">
-                        <span class="telecom-identity"><span class="telecom-provider">Fastweb</span><span class="telecom-count"></span></span>
-                        <span class="telecom-chevron" aria-hidden="true"></span>
-                    </button>
-                    <div class="telecom-panel" id="telecom-operator-1" hidden>
-                        <div class="telecom-select-wrap">
-                            <label for="telecom-operator-1-plan">Seleziona l'offerta</label>
-                            <select class="telecom-plan" id="telecom-operator-1-plan"></select>
-                        </div>
-                        <p class="telecom-single" hidden></p>
-                        <p class="telecom-description" hidden></p>
-                        <button type="button" class="telecom-cta" disabled>Richiedi ricontatto</button>
-                        <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
-                    </div>
-                </article>
                 <article class="telecom-operator" data-telecom-provider="EOLO">
                     <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-2">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo" src="/assets/providers/eolo-telecom.webp" alt=""></span>
                         <span class="telecom-identity"><span class="telecom-provider">EOLO</span><span class="telecom-count"></span></span>
                         <span class="telecom-chevron" aria-hidden="true"></span>
                     </button>
@@ -326,15 +300,33 @@
                         <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
                     </div>
                 </article>
-                <article class="telecom-operator" data-telecom-provider="Sky">
-                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-3">
-                        <span class="telecom-identity"><span class="telecom-provider">Sky</span><span class="telecom-count"></span></span>
+                <article class="telecom-operator" data-telecom-provider="Fastweb">
+                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-1">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo" src="/assets/providers/fastweb-telecom.webp" alt=""></span>
+                        <span class="telecom-identity"><span class="telecom-provider">Fastweb</span><span class="telecom-count"></span></span>
                         <span class="telecom-chevron" aria-hidden="true"></span>
                     </button>
-                    <div class="telecom-panel" id="telecom-operator-3" hidden>
+                    <div class="telecom-panel" id="telecom-operator-1" hidden>
                         <div class="telecom-select-wrap">
-                            <label for="telecom-operator-3-plan">Seleziona l'offerta</label>
-                            <select class="telecom-plan" id="telecom-operator-3-plan"></select>
+                            <label for="telecom-operator-1-plan">Seleziona l'offerta</label>
+                            <select class="telecom-plan" id="telecom-operator-1-plan"></select>
+                        </div>
+                        <p class="telecom-single" hidden></p>
+                        <p class="telecom-description" hidden></p>
+                        <button type="button" class="telecom-cta" disabled>Richiedi ricontatto</button>
+                        <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
+                    </div>
+                </article>
+                <article class="telecom-operator" data-telecom-provider="ho. Mobile">
+                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-5">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo telecom-logo-ho" src="/assets/providers/ho-mobile-user.png" alt=""></span>
+                        <span class="telecom-identity"><span class="telecom-provider">ho. Mobile</span><span class="telecom-count"></span></span>
+                        <span class="telecom-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="telecom-panel" id="telecom-operator-5" hidden>
+                        <div class="telecom-select-wrap">
+                            <label for="telecom-operator-5-plan">Seleziona l'offerta</label>
+                            <select class="telecom-plan" id="telecom-operator-5-plan"></select>
                         </div>
                         <p class="telecom-single" hidden></p>
                         <p class="telecom-description" hidden></p>
@@ -344,6 +336,7 @@
                 </article>
                 <article class="telecom-operator" data-telecom-provider="Retelit">
                     <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-4">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo" src="/assets/providers/retelit-telecom.webp" alt=""></span>
                         <span class="telecom-identity"><span class="telecom-provider">Retelit</span><span class="telecom-count"></span></span>
                         <span class="telecom-chevron" aria-hidden="true"></span>
                     </button>
@@ -358,15 +351,33 @@
                         <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
                     </div>
                 </article>
-                <article class="telecom-operator" data-telecom-provider="ho. Mobile">
-                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-5">
-                        <img class="telecom-logo" src="/assets/providers/ho-mobile-user.png" alt="" aria-hidden="true"><span class="telecom-identity"><span class="telecom-provider">ho. Mobile</span><span class="telecom-count"></span></span>
+                <article class="telecom-operator" data-telecom-provider="Sky">
+                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-3">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo telecom-logo-sky" src="/assets/providers/sky-telecom.webp" alt=""></span>
+                        <span class="telecom-identity"><span class="telecom-provider">Sky</span><span class="telecom-count"></span></span>
                         <span class="telecom-chevron" aria-hidden="true"></span>
                     </button>
-                    <div class="telecom-panel" id="telecom-operator-5" hidden>
+                    <div class="telecom-panel" id="telecom-operator-3" hidden>
                         <div class="telecom-select-wrap">
-                            <label for="telecom-operator-5-plan">Seleziona l'offerta</label>
-                            <select class="telecom-plan" id="telecom-operator-5-plan"></select>
+                            <label for="telecom-operator-3-plan">Seleziona l'offerta</label>
+                            <select class="telecom-plan" id="telecom-operator-3-plan"></select>
+                        </div>
+                        <p class="telecom-single" hidden></p>
+                        <p class="telecom-description" hidden></p>
+                        <button type="button" class="telecom-cta" disabled>Richiedi ricontatto</button>
+                        <p class="telecom-cta-note">Verifica e-mail e consulenza OffertaLogica</p>
+                    </div>
+                </article>
+                <article class="telecom-operator" data-telecom-provider="TIM">
+                    <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-0">
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo" src="/assets/providers/tim-telecom.webp" alt=""></span>
+                        <span class="telecom-identity"><span class="telecom-provider">TIM</span><span class="telecom-count"></span></span>
+                        <span class="telecom-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="telecom-panel" id="telecom-operator-0" hidden>
+                        <div class="telecom-select-wrap">
+                            <label for="telecom-operator-0-plan">Seleziona l'offerta</label>
+                            <select class="telecom-plan" id="telecom-operator-0-plan"></select>
                         </div>
                         <p class="telecom-single" hidden></p>
                         <p class="telecom-description" hidden></p>
@@ -376,7 +387,8 @@
                 </article>
                 <article class="telecom-operator" data-telecom-provider="Very Mobile">
                     <button type="button" class="telecom-toggle" aria-expanded="false" aria-controls="telecom-operator-6">
-                        <img class="telecom-logo" src="/assets/providers/very-mobile-user.png" alt="" aria-hidden="true"><span class="telecom-identity"><span class="telecom-provider">Very Mobile</span><span class="telecom-count"></span></span>
+                        <span class="telecom-logo-shell" aria-hidden="true"><img class="telecom-logo telecom-logo-very" src="/assets/providers/very-mobile-user.png" alt=""></span>
+                        <span class="telecom-identity"><span class="telecom-provider">Very Mobile</span><span class="telecom-count"></span></span>
                         <span class="telecom-chevron" aria-hidden="true"></span>
                     </button>
                     <div class="telecom-panel" id="telecom-operator-6" hidden>
@@ -477,7 +489,7 @@
         }
     </script>
     <script>
-        // Catalogo telefonia v0.10.158: selezione compatta, percorso di assistenza invariato.
+        // Catalogo telefonia v0.10.159: selezione compatta, percorso di assistenza invariato.
         (function () {
             "use strict";
             const el = id => document.getElementById("telecom-" + id);
