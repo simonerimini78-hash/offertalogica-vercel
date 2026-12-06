@@ -12,7 +12,7 @@ IA.
 - `data/`: cataloghi ARERA, offerte, brand e report di verifica.
 - `scripts/`: aggiornamento e validazione dei cataloghi.
 - `test/`: test Node e Python del codice attivo.
-- `supabase/`: schema dell'archivio PDF di test.
+- `supabase/`: funzioni Edge editoriali e schema dell'archivio PDF.
 - `docs/`: documentazione tecnica e commerciale corrente.
 
 ## Lettore PDF
@@ -84,13 +84,15 @@ Il progetto contiene esattamente 12 funzioni:
 `staff-analytics`, `staff-leads`, `staff-pdf-analyses`, `staff-preview`,
 `track-event`, `unlock-offers`, `verify-otp`.
 
-Non aggiungere nuove funzioni senza verificare prima il limite del piano
-Vercel.
+Non aggiungere nuove API: mantenere esattamente 12 file in `api/`.
 
 ## Rientro operativo
 
-Prima di apportare modifiche leggere:
+Prima di apportare modifiche verificare l'ultimo commit del branch interessato e
+le dipendenze dei file da modificare. `public/` contiene il frontend operativo;
+le copie in radice e i cataloghi in `data/` non vanno rimossi senza verificare
+script e procedure di aggiornamento.
 
-- `CONTINUA-DA-QUI-CODEX.md`;
-- `docs/STATO-PROGETTO-OFFERTALOGICA.md`;
-- `docs/PULIZIA-REPOSITORY-2026-07-27.md`.
+La documentazione tecnica in `docs/` va consultata verificando la coerenza con
+il codice attuale. Per la cronologia delle versioni e delle vecchie patch fare
+riferimento alla cronologia Git, non a pacchetti di release superati.
