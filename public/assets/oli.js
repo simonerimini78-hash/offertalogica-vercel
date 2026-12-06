@@ -316,6 +316,10 @@ export async function contextualReply(q,home,{history=[],page='other',firstOffer
   const previousRanking=rank||history.some(t=>rankWords.test(norm(t.text))||/personalizz|consumi medi/.test(norm(t.text)));
   const lastAssistant=[...history].reverse().find(t=>t.role==='assistant')?.text||'';
   if(!conversationSafe(q))return {text:'Non inserire dati personali o codici in chat. Per questi dati usa i moduli dedicati.'};
+  const contactGuide={text:'Ti apro il modulo di assistenza gratuita. Compila i campi e invia la richiesta solo se lo desideri: ti risponderemo via email, senza impegno.',guide:'contatti',actions:['contatti']};
+  if(/^(?:si|si grazie|certo|va bene|ok|volentieri|apri|procedi|fammi parlare)(?: per favore)?$/.test(n)&&/\b(?:vuoi|preferisci|ti va)\b[^.!?]*(?:modulo|consulent|contatto|assistenza)/i.test(lastAssistant))return contactGuide;
+  if(/\b(?:chi mi (?:puo |puoi )?aiutare|chi puo aiutarmi|chi mi aiuta|ho bisogno di aiuto|mi serve aiuto|non riesco a scegliere)\b/.test(n)&&!/\bnon voglio\b/.test(n))return {text:'Posso guidarti nel confronto, oppure puoi chiedere assistenza gratuita a un consulente OffertaLogica via email. Vuoi che ti apra il modulo di assistenza?',actions:['contatti']};
+
   if(/\b(?:non so (?:che cosa|che fare|cosa|come|dove)|non saprei|da dove (?:inizio|comincio)|guidami|aiutami a (?:iniziare|cominciare|procedere)|quale pulsante|cosa devo (?:fare|cliccare)|come devo fare|dove devo cliccare|cosa clicco|non capisco cosa fare)\b/.test(n)){
     if(page==='ranking-personal')return {text:'Sei nella classifica. Parti dalla prima offerta, apri Dettagli e condizioni per verificarla. Se vuoi una mano a scegliere, ti accompagno al contatto gratuito con un consulente.',guide:'ranking',actions:['contatti']};
     return {...personalizedHelp,text:'Ti aiuto io. Se hai una bolletta, premi Carica il PDF o Scatta una foto. Altrimenti scegli Inserisci i dati a mano, oppure parti dalla stima media. Se vuoi, possiamo anche chiedere aiuto gratuito a un consulente.',actions:['pdf','foto','manuale','media','contatti']};
