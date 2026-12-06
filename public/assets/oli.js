@@ -322,7 +322,7 @@ export async function contextualReply(q,home,{history=[],page='other',firstOffer
 
   if(/\b(?:non so (?:che cosa|che fare|cosa|come|dove)|non saprei|da dove (?:inizio|comincio)|guidami|aiutami a (?:iniziare|cominciare|procedere)|quale pulsante|cosa devo (?:fare|cliccare)|come devo fare|dove devo cliccare|cosa clicco|non capisco cosa fare)\b/.test(n)){
     if(page==='ranking-personal')return {text:'Sei nella classifica. Parti dalla prima offerta, apri Dettagli e condizioni per verificarla. Se vuoi una mano a scegliere, ti accompagno al contatto gratuito con un consulente.',guide:'ranking',actions:['contatti']};
-    return {...personalizedHelp,text:'Ti aiuto io. Se hai una bolletta, premi Carica il PDF o Scatta una foto. Altrimenti scegli Inserisci i dati a mano, oppure parti dalla stima media. Se vuoi, possiamo anche chiedere aiuto gratuito a un consulente.',actions:['pdf','foto','manuale','media','contatti']};
+    return {...personalizedHelp,text:'Premi Carica il PDF oppure Scatta una foto. Non hai la bolletta? Inserisci i dati a mano o scegli la stima media. Se preferisci, ti aiuto a contattare un consulente gratuito.',actions:['pdf','foto','manuale','media','contatti']};
   }
   if(!command&&/\b(?:come|dove|quale|quali|posso)\b/.test(n)&&/\b(?:caric\w*|alleg\w*|fotograf\w*|scatt\w*|inser\w*)\b/.test(n)){
     if(/\b(?:foto|fotografia|fotocamera)\b/.test(n))return {text:'Ti porto al caricamento. Premi Scatta una foto oppure Scegli foto. Inquadra la pagina con i consumi e le condizioni economiche. Poi controlla i dati letti.',guide:'foto',actions:['foto','pdf','contatti']};
@@ -362,9 +362,9 @@ function boot() {
   // Marin is the sole outgoing voice. Discard the old session override.
   storage.remove('ol_oli_local_voice_v1');
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  let voiceContext=null,voiceRequest=null,voiceGain=null,voicePrimed=false;
+  let voiceContext=null,voiceRequest=null,voiceGain=null,voicePrimed=false,mediaVoice=null,mediaURL='',voiceDeadline=null;
   const voiceSources=new Set();
-  let pendingArrival=false,retryVoice=null,arrivalSpeech='',queuedRankingSpeech='',pendingGuide=null,contactNarration=false;
+  let pendingArrival=false,retryVoice=null,retryAudio=null,arrivalSpeech='',queuedRankingSpeech='',pendingGuide=null,contactNarration=false;
   function ensureVoiceContext(){
     if(!AudioContextClass)return null;
     try{
@@ -372,7 +372,22 @@ function boot() {
       return voiceContext;
     }catch{return null;}
   }
+  function pcmWav(parts){
+    const size=parts.reduce((n,p)=>n+p.byteLength,0),header=new ArrayBuffer(44),v=new DataView(header);
+    const tag=(offset,t)=>{for(let i=0;i<t.length;i++)v.setUint8(offset+i,t.charCodeAt(i));};
+    tag(0,'RIFF');v.setUint32(4,size+36,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,size,true);
+    return new Blob([header,...parts],{type:'audio/wav'});
+  }
+  function ensureMediaVoice(){
+    if(!mediaVoice){mediaVoice=document.createElement('audio');mediaVoice.preload='auto';mediaVoice.playsInline=true;mediaVoice.setAttribute('playsinline','');mediaVoice.hidden=true;document.body.append(mediaVoice);}
+    return mediaVoice;
+  }
+  function primeMediaVoice(){
+    if(mediaVoice)return;
+    try{const audio=ensureMediaVoice();mediaURL=URL.createObjectURL(pcmWav([new Uint8Array(4800)]));audio.src=mediaURL;audio.play().catch(()=>{});}catch{}
+  }
   function resumeVoiceContext(prime=false){
+    if(prime)primeMediaVoice();
     const ctx=ensureVoiceContext();
     if(!ctx)return Promise.resolve(false);
     try{
@@ -390,11 +405,11 @@ function boot() {
   }
   if(AudioContextClass){
     const unlock=e=>{
-      if(e.isTrusted===false||!speechEnabled||legacy||document.hidden)return;
+      if(e.isTrusted===false||!speechEnabled||legacy||document.hidden||!voiceLaunchers.some(el=>el.contains(e.target))&&!container.contains(e.target)&&!invitation?.contains(e.target)&&e.target!==voiceRetry)return;
       const epoch=speechEpoch;
       resumeVoiceContext(true).then(ready=>{
         if(!ready||epoch!==speechEpoch||!retryVoice||blocked||!isEngaged()||busy||currentUtterance||!voiceLaunchers.some(el=>el.contains(e.target)))return;
-        const retry=retryVoice;retryVoice=null;speak(retry);
+        replayVoice();
       });
     };
     for(const event of ['click','keydown'])document.addEventListener(event,unlock,true);
@@ -461,7 +476,21 @@ function boot() {
   const clear=button('Nuova conversazione',()=>{
     pendingArrival=false;pendingGuide=null;contactNarration=false;requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);storage.remove('ol_oli_chat_v1');input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
   });
-  const listenAgain=button('Ascolta',()=>{resumeVoiceContext(true);speak(retryVoice||lastSpoken);});listenAgain.hidden=true;controls.append(listenAgain);
+  const listenAgain=button('Ascolta',()=>replayVoice());listenAgain.hidden=true;controls.append(listenAgain);
+  const voiceRetry=button('Ascolta Oli',()=>replayVoice());
+  voiceRetry.hidden=true;voiceRetry.setAttribute('aria-label','Riproduci la risposta di Oli');
+  voiceRetry.style.cssText='position:fixed;right:88px;bottom:max(74px,calc(env(safe-area-inset-bottom) + 54px));z-index:1099;border:1px solid #176b42;background:#fff;color:#135b36;border-radius:999px;padding:9px 14px;font:600 13px system-ui;box-shadow:0 2px 8px #0002;';
+  document.body.append(voiceRetry);
+  function voiceUnavailable(text,message,audio=null){retryVoice=text;retryAudio=audio;notice.textContent=message;listenAgain.hidden=false;voiceRetry.hidden=!micEnabled||isOpen();syncMicUI();}
+  function replayVoice(){
+    const cached=retryAudio,text=retryVoice||lastSpoken;
+    if(!cached){resumeVoiceContext(true);speak(text);return;}
+    stopVoice();stopMic();const epoch=speechEpoch,audio=ensureMediaVoice();mediaURL=URL.createObjectURL(cached);audio.src=mediaURL;audio.volume=volume;
+    currentUtterance={cloud:true};syncMicUI();
+    const done=(failed=false)=>{if(epoch!==speechEpoch)return;stopVoice();if(failed)voiceUnavailable(text,'Voce non disponibile in questo momento.',cached);syncMicUI();scheduleMic();};
+    audio.onended=()=>done();audio.onerror=()=>done(true);audio.play().catch(()=>done(true));
+    voiceDeadline=setTimeout(()=>done(true),30000);
+  }
   const footer=make('div',null,'oli-footer');footer.append(extras);extras.append(clear);
   const mode=button('Usa la guida precedente',()=>{
     legacy=!legacy;container.classList.toggle('oli-legacy',legacy);schedule();mode.textContent=legacy?'Torna alla conversazione':'Usa la guida precedente';
@@ -487,50 +516,92 @@ function boot() {
   }
   function stopVoice(){
     if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
-    speechEpoch++;currentUtterance=null;retryVoice=null;queuedRankingSpeech='';
+    speechEpoch++;currentUtterance=null;retryVoice=null;retryAudio=null;queuedRankingSpeech='';voiceRetry.hidden=true;
+    if(voiceDeadline!==null){clearTimeout(voiceDeadline);voiceDeadline=null;}
+    if(mediaVoice){try{mediaVoice.onended=null;mediaVoice.onerror=null;mediaVoice.pause();}catch{}}
+    if(mediaURL){URL.revokeObjectURL(mediaURL);mediaURL='';}
     if(voiceRequest){voiceRequest.abort();voiceRequest=null;}
     for(const source of voiceSources){try{source.onended=null;source.stop();source.disconnect();}catch{}}voiceSources.clear();
     if(voiceGain){try{voiceGain.disconnect();}catch{}voiceGain=null;}
   }
   function speak(text=lastSpoken,greeting=false,acknowledgement=false){
     if(!speechEnabled||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
-    if(!ensureVoiceContext()){notice.textContent='Marin non disponibile in questo browser.';scheduleMic();return;}
     stopVoice();stopMic();
     const epoch=speechEpoch,controller=new AbortController(),chunks=marinEligible(text)?[text]:marinChunks(text).filter(marinEligible);
     if(!chunks.length){notice.textContent='Questa risposta resta disponibile in forma scritta.';scheduleMic();return;}
     voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
     const active=()=>epoch===speechEpoch&&!controller.signal.aborted;
     const finish=(completed=false)=>{if(active()){const next=completed?queuedRankingSpeech:'';stopVoice();syncMicUI();if(next&&!busy)speak(next);else scheduleMic();}};
-    const defer=()=>{if(!active())return;finish();retryVoice=text;notice.textContent='Per ascoltare Oli, premi il pulsante Ascolta.';listenAgain.hidden=false;if(micEnabled&&!isOpen()){settingsOpen=true;restoreVisual();}};
-    notice.textContent='Marin sta rispondendo…';listenAgain.hidden=true;
+    let generatedAudio=null;const fail=message=>{if(!active())return;finish();voiceUnavailable(text,message,generatedAudio);};
+    notice.textContent='Marin sta rispondendo…';listenAgain.hidden=true;voiceRetry.hidden=true;
+    const waitRunning=async(ms)=>{
+      const ctx=ensureVoiceContext();if(!ctx)return null;
+      if(ctx.state==='running')return ctx;
+      resumeVoiceContext().catch(()=>{});
+      const until=Date.now()+ms;
+      while(active()&&ctx.state!=='running'&&Date.now()<until)await new Promise(r=>setTimeout(r,50));
+      return active()&&ctx.state==='running'?ctx:null;
+    };
+    // The TTS request starts without waiting for Safari to release the microphone/audio session.
+    resumeVoiceContext().catch(()=>{});
     (async()=>{
-      let timer;
-      const ready=await Promise.race([resumeVoiceContext(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),700);})]);clearTimeout(timer);
-      if(!active())return;if(!ready){defer();return;}
-      const ctx=voiceContext,gain=ctx.createGain();voiceGain=gain;gain.gain.value=volume;gain.connect(ctx.destination);
-      let next=0;
       for(const chunk of chunks){
         if(!active())return;
-        const response=await fetch('/api/health?oli_voice=1&stream=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])});
-        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin'||!response.body)throw Error('audio');
-        const reader=response.body.getReader();let pending=new Uint8Array(0),total=0;
-        const queue=(bytes)=>{
-          if(!active())return;
+        voiceDeadline=setTimeout(()=>fail('La voce impiega troppo tempo. Tocca il piccolo pulsante Ascolta Oli per riprovare.'),20000);
+        const response=await fetch('/api/health?oli_voice=1&stream=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:controller.signal});
+        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin')throw Error(response.status===429?'quota':'audio');
+        const parts=[];let pending=new Uint8Array(0),total=0,ctx=null,gain=null,next=0,started=false,triedContext=false;
+        const clearSources=()=>{for(const source of voiceSources){try{source.onended=null;source.stop();source.disconnect();}catch{}}voiceSources.clear();if(gain){try{gain.disconnect();}catch{}}voiceGain=null;};
+        const queue=bytes=>{
+          if(!active()||!ctx||!bytes.length)return;
+          if(!gain){gain=ctx.createGain();voiceGain=gain;gain.gain.value=volume;gain.connect(ctx.destination);}
           const buffer=ctx.createBuffer(1,bytes.length/2,24000),out=buffer.getChannelData(0),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
           for(let i=0;i<out.length;i++)out[i]=view.getInt16(i*2,true)/32768;
           const source=ctx.createBufferSource();source.buffer=buffer;source.connect(gain);voiceSources.add(source);source.onended=()=>{voiceSources.delete(source);source.disconnect();};
-          if(!next)next=ctx.currentTime+.32;else if(next<ctx.currentTime)next=ctx.currentTime+.08;source.start(next);next+=buffer.duration;notice.textContent='Voce Marin · generata da IA';
+          if(!next)next=ctx.currentTime+.22;else if(next<ctx.currentTime)next=ctx.currentTime+.06;source.start(next);next+=buffer.duration;started=true;notice.textContent='Voce Marin · generata da IA';
         };
-        try{while(active()){
-          const {done,value}=await reader.read();if(done)break;
-          total+=value.length;if(total>1152000)throw Error('size');
+        const consume=async value=>{
+          if(!active()||!value?.length)return;total+=value.length;if(total>1152000)throw Error('size');
+          parts.push(value.slice());
+          if(!ctx&&!started){if(!triedContext){triedContext=true;ctx=await waitRunning(180);}else if(voiceContext?.state==='running')ctx=voiceContext;}
           const joined=new Uint8Array(pending.length+value.length);joined.set(pending);joined.set(value,pending.length);
-          let offset=0;while(joined.length-offset>=19200){queue(joined.subarray(offset,offset+19200));offset+=19200;}pending=joined.slice(offset);
-        }if(pending.length%2||!total)throw Error('audio');if(pending.length)queue(pending);}
-        finally{await reader.cancel().catch(()=>{});}
+          let offset=0;if(ctx)while(joined.length-offset>=19200){queue(joined.subarray(offset,offset+19200));offset+=19200;}
+          pending=joined.slice(offset);
+        };
+        if(response.body?.getReader){
+          const reader=response.body.getReader();
+          try{while(active()){const {done,value}=await reader.read();if(done)break;await consume(value);}}finally{await reader.cancel().catch(()=>{});}
+        }else await consume(new Uint8Array(await response.arrayBuffer()));
+        clearTimeout(voiceDeadline);voiceDeadline=null;
+        if(!active())return;if(!total||total%2)throw Error('audio');
+        if(!ctx)ctx=await waitRunning(400);
+        if(ctx&&pending.length)queue(pending);
+        let played=false;
+        if(started&&ctx?.state==='running'){
+          // Check the audio clock and actual source endings rather than a timer that can fire during interruption.
+          const end=Date.now()+Math.ceil(Math.max(0,next-ctx.currentTime)*1000)+2500;
+          while(active()&&voiceSources.size&&Date.now()<end){
+            if(ctx.state!=='running'){await waitRunning(250);if(ctx.state!=='running')break;}
+            await new Promise(r=>setTimeout(r,70));
+          }
+          played=active()&&voiceSources.size===0&&ctx.currentTime>=next-.08;
+        }
+        if(!active())return;
+        clearSources();
+        if(!played){
+          // Reuse the exact audio already generated: no old system voice and no extra server request.
+          const audio=ensureMediaVoice();if(mediaURL)URL.revokeObjectURL(mediaURL);generatedAudio=pcmWav(parts);mediaURL=URL.createObjectURL(generatedAudio);audio.src=mediaURL;audio.volume=volume;
+          await new Promise((resolve,reject)=>{
+            let timer;const done=(error)=>{clearTimeout(timer);audio.onended=null;audio.onerror=null;controller.signal.removeEventListener('abort',abort);error?reject(error):resolve();};
+            const abort=()=>done(Error('cancelled'));
+            controller.signal.addEventListener('abort',abort,{once:true});audio.onended=()=>done();audio.onerror=()=>done(Error('audio'));
+            timer=setTimeout(()=>done(Error('audio_timeout')),Math.ceil(total/48000*1000)+4000);
+            audio.play().then(()=>{notice.textContent='Voce Marin · generata da IA';},e=>done(e));
+          });
+        }
       }
-      if(active())speechTimer=setTimeout(()=>finish(true),Math.max(0,(next-ctx.currentTime)*1000)+100);
-    })().catch(()=>{if(active()){finish();notice.textContent='Marin momentaneamente non disponibile. Puoi leggere la risposta o premere Ascolta.';retryVoice=text;listenAgain.hidden=false;if(micEnabled&&!isOpen()){settingsOpen=true;restoreVisual();}}});
+      if(active())finish(true);
+    })().catch(e=>{if(active())fail(e?.message==='quota'?'Limite temporaneo della voce Marin.':'Voce non disponibile. Tocca il piccolo pulsante Ascolta Oli per riprovare.');});
   }
   function syncMicUI(){
     if(!micSupported)return;
@@ -552,7 +623,7 @@ function boot() {
   }
   function disableMic(message=''){
     micEnabled=false;micUntil=0;settingsOpen=false;storage.remove(MIC_SESSION);stopMic();
-    if(message){notice.textContent=message;if(!blocked&&!document.hidden){rememberOpen(true);restoreVisual();}}
+    if(message){notice.textContent=message;if(!isOpen()){rememberOpen(false);for(const el of voiceLaunchers)el.setAttribute('title',message);}else if(!blocked&&!document.hidden)rememberOpen(true);}
     else if(!isOpen())rememberOpen(false);
   }
   function refreshMicConsent(){
@@ -687,10 +758,27 @@ function boot() {
   }
   const averageReply=()=>({text:'Ecco la classifica, ordinata per costo annuo stimato. Per sapere quanto conviene a te, ti guido nel caricamento della bolletta. Se preferisci, posso accompagnarti a un consulente gratuito.',actions:['pdf','foto','manuale','contatti']});
   const averagePending=()=>({text:'Sto aprendo il confronto sui consumi medi. Ti spiego come leggere i risultati appena sono disponibili.',actions:['pdf','foto','manuale']});
+  function enterCalculatorInPlace(){
+    if(!onHome||!document.documentElement.classList.contains('social-entry-requested'))return true;
+    if(!micEnabled||typeof SOCIAL_ENTRY_STATE==='undefined'||typeof urlCalcolatoreDaLanding!=='function'||typeof window.OLI2GuidedAction!=='function'||!document.getElementById('mobile-fast-start'))return false;
+    try{
+      const target=new URL(urlCalcolatoreDaLanding(false),location.origin);
+      if(target.origin!==location.origin||target.pathname!=='/index.html')return false;
+      history.pushState({oliCalculator:true},'',target.pathname+target.search);
+      SOCIAL_ENTRY_STATE.requested=false;SOCIAL_ENTRY_STATE.active=false;SOCIAL_ENTRY_STATE.isSocialJourney=false;
+      window.__OFFERTALOGICA_SOCIAL_ENTRY_REQUESTED__=false;window.__OFFERTALOGICA_LANDING_REQUESTED__=false;
+      document.documentElement.classList.remove('social-entry-requested');document.body.classList.remove('social-entry-active');
+      if(typeof registraVistaInizialeAnalytics==='function')registraVistaInizialeAnalytics();
+      // Browser Back returns to the original landing with its normal initialization.
+      window.addEventListener('popstate',()=>{if(new URLSearchParams(location.search).get('landing')!=='0')location.reload();},{once:true});
+      return true;
+    }catch{return false;}
+  }
   function guideTarget(reply){
     const mode=reply.guide;
     if(!['personalize','pdf','foto','manuale','ranking','contatti'].includes(mode))return false;
     closeOptionalPrompts();
+    if(onHome&&document.documentElement.classList.contains('social-entry-requested'))enterCalculatorInPlace();
     if(mode==='contatti'){show(reply,false);if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('contatti',true);return true;}contactNarration=true;dispatch('contatti');if(!navigating&&!blocked)speak(lastSpoken,false,true);return true;}
     if(!onHome||document.documentElement.classList.contains('social-entry-requested')){
       show(reply,false);goHome(mode==='personalize'?'personalize':mode==='ranking'?'rank':mode,true);return true;
@@ -724,8 +812,9 @@ function boot() {
 
   }
   function ranking(read=true){
+    const wasLanding=onHome&&document.documentElement.classList.contains('social-entry-requested');if(wasLanding)enterCalculatorInPlace();
     if(!onHome||document.documentElement.classList.contains('social-entry-requested')){goHome('rank');return true;}
-    const card=rankingCard();
+    const card=wasLanding?null:rankingCard();
     const average=typeof modalitaCalcolo!=='undefined'?modalitaCalcolo==='media':document.getElementById('btn-attiva-medi')?.classList.contains('selected')||document.body.classList.contains('mobile-fast-mode-average');
     if(card){if(micEnabled)minimizeVoice();else setCompact(true);scrollTo(card);show(average?averageReply():{text:'Ecco la classifica sui tuoi consumi. Controlla costi e condizioni; puoi chiedere assistenza.',actions:['contatti']},read);return true;}
     const personal=!!document.querySelector('#pdf-selected-files .pdf-file-item')||document.getElementById('btn-attiva-precisi')?.classList.contains('selected')||
