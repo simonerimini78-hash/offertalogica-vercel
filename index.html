@@ -808,14 +808,25 @@
         .activation-helper-actions { position: sticky; bottom: -22px; z-index: 2; margin: 14px -2px -22px; padding: 12px 2px 20px; border-top: 1px solid #e2e8f0; background: linear-gradient(180deg, rgba(255,255,255,.94), #fff 26%); }
         .assistance-rescue-backdrop { position: fixed; inset: 0; z-index: 1100; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.62); }
         .assistance-rescue-modal { width: min(520px, 100%); max-height: min(90vh, 680px); overflow: auto; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(15,23,42,.30); }
-        .assistance-rescue-modal h3 { margin: 0 0 7px; color: var(--text-color); font-size: 21px; }
-        .assistance-rescue-modal p { margin: 0 0 15px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
-        .assistance-rescue-actions { display: grid; gap: 10px; }
-        .assistance-rescue-actions button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 850; cursor: pointer; }
-        .assistance-rescue-actions .is-primary { background: var(--primary); color: #fff; }
-        .assistance-rescue-actions .is-help { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-        .assistance-rescue-actions .is-secondary { background: #e2e8f0; color: var(--text-color); }
-        .assistance-rescue-note { margin-top: 12px; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+        /* V156 — popup consulenza OffertaLogica, mobile-first. */
+        .assistance-rescue-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .assistance-rescue-brand { color: var(--primary-hover); font-size: 16px; font-weight: 850; }
+        .assistance-rescue-close { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: #f1f5f9; color: var(--text-color); font-size: 26px; line-height: 1; cursor: pointer; }
+        .assistance-rescue-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #dcfce7; color: var(--primary-hover); margin: 0 auto 12px; }
+        .assistance-rescue-modal h3 { margin: 0 0 8px; color: var(--text-color); font-size: 24px; line-height: 1.2; text-align: center; }
+        .assistance-rescue-modal p { margin: 0 0 20px; color: #475569; font-size: 16px; line-height: 1.45; text-align: center; }
+        .assistance-rescue-actions { display: grid; gap: 8px; }
+        .assistance-rescue-actions button { width: 100%; min-height: 48px; border: 0; border-radius: 12px; padding: 12px 10px; font-size: 16px; line-height: 1.25; font-weight: 800; cursor: pointer; }
+        .assistance-rescue-actions .is-primary { min-height: 56px; background: var(--primary-hover); color: #fff; animation: ol-rescue-consultation-pulse 2.5s ease-in-out 2; }
+        .assistance-rescue-actions .is-secondary { background: #f1f5f9; color: #334155; }
+        .assistance-rescue-modal button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        @keyframes ol-rescue-consultation-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+            50% { box-shadow: 0 0 0 5px rgba(22,163,74,.20); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .assistance-rescue-actions .is-primary { animation: none; }
+        }
         .assistance-rescue-success { display: none; padding: 14px; border: 1px solid #bbf7d0; border-radius: 10px; background: #f0fdf4; color: #14532d; line-height: 1.45; }
         .locked-offer { position: relative; }
         .locked-offer .partner-title::before { content: "Offerta riservata "; color: var(--accent); }
@@ -896,8 +907,8 @@
         @media (max-width: 600px) {
             body { padding: 12px; }
             .activation-helper-fab { left: 12px; right: 12px; bottom: 132px; width: auto; border-radius: 12px; }
-            .assistance-rescue-backdrop { padding: 12px; align-items: flex-end; }
-            .assistance-rescue-modal { width: 100%; max-height: min(88vh, 680px); border-radius: 16px 16px 10px 10px; padding: 18px; }
+            .assistance-rescue-backdrop { padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); align-items: flex-end; }
+            .assistance-rescue-modal { width: 100%; max-height: min(88vh, 680px); max-height: min(88dvh, 680px); border-radius: 20px 20px 12px 12px; padding: 18px; }
             .activation-helper-field { grid-template-columns: 1fr; }
             .activation-helper-field button { width: 100%; }
             header { padding: 16px 8px 22px 8px !important; }
@@ -6906,7 +6917,7 @@
 
   /* Scelta percorso e attivazione. */
   .offer-path-option small,.offer-path-note,.offer-path-switcho-head span{font-size:13.5px!important;line-height:1.4!important}
-  .activation-helper-field small,.activation-helper-missing,.assistance-rescue-note{font-size:13.5px!important;line-height:1.45!important}
+  .activation-helper-field small,.activation-helper-missing{font-size:13.5px!important;line-height:1.45!important}
   .lead-field,.lead-consent,.lead-privacy-note{font-size:14.5px!important;line-height:1.48!important}
   .lead-consent-detail{font-size:13.5px!important;line-height:1.45!important}
 
@@ -17048,14 +17059,16 @@ function mostraRichiestaAssistenza(reason = "manual", options = {}) {
   if (!backdrop || !title || !copy || !actions || !successBox) return false;
   LEAD_STATE.assistance.reason = reason;
   if (!success) marcaAssistenzaMostrata();
-  title.innerText = success ? "Richiesta ricevuta" : "Ti serve una mano?";
+  title.innerText = success ? "Richiesta ricevuta" : "Hai dubbi sulla tua bolletta?";
   copy.innerText = success
     ? "Il numero è stato verificato. OffertaLogica non effettua chiamate telefoniche: se hai richiesto assistenza, ti contatteremo via email. Controlla anche la cartella Spam o Posta indesiderata."
-    : "Se vuoi una mano, puoi continuare con Switcho, partner di OffertaLogica. Crea il tuo profilo: alla burocrazia pensa Switcho. Oppure puoi restare su OffertaLogica.";
+    : "Un nostro consulente ti aiuta a capire se puoi risparmiare.";
   actions.style.display = success ? "none" : "grid";
   successBox.style.display = success ? "block" : "none";
+  actions.querySelectorAll("button").forEach((button) => { button.disabled = success; });
+  successBox.querySelectorAll("button").forEach((button) => { button.disabled = !success; });
   backdrop.style.display = "flex";
-  a11yApriDialog(backdrop, success ? "#assistance-rescue-success-close" : "#assistance-rescue-open-guide");
+  a11yApriDialog(backdrop, success ? "#assistance-rescue-success-close" : "#assistance-rescue-callback");
   if (!success) trackEvent("assistance_prompt_shown", { reason });
   return true;
 }
@@ -17069,13 +17082,6 @@ function chiudiRichiestaAssistenza(source = "close") {
   if (backdrop) backdrop.style.display = "none";
   a11yChiudiDialog(backdrop);
   trackEvent("assistance_prompt_closed", { source, reason: LEAD_STATE.assistance?.reason || "" });
-}
-
-function apriGuidaDaRichiestaAssistenza() {
-  const reason = LEAD_STATE.assistance?.reason || "manual";
-  chiudiRichiestaAssistenza("open_switcho");
-  trackEvent("assistance_switcho_redirect", { reason });
-  apriLandingSwitcho(`assistance_${reason}`);
 }
 
 function richiediRicontattoAssistenza() {
@@ -22442,7 +22448,7 @@ function collegaEventiUX() {
   document.getElementById("activation-helper-backdrop")?.addEventListener("click", (event) => {
     if (event.target?.id === "activation-helper-backdrop") chiudiAssistenteAttivazione();
   });
-  document.getElementById("assistance-rescue-open-guide")?.addEventListener("click", apriGuidaDaRichiestaAssistenza);
+  document.getElementById("assistance-rescue-close")?.addEventListener("click", () => chiudiRichiestaAssistenza("close"));
   document.getElementById("assistance-rescue-callback")?.addEventListener("click", richiediRicontattoAssistenza);
   document.getElementById("assistance-rescue-continue")?.addEventListener("click", () => chiudiRichiestaAssistenza("continue"));
   document.getElementById("assistance-rescue-success-close")?.addEventListener("click", () => chiudiRichiestaAssistenza("success_close"));
@@ -22934,22 +22940,27 @@ if (document.readyState === "loading") {
     </div>
 </div>
 
-<div class="assistance-rescue-backdrop" id="assistance-rescue-backdrop" role="dialog" aria-modal="true" aria-labelledby="assistance-rescue-title">
+<div class="assistance-rescue-backdrop" id="assistance-rescue-backdrop" role="dialog" aria-modal="true" aria-labelledby="assistance-rescue-title" aria-describedby="assistance-rescue-copy">
     <div class="assistance-rescue-modal">
-        <h3 id="assistance-rescue-title">Ti serve una mano?</h3>
-        <p id="assistance-rescue-copy">Se vuoi una mano, puoi continuare con Switcho, partner di OffertaLogica. Crea il tuo profilo: alla burocrazia pensa Switcho. Oppure puoi restare su OffertaLogica.</p>
+        <div class="assistance-rescue-header">
+            <span class="assistance-rescue-brand">OffertaLogica</span>
+            <button type="button" class="assistance-rescue-close" id="assistance-rescue-close" aria-label="Chiudi richiesta di assistenza">×</button>
+        </div>
+        <div class="assistance-rescue-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13v-2a9 9 0 0 1 18 0v5a5 5 0 0 1-5 5h-3"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></svg>
+        </div>
+        <h3 id="assistance-rescue-title">Hai dubbi sulla tua bolletta?</h3>
+        <p id="assistance-rescue-copy">Un nostro consulente ti aiuta a capire se puoi risparmiare.</p>
         <div class="assistance-rescue-actions" id="assistance-rescue-actions">
-            <button type="button" class="is-primary" id="assistance-rescue-open-guide">Continua con Switcho</button>
-            <button type="button" class="is-help" id="assistance-rescue-callback">Richiedi assistenza via email</button>
-            <button type="button" class="is-secondary" id="assistance-rescue-continue">Continua da solo</button>
+            <button type="button" class="is-primary" id="assistance-rescue-callback">Richiedi consulenza gratuita</button>
+            <button type="button" class="is-secondary" id="assistance-rescue-continue">No, grazie</button>
         </div>
         <div class="assistance-rescue-success" id="assistance-rescue-success">
             La richiesta di assistenza è stata registrata. OffertaLogica non effettua chiamate telefoniche: se necessario ti contatteremo via email. Controlla anche la cartella Spam o Posta indesiderata. Puoi continuare a usare il calcolatore e i dati già inseriti restano disponibili.
             <div class="lead-actions">
-                <button type="button" class="lead-primary" id="assistance-rescue-success-close">Continua sul calcolatore</button>
+                <button type="button" class="lead-primary" id="assistance-rescue-success-close" disabled>Continua sul calcolatore</button>
             </div>
         </div>
-        <div class="assistance-rescue-note">Questo pulsante apre direttamente la landing Switcho dedicata a OffertaLogica. I dati inseriti su OffertaLogica non vengono trasferiti automaticamente.</div>
     </div>
 </div>
 
