@@ -301,6 +301,14 @@ export function marinChunks(text){
   }
   return out;
 }
+const CATALOG_INTRO='Puoi consultare le offerte qui. Per verificare quanto risparmi, confronta la tua bolletta.';
+const STATIC_MARIN=Object.freeze({
+  [CATALOG_INTRO]:'/assets/oli-voice/catalog-v1.mp3',
+  'Ecco la classifica basata sui consumi medi ARERA.':'/assets/oli-voice/rank-v1.mp3',
+  'Userai un profilo medio: non è una stima personalizzata.':'/assets/oli-voice/pending-v1.mp3',
+  'Ciao, sono Oli. Attiva il microfono e potremo parlare. Se preferisci, scrivimi.':'/assets/oli-voice/welcome-mic-v1.mp3',
+  'Ciao, sono Oli. Come posso aiutarti? Puoi scrivermi qui.':'/assets/oli-voice/welcome-text-v1.mp3'
+});
 const marinEligible=text=>typeof text==='string'&&text.length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
 function boot() {
   if (!ENABLED || window.OLI2) return;
@@ -309,7 +317,7 @@ function boot() {
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   let voiceContext=null,voiceRequest=null,voiceSource=null,voiceGain=null,voicePrimed=false;
   const voiceCache=new Map();
-  let pendingArrival=false,retryVoice=null;
+  let pendingArrival=false,retryVoice=null,arrivalSpeech='';
   function ensureVoiceContext(){
     if(!AudioContextClass)return null;
     try{
@@ -442,7 +450,7 @@ function boot() {
       stopVoice();notice.textContent='Marin non supportata da questo browser. La risposta resta leggibile.';syncMicUI();scheduleMic();return;
     }
     stopVoice();stopMic();
-    const epoch=speechEpoch,controller=new AbortController(),chunks=marinChunks(text);
+    const epoch=speechEpoch,controller=new AbortController(),chunks=Object.hasOwn(STATIC_MARIN,text)?[text]:marinChunks(text);
     if(!chunks.length){scheduleMic();return;}
     voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
     const active=()=>epoch===speechEpoch&&speechEnabled&&!legacy&&!document.hidden&&!blocked&&(isEngaged()||acknowledgement||(greeting&&invitation&&!invitation.hidden));
@@ -466,9 +474,19 @@ function boot() {
       const deadline=new Promise(resolve=>{timeout=setTimeout(()=>{fallbackReason='tempo di risposta di Marin superato';abort();resolve(null);},10000);});
       const load=async()=>{
       try{
-        const response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:request.signal});
-        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin'){
-          fallbackReason=response.status===429?'limite temporaneo della voce Marin':response.status===503?'Marin temporaneamente non disponibile':'risposta audio non valida';return null;
+        const asset=Object.hasOwn(STATIC_MARIN,chunk)?STATIC_MARIN[chunk]:null;
+        let response=null;
+        if(asset){
+          try{response=await fetch(asset,{credentials:'same-origin',cache:'force-cache',signal:request.signal});}catch{}
+          if(response?.ok&&!/^audio\//i.test(response.headers.get('Content-Type')||''))response=null;
+        }
+        // Only use the existing Marin endpoint if the static recording is unavailable.
+        if(!response?.ok){
+          response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:request.signal});
+          if(response.ok&&response.headers.get('X-Oli-Voice')!=='marin')response=null;
+        }
+        if(!response?.ok){
+          fallbackReason=response?.status===429?'limite temporaneo della voce Marin':response?.status===503?'Marin temporaneamente non disponibile':'risposta audio non valida';return null;
         }
         const bytes=await response.arrayBuffer();
         if(bytes.byteLength<44||bytes.byteLength>1152044||!active())return null;
@@ -751,7 +769,7 @@ function boot() {
       dispatch(reply.action);if(!navigating&&!blocked&&isEngaged()&&!currentUtterance)speak();return true;
     }
     if(reply.service){show(reply,false);if(!serviceNavigate(reply))speak();return true;}
-    if(reply.navigate){show(reply,false);if(!gotoPublic(reply.navigate,reply.navigate.startsWith(CATALOG)?'catalog':'guide'))speak();return true;}
+    if(reply.navigate){show(reply,false);const catalog=reply.navigate.startsWith(CATALOG);if(!gotoPublic(reply.navigate,catalog?'catalog':'guide'))speak(catalog?CATALOG_INTRO:lastSpoken);return true;}
     return false;
   }
   show({text:welcome()},false);
@@ -834,7 +852,7 @@ function boot() {
     const panelVisible=!blocked&&isEngaged();
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
-    if(panelVisible&&pendingArrival&&!document.hidden){pendingArrival=false;speak(awaitingAverage?averagePending().spoken:lastSpoken);}
+    if(panelVisible&&pendingArrival&&!document.hidden){pendingArrival=false;const intro=arrivalSpeech;arrivalSpeech='';speak(awaitingAverage?averagePending().spoken:intro||lastSpoken);}
     if(panelVisible&&(previousBlocked||(!recognition&&micTimer===null)))scheduleMic();
   }
   let queued=false;
@@ -877,7 +895,7 @@ function boot() {
     restoreVisual();
     if(destination==='rank-average'&&onHome){awaitingAverage=true;show(averagePending(),false);}
     else if(destination==='guide')show({text:arrivedReply||'Ecco la pagina richiesta. Dimmi pure se vuoi approfondire.'},false);
-    else if(destination==='catalog')show({text:arrivedReply||'Puoi consultare le offerte qui. Per verificare quanto risparmi, confronta la tua bolletta.',actions:['pdf','contatti']},false);
+    else if(destination==='catalog'){arrivalSpeech=CATALOG_INTRO;show({text:arrivedReply||CATALOG_INTRO,actions:['pdf','contatti']},false);}
     else if(destination?.startsWith('service:')||destination?.startsWith('consult:')){
       const [kind,k]=destination.split(':');const service=services[k];
       if(service&&location.pathname===service.path)show({text:kind==='consult'?service.consult:service.text,service:k,consult:kind==='consult',actions:['pv','internet'].includes(k)?[]:['pdf','contatti']},false);
