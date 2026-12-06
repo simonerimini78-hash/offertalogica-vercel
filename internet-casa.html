@@ -2,7 +2,6 @@
 <html lang="it">
 <head>
     <script src="/assets/ol-staff-preview.js?v=0.10.145"></script>
-    <!--Tradedoubler site verification cidd973bbed-1203-458b-841b-ed0a9816a8f2-->
     <script>window._iub=window._iub||[];window._iub.csConfiguration=window._iub.csConfiguration||{};window._iub.csConfiguration.floatingPreferencesButtonDisplay=false;</script>
     <script type="text/javascript" src="https://embeds.iubenda.com/widgets/7a8d1e4e-6d87-44e3-9842-5e8991323410.js"></script>
     <!-- Google tag (gtag.js) - Google Ads: AW-981118984 -->
@@ -97,17 +96,40 @@
         .partner-box strong { display: block; font-size: 20px; color: #1e3a8a; }
         .partner-box p { color: #1d4ed8; font-size: 14px; line-height: 1.5; }
         .pending-link { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border-radius: 10px; background: #e2e8f0; color: #334155; font-weight: 900; text-decoration: none; white-space: nowrap; }
-        .affiliate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
-        .affiliate-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center; padding: 18px; border-radius: 15px; border: 1px solid rgba(22,163,74,.22); background: #ffffff; box-shadow: 0 12px 30px rgba(15,23,42,.06); }
-        .affiliate-logo { width: 150px; height: 88px; border: 1px solid rgba(148,163,184,.35); border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
-        .affiliate-logo img { display: block; width: auto; height: auto; max-width: 118px; max-height: 58px; object-fit: contain; object-position: center; }
-        .affiliate-card h4 { font-size: 22px; line-height: 1.15; color: #0f172a; margin-bottom: 6px; }
-        .affiliate-card p { color: #475569; font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
-        .affiliate-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-        .affiliate-meta span { display: inline-flex; align-items: center; min-height: 26px; padding: 5px 9px; border-radius: 999px; background: #f0fdf4; color: #166534; font-size: 12px; font-weight: 900; }
-        .affiliate-link { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 11px 16px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 900; text-decoration: none; box-shadow: 0 12px 26px rgba(22,163,74,.20); }
-        .affiliate-link:hover { background: var(--primary-hover); }
-        .disclosure { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: #fffbeb; color: #78350f; border: 1px solid #fde68a; font-size: 13px; line-height: 1.45; }
+        .telecom-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        .telecom-nav a { padding: 8px 12px; border: 1px solid var(--border); color: #334155; background: #f8fafc; border-radius: 10px; text-decoration: none; font-weight: 700; }
+        .telecom-group { margin-top: 28px; scroll-margin-top: 16px; }
+        .telecom-group h4 { font-size: 20px; line-height: 1.3; margin-bottom: 12px; }
+        .telecom-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .telecom-card { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 16px; gap: 8px; min-width: 0; border-radius: 14px; border: 1px solid #cbd5e1; background: #fff; color: var(--text-color); cursor: pointer; }
+        .telecom-card:hover { border-color: var(--primary-hover); background: #f8fdf9; }
+        .telecom-card:focus-visible, .telecom-dialog button:focus-visible, .telecom-dialog input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        .telecom-provider { color: #166534; font-weight: 800; font-size: 13px; }
+        .telecom-provider img { display: block; max-width: 100px; max-height: 40px; object-fit: contain; }
+        .telecom-name { font-size: 18px; font-weight: 850; line-height: 1.25; overflow-wrap: anywhere; }
+        .telecom-description { color: #475569; font-size: 14px; line-height: 1.45; padding-bottom: 5px; }
+        .telecom-cta { width: 100%; margin-top: auto; background: var(--primary-hover); color: #fff; border-radius: 9px; padding: 10px 8px; text-align: center; font-weight: 800; font-size: 14px; }
+        .telecom-note { color: #475569; font-size: 14px; margin-top: 14px; }
+        .telecom-dialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; border: 1px solid var(--border); border-radius: 16px; padding: 20px; color: var(--text-color); background: #fff; box-shadow: 0 24px 60px rgba(15,23,42,.28); }
+        .telecom-dialog::backdrop { background: rgba(15,23,42,.65); }
+        .telecom-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .telecom-dialog-header h3 { font-size: 22px; line-height: 1.25; }
+        .telecom-dialog .telecom-close { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 9px; cursor: pointer; font-size: 25px; color: #334155; background: #f1f5f9; }
+        .telecom-selection { margin: 12px 0; padding: 10px; border-radius: 9px; color: #14532d; background: #f0fdf4; font-weight: 750; overflow-wrap: anywhere; }
+        .telecom-dialog p { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
+        .telecom-field { display: grid; gap: 5px; margin: 12px 0; font-weight: 700; font-size: 14px; }
+        .telecom-field input { width: 100%; padding: 10px; min-height: 46px; border: 1px solid #94a3b8; border-radius: 9px; font-size: 16px; color: #0f172a; background: #fff; }
+        .telecom-consent { display: flex; gap: 10px; align-items: flex-start; background: #f8fafc; padding: 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; line-height: 1.4; }
+        .telecom-consent input { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; }
+        .telecom-consent a { color: #1d4ed8; }
+        .telecom-action { min-height: 46px; width: 100%; border: 0; border-radius: 9px; margin-top: 12px; padding: 10px; background: var(--primary-hover); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+        .telecom-action.secondary { background: #f1f5f9; color: #334155; border: 1px solid var(--border); }
+        .telecom-dialog button:disabled { opacity: .6; cursor: wait; }
+        .telecom-status { font-size: 14px; margin-top: 12px; color: #166534; overflow-wrap: anywhere; }
+        .telecom-status[data-error="true"] { color: #b91c1c; }
+        .telecom-dialog [hidden] { display: none !important; }
+        @media(max-width: 860px) { .telecom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media(max-width: 560px) { .telecom-grid { grid-template-columns: 1fr; } .telecom-dialog { padding: 16px; } }
         .footer-privacy-action { background: transparent; border: 0; color: #555; text-decoration: none; margin: 0 10px; cursor: pointer; font-size: 13px; font-weight: 600; }
         .footer-privacy-action:hover { color: var(--accent); text-decoration: underline; }
         footer { text-align: center; padding: 40px 20px; color: #777; border-top: 2px solid #f0f0f0; margin-top: 50px; font-size: 13px; }
@@ -117,7 +139,7 @@
         @media (max-width: 860px) {
             .hero { grid-template-columns: 1fr; padding-top: 14px; }
             .network-visual { min-height: auto; }
-            .info-grid, .partner-grid, .affiliate-grid { grid-template-columns: 1fr; }
+            .info-grid, .partner-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 560px) {
             .page-shell { padding: 12px; }
@@ -127,11 +149,7 @@
             .hero-copy { font-size: 16px; }
             .section { padding: 20px 16px; border-radius: 14px; }
             .network-grid { grid-template-columns: 1fr; }
-            .affiliate-card { grid-template-columns: 1fr; text-align: center; }
-            .affiliate-logo { margin: 0 auto; }
-            .affiliate-meta { justify-content: center; }
             .top-nav a, .pending-link { width: 100%; }
-            .affiliate-link { width: 100%; }
             footer a, .footer-privacy-action { display: inline-flex; margin: 6px 8px; }
         }
     </style>
@@ -166,8 +184,8 @@
         <section class="hero" aria-labelledby="hero-title">
             <div>
                 <span class="eyebrow">Internet casa e mobile</span>
-                <h2 id="hero-title">Offerte mobile e internet per la casa.</h2>
-                <p class="hero-copy">Scopri proposte selezionate per SIM, giga e connettivita domestica. Il confronto energia resta separato, ma puoi completare il controllo delle utenze di casa.</p>
+                <h2 id="hero-title">Offerte mobile, internet casa e business.</h2>
+                <p class="hero-copy">Scopri le soluzioni per SIM, internet casa e connettività aziendale. Scegli il piano che ti interessa: un consulente OffertaLogica verificherà per te disponibilità e condizioni aggiornate.</p>
                 <div class="hero-actions">
                     <a class="primary-link" href="/speed-test.html">Fai lo Speed Test</a>
                     <a class="secondary-link" href="#partner-internet">Vedi le offerte</a>
@@ -208,29 +226,483 @@
             </div>
         </section>
 
-        <section class="section" id="partner-internet">
-            <h3>Offerte mobile</h3>
-            <div class="affiliate-grid">
-                <article class="affiliate-card">
-                    <div class="affiliate-logo">
-                        <img src="/assets/providers/ho-mobile-user.png" alt="ho. Mobile">
-                    </div>
-                    <div>
-                        <h4>ho. Mobile</h4>
-                        <a class="affiliate-link" data-affiliate-provider="ho. Mobile" data-affiliate-network="Tradedoubler" data-affiliate-offer="ho_mobile" href="https://clk.tradedoubler.com/click?p=295759&a=3487966&epi=offertalogica&epi2=ho_mobile&url=https%3A%2F%2Fwww.ho-mobile.it%2F" target="_blank" rel="sponsored noopener" aria-label="Vai all'offerta ho. Mobile">Vai all'offerta</a>
-                    </div>
-                </article>
-                <article class="affiliate-card">
-                    <div class="affiliate-logo">
-                        <img src="/assets/providers/very-mobile-user.png" alt="Very Mobile">
-                    </div>
-                    <div>
-                        <h4>Very Mobile</h4>
-                        <a class="affiliate-link" data-affiliate-provider="Very Mobile" data-affiliate-network="Tradedoubler" data-affiliate-offer="very_mobile" href="https://clk.tradedoubler.com/click?p=311913&a=3487966&epi=offertalogica&epi2=very_mobile&url=https%3A%2F%2Fverymobile.it%2Fofferte%2Fvery-599-all" target="_blank" rel="sponsored noopener" aria-label="Vai all'offerta Very Mobile">Vai all'offerta</a>
-                    </div>
-                </article>
-            </div>
+        <section class="section" id="partner-internet" aria-labelledby="telecom-title">
+            <h3 id="telecom-title">Scegli il piano che ti interessa</h3>
+            <p>Per privati, professionisti e aziende. Tutte le richieste sono gestite esclusivamente da OffertaLogica e dal suo consulente incaricato.</p>
+            <p class="telecom-note">Le famiglie di piani sono indicative: disponibilità, prezzi, promozioni e copertura verranno confermati dal consulente. La richiesta non attiva alcun contratto.</p>
+            <nav class="telecom-nav" aria-label="Categorie offerte telefonia">
+                <a href="#mobile-privati">Mobile · Privati</a>
+                <a href="#internet-privati">Internet casa · Privati</a>
+                <a href="#convergenza-privati">Internet + mobile / TV · Privati</a>
+                <a href="#mobile-business">Mobile · Partita IVA e aziende</a>
+                <a href="#internet-business">Internet · Partita IVA e aziende</a>
+                <a href="#altri-business">Convergenza e intrattenimento · Business</a>
+            </nav>
+            <section class="telecom-group" id="mobile-privati" aria-labelledby="mobile-privati-title">
+                <h4 id="mobile-privati-title">Mobile · Privati</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-ho" data-provider="ho. Mobile" data-offer="ho. Mobile" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider"><img src="/assets/providers/ho-mobile-user.png" alt="ho. Mobile"></span>
+                        <span class="telecom-name">ho. Mobile</span>
+                        <span class="telecom-description">SIM e portabilità del numero</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-very" data-provider="Very Mobile" data-offer="Very Mobile" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider"><img src="/assets/providers/very-mobile-user.png" alt="Very Mobile"></span>
+                        <span class="telecom-name">Very Mobile</span>
+                        <span class="telecom-description">SIM e portabilità del numero</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-famiglia" data-provider="TIM" data-offer="TIM 5G Power Famiglia" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM 5G Power Famiglia</span>
+                        <span class="telecom-description">Piano mobile in convergenza con linea fissa TIM</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-giga-famiglia" data-provider="TIM" data-offer="TIM Giga Power Famiglia" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Giga Power Famiglia</span>
+                        <span class="telecom-description">SIM dati in convergenza con linea fissa TIM</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-mobile" data-provider="TIM" data-offer="TIM Mobile" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Mobile</span>
+                        <span class="telecom-description">Offerta mobile abbinata alla linea fissa</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-power-mobile" data-provider="TIM" data-offer="TIM Power Mobile" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Power Mobile</span>
+                        <span class="telecom-description">Offerta mobile in convergenza</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-junior" data-provider="TIM" data-offer="TIM Junior UNICA" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Junior UNICA</span>
+                        <span class="telecom-description">Soluzione mobile per under 18, con requisiti di convergenza</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-60" data-provider="TIM" data-offer="TIM 60+ UNICA" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM 60+ UNICA</span>
+                        <span class="telecom-description">Soluzione mobile per over 60, con requisiti di convergenza</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile" data-provider="Fastweb" data-offer="Fastweb Mobile" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile</span>
+                        <span class="telecom-description">SIM e portabilità del numero</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile-full" data-provider="Fastweb" data-offer="Fastweb Mobile Full" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Full</span>
+                        <span class="telecom-description">Piano mobile per privati</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile-maxi" data-provider="Fastweb" data-offer="Fastweb Mobile Maxi" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Maxi</span>
+                        <span class="telecom-description">Piano mobile per privati</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-mobile-ultra" data-provider="Sky" data-offer="Sky Mobile Ultra" data-customer="privato" data-service="mobile">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Mobile Ultra</span>
+                        <span class="telecom-description">SIM mobile e possibilità di abbinamento WiFi o TV</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
+            <section class="telecom-group" id="internet-privati" aria-labelledby="internet-privati-title">
+                <h4 id="internet-privati-title">Internet casa · Privati</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-wifi-casa" data-provider="TIM" data-offer="TIM WiFi Casa" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM WiFi Casa</span>
+                        <span class="telecom-description">Fibra o altra tecnologia secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-wifi-casa-fwa" data-provider="TIM" data-offer="TIM WiFi Casa FWA" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM WiFi Casa FWA</span>
+                        <span class="telecom-description">Internet casa su rete radio</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-wifi-go" data-provider="TIM" data-offer="TIM WiFi Go" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM WiFi Go</span>
+                        <span class="telecom-description">Soluzione FWA; verifica copertura e modalità di attivazione</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-casa-light" data-provider="Fastweb" data-offer="Fastweb Casa Light" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Casa Light</span>
+                        <span class="telecom-description">Connettività domestica</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-casa" data-provider="Fastweb" data-offer="Fastweb Casa" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Casa</span>
+                        <span class="telecom-description">Connettività domestica</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-casa-plus" data-provider="Fastweb" data-offer="Fastweb Casa Plus" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Casa Plus</span>
+                        <span class="telecom-description">Connettività domestica e servizi aggiuntivi</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-casa-fwa" data-provider="Fastweb" data-offer="Fastweb Casa FWA" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Casa FWA</span>
+                        <span class="telecom-description">Connettività domestica su rete radio</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-eolo-wifi" data-provider="EOLO" data-offer="EOLO Wi-Fi" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">EOLO</span>
+                        <span class="telecom-name">EOLO Wi-Fi</span>
+                        <span class="telecom-description">Internet FWA secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-eolo-fibra" data-provider="EOLO" data-offer="EOLO Fibra" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">EOLO</span>
+                        <span class="telecom-name">EOLO Fibra</span>
+                        <span class="telecom-description">Connessione FTTH secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-wifi" data-provider="Sky" data-offer="Sky Wifi" data-customer="privato" data-service="internet">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Wifi</span>
+                        <span class="telecom-description">Internet casa secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
+            <section class="telecom-group" id="convergenza-privati" aria-labelledby="convergenza-privati-title">
+                <h4 id="convergenza-privati-title">Internet + mobile / TV · Privati</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-unica" data-provider="TIM" data-offer="TIM UNICA Power" data-customer="privato" data-service="convergenza">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM UNICA Power</span>
+                        <span class="telecom-description">Abbinamento fisso e mobile</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-wifi-tv" data-provider="TIM" data-offer="TIM WiFi Casa + TIMVISION" data-customer="privato" data-service="convergenza">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM WiFi Casa + TIMVISION</span>
+                        <span class="telecom-description">Internet e intrattenimento</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-wifi-mobile" data-provider="Sky" data-offer="Sky Wifi + Sky Mobile Ultra" data-customer="privato" data-service="convergenza">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Wifi + Sky Mobile Ultra</span>
+                        <span class="telecom-description">Internet casa e SIM</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-mobile-tv" data-provider="Sky" data-offer="Sky Mobile Ultra + Sky TV" data-customer="privato" data-service="convergenza">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Mobile Ultra + Sky TV</span>
+                        <span class="telecom-description">Mobile e intrattenimento</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-wifi-tv-mobile" data-provider="Sky" data-offer="Sky Wifi + Sky TV + Sky Mobile" data-customer="privato" data-service="convergenza">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Wifi + Sky TV + Sky Mobile</span>
+                        <span class="telecom-description">Pacchetto internet, TV e SIM</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
+            <section class="telecom-group" id="mobile-business" aria-labelledby="mobile-business-title">
+                <h4 id="mobile-business-title">Mobile · Partita IVA e aziende</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-company-pro" data-provider="TIM" data-offer="TIM Company Pro" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Company Pro</span>
+                        <span class="telecom-description">Mobile aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-company-unlimited" data-provider="TIM" data-offer="TIM Company Unlimited" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Company Unlimited</span>
+                        <span class="telecom-description">Mobile aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-company-extra" data-provider="TIM" data-offer="TIM Company Unlimited Extra" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Company Unlimited Extra</span>
+                        <span class="telecom-description">Mobile aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-company-dati" data-provider="TIM" data-offer="TIM Company Dati" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Company Dati</span>
+                        <span class="telecom-description">SIM dati aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-company-dati-xl" data-provider="TIM" data-offer="TIM Company Dati XL" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Company Dati XL</span>
+                        <span class="telecom-description">SIM dati aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-business-connect" data-provider="TIM" data-offer="TIM Business Connect" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Business Connect</span>
+                        <span class="telecom-description">Configurazioni e servizi mobile business</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile-business" data-provider="Fastweb" data-offer="Fastweb Mobile Business" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Business</span>
+                        <span class="telecom-description">Mobile per professionisti e imprese</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile-freedom" data-provider="Fastweb" data-offer="Fastweb Mobile Business Freedom" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Business Freedom</span>
+                        <span class="telecom-description">Mobile per professionisti e imprese</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-mobile-unlimited" data-provider="Fastweb" data-offer="Fastweb Mobile Business Unlimited" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Business Unlimited</span>
+                        <span class="telecom-description">Mobile per professionisti e imprese</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-enterprise" data-provider="Fastweb" data-offer="Fastweb Mobile Enterprise" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Enterprise</span>
+                        <span class="telecom-description">Soluzioni mobile per aziende e flotte SIM</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-enterprise-giga" data-provider="Fastweb" data-offer="Fastweb Mobile Enterprise Giga" data-customer="business" data-service="mobile">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Mobile Enterprise Giga</span>
+                        <span class="telecom-description">SIM dati per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
+            <section class="telecom-group" id="internet-business" aria-labelledby="internet-business-title">
+                <h4 id="internet-business-title">Internet · Partita IVA e aziende</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-full-fibra" data-provider="TIM" data-offer="TIM Full Fibra" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Full Fibra</span>
+                        <span class="telecom-description">Fibra business secondo area e copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-super-fibra" data-provider="TIM" data-offer="TIM Super Fibra" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Super Fibra</span>
+                        <span class="telecom-description">Fibra business secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-super-10g" data-provider="TIM" data-offer="TIM Super 10 Giga" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Super 10 Giga</span>
+                        <span class="telecom-description">Connessione business secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-full-fttc" data-provider="TIM" data-offer="TIM Full FTTCab" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Full FTTCab</span>
+                        <span class="telecom-description">Connessione business secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-fwa" data-provider="TIM" data-offer="TIM FWA / FWA 5G" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM FWA / FWA 5G</span>
+                        <span class="telecom-description">Connessione via radio per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-start-fwa" data-provider="TIM" data-offer="TIM Start FWA / Start FWA 5G" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Start FWA / Start FWA 5G</span>
+                        <span class="telecom-description">Connessione via radio per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-internet-professional" data-provider="TIM" data-offer="TIM Internet Professional" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Internet Professional</span>
+                        <span class="telecom-description">Soluzioni dati professionali</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-sempre-connesso" data-provider="TIM" data-offer="TIM Sempre Connesso FWA / 5G" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Sempre Connesso FWA / 5G</span>
+                        <span class="telecom-description">Soluzioni di continuità della connessione</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-business-light" data-provider="Fastweb" data-offer="Fastweb Business Light" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Business Light</span>
+                        <span class="telecom-description">Internet per professionisti e microimprese</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-business" data-provider="Fastweb" data-offer="Fastweb Business" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Business</span>
+                        <span class="telecom-description">Internet per professionisti e microimprese</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-business-plus" data-provider="Fastweb" data-offer="Fastweb Business Plus" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Business Plus</span>
+                        <span class="telecom-description">Internet e servizi business</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-business-pro" data-provider="Fastweb" data-offer="Fastweb Business Pro" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Business Pro</span>
+                        <span class="telecom-description">Internet e servizi business</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-web-business" data-provider="Fastweb" data-offer="Fastweb Web Business" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Web Business</span>
+                        <span class="telecom-description">Connettività Small Business</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-fastweb-unlimited-business" data-provider="Fastweb" data-offer="Fastweb Unlimited Business" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Fastweb</span>
+                        <span class="telecom-name">Fastweb Unlimited Business</span>
+                        <span class="telecom-description">Connettività e voce Small Business</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-eolo-professionisti" data-provider="EOLO" data-offer="EOLO Professionisti" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">EOLO</span>
+                        <span class="telecom-name">EOLO Professionisti</span>
+                        <span class="telecom-description">Connessione FWA professionale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-eolo-professionisti-fibra" data-provider="EOLO" data-offer="EOLO Professionisti Fibra" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">EOLO</span>
+                        <span class="telecom-name">EOLO Professionisti Fibra</span>
+                        <span class="telecom-description">Connessione FTTH professionale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-eolo-top" data-provider="EOLO" data-offer="EOLO TOP" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">EOLO</span>
+                        <span class="telecom-name">EOLO TOP</span>
+                        <span class="telecom-description">Soluzioni di connettività per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-wifi-business" data-provider="Sky" data-offer="Sky Wifi Business" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Wifi Business</span>
+                        <span class="telecom-description">Internet per Partita IVA secondo copertura</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-inrete-pro" data-provider="Retelit" data-offer="InRete Pro" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Pro</span>
+                        <span class="telecom-description">Connessione dati e opzioni voce</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-essenziale" data-provider="Retelit" data-offer="InRete Impresa Essenziale" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Impresa Essenziale</span>
+                        <span class="telecom-description">Connettività per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-privata" data-provider="Retelit" data-offer="InRete Impresa Privata" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Impresa Privata</span>
+                        <span class="telecom-description">Connettività e VPN tra sedi</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-sicura" data-provider="Retelit" data-offer="InRete Impresa Sicura" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Impresa Sicura</span>
+                        <span class="telecom-description">Connettività e sicurezza aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-comunica" data-provider="Retelit" data-offer="InRete Impresa Comunica" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Impresa Comunica</span>
+                        <span class="telecom-description">Soluzioni voce e connettività</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-resiliente" data-provider="Retelit" data-offer="InRete Impresa Resiliente" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">InRete Impresa Resiliente</span>
+                        <span class="telecom-description">Soluzioni per la continuità aziendale</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-retelit-starlink" data-provider="Retelit" data-offer="Retelit &amp; Starlink" data-customer="business" data-service="internet">
+                        <span class="telecom-provider">Retelit</span>
+                        <span class="telecom-name">Retelit &amp; Starlink</span>
+                        <span class="telecom-description">Connettività satellitare gestita per aziende</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
+            <section class="telecom-group" id="altri-business" aria-labelledby="altri-business-title">
+                <h4 id="altri-business-title">Convergenza e intrattenimento · Business</h4>
+                <div class="telecom-grid">
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-tim-unica-business" data-provider="TIM" data-offer="TIM Unica Business" data-customer="business" data-service="convergenza">
+                        <span class="telecom-provider">TIM</span>
+                        <span class="telecom-name">TIM Unica Business</span>
+                        <span class="telecom-description">Convergenza tra rete fissa e mobile</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                    <button type="button" class="telecom-card" data-telecom-id="telecom-sky-business-tv" data-provider="Sky" data-offer="Sky Business TV" data-customer="business" data-service="convergenza">
+                        <span class="telecom-provider">Sky</span>
+                        <span class="telecom-name">Sky Business TV</span>
+                        <span class="telecom-description">Intrattenimento per attività commerciali</span>
+                        <span class="telecom-cta">Richiedi consulenza</span>
+                    </button>
+                </div>
+            </section>
         </section>
+        <dialog class="telecom-dialog" id="telecom-dialog" aria-labelledby="telecom-dialog-title">
+            <div class="telecom-dialog-header">
+                <h3 id="telecom-dialog-title">Richiedi consulenza OffertaLogica</h3>
+                <button type="button" class="telecom-close" id="telecom-close" aria-label="Chiudi">×</button>
+            </div>
+            <p class="telecom-selection" id="telecom-selection"></p>
+            <div id="telecom-contact-step">
+                <p>Riceverai un codice via e-mail. Dopo la verifica, il nostro consulente ti ricontatterà per verificare le condizioni del piano.</p>
+                <form id="telecom-contact-form">
+                    <label class="telecom-field">Nome (facoltativo)
+                        <input id="telecom-name" type="text" autocomplete="name" maxlength="120">
+                    </label>
+                    <label class="telecom-field">E-mail
+                        <input id="telecom-email" type="email" autocomplete="email" maxlength="160" required>
+                    </label>
+                    <label class="telecom-field">Telefono (facoltativo)
+                        <input id="telecom-phone" type="tel" autocomplete="tel" maxlength="25">
+                    </label>
+                    <label class="telecom-consent">
+                        <input id="telecom-consent" type="checkbox" required>
+                        <span>Richiedo il ricontatto di OffertaLogica e del consulente incaricato. Ho letto l'<a href="https://www.iubenda.com/privacy-policy/36565194" target="_blank" rel="noopener">informativa privacy</a>. I dati saranno utilizzati solo per questa richiesta, non per marketing né per essere trasmessi ai fornitori.</span>
+                    </label>
+                    <button type="submit" class="telecom-action" id="telecom-send">Invia codice via e-mail</button>
+                    <button type="button" class="telecom-action secondary" id="telecom-edit" hidden>Modifica i dati di contatto</button>
+                </form>
+            </div>
+            <div id="telecom-otp-step" hidden>
+                <p>Inserisci il codice ricevuto all'indirizzo e-mail indicato. Controlla anche Spam o Posta indesiderata.</p>
+                <form id="telecom-otp-form">
+                    <label class="telecom-field">Codice di verifica
+                        <input id="telecom-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4,10}" maxlength="10" required>
+                    </label>
+                    <button type="submit" class="telecom-action" id="telecom-verify">Verifica e richiedi ricontatto</button>
+                    <button type="button" class="telecom-action secondary" id="telecom-resend">Invia un nuovo codice</button>
+                    <button type="button" class="telecom-action secondary" id="telecom-change">Modifica i dati di contatto</button>
+                </form>
+            </div>
+            <div id="telecom-success" hidden>
+                <p><strong>E-mail verificata. Richiesta ricevuta!</strong></p>
+                <p>Ti ricontatterà il consulente OffertaLogica. Controlla la tua e-mail per la conferma e il riferimento della pratica. Non è stato attivato alcun contratto.</p>
+                <button type="button" class="telecom-action" id="telecom-done">Chiudi</button>
+            </div>
+            <p class="telecom-status" id="telecom-status" role="status" aria-live="polite"></p>
+        </dialog>
     </main>
 </div>
 
@@ -268,64 +740,154 @@
             window.location.href = "https://www.iubenda.com/privacy-policy/36565194/cookie-policy";
         }
     </script>
-    <script type="text/javascript">
+    <script>
+        // Catalogo telefonia v0.10.157: percorso di assistenza esistente, solo e-mail.
         (function () {
-            var sessionKey = "offertalogicaAnalyticsSession";
-
-            function affiliateSessionId() {
-                try {
-                    var id = sessionStorage.getItem(sessionKey);
-                    if (!id) {
-                        id = window.crypto && window.crypto.randomUUID
-                            ? window.crypto.randomUUID()
-                            : "ol-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-                        sessionStorage.setItem(sessionKey, id);
-                    }
-                    return id;
-                } catch (error) {
-                    return "";
-                }
+            "use strict";
+            const el = id => document.getElementById("telecom-" + id);
+            const dialog = el("dialog");
+            const contactForm = el("contact-form");
+            const otpForm = el("otp-form");
+            const fields = ["name", "email", "phone", "consent"].map(el);
+            const privacyVersion = "privacy-assistance-v2-2026-12-05";
+            let selected = null, opener = null, leadId = "", busy = false;
+            function status(message, error = false) {
+                el("status").textContent = message;
+                el("status").dataset.error = String(error);
             }
-
-            function trackAffiliateClick(link) {
-                try { if (sessionStorage.getItem("offertalogicaStaffMode") === "true") return; } catch {}
-                var page = window.location.pathname || "/";
-                var body = JSON.stringify({
-                    eventType: "partner_funnel_opened",
-                    sessionId: affiliateSessionId(),
-                    page: page,
-                    source: "affiliate_direct",
-                    payload: {
-                        page: page,
-                        source: "affiliate_direct",
-                        provider: link.dataset.affiliateProvider || "",
-                        offerName: link.dataset.affiliateOffer || "",
-                        network: link.dataset.affiliateNetwork || "",
-                        redirect: true
-                    }
+            function step(name) {
+                el("contact-step").hidden = name !== "contact";
+                el("otp-step").hidden = name !== "otp";
+                el("success").hidden = name !== "success";
+            }
+            function setBusy(value) {
+                busy = value;
+                dialog.setAttribute("aria-busy", String(value));
+                ["send", "verify", "resend", "edit", "change", "close", "done"].forEach(id => { el(id).disabled = value; });
+                fields.forEach(field => { field.disabled = value || Boolean(leadId); });
+                el("otp").disabled = value;
+                el("edit").hidden = !leadId;
+            }
+            async function post(path, body) {
+                const response = await fetch(path, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify(body)
                 });
-
-                try {
-                    if (navigator.sendBeacon) {
-                        var blob = new Blob([body], { type: "application/json" });
-                        if (navigator.sendBeacon("/api/track-event", blob)) return;
-                    }
-                } catch (error) {}
-
-                try {
-                    fetch("/api/track-event", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: body,
-                        keepalive: true
-                    }).catch(function () {});
-                } catch (error) {}
+                let result;
+                try { result = await response.json(); } catch (_) {
+                    throw new Error("Servizio momentaneamente non disponibile. Riprova.");
+                }
+                if (!response.ok || !result.ok) {
+                    const error = new Error(result.error || "Impossibile completare la richiesta. Riprova.");
+                    error.httpStatus = response.status;
+                    throw error;
+                }
+                return result;
             }
-
-            document.querySelectorAll("[data-affiliate-provider]").forEach(function (link) {
-                link.addEventListener("click", function () {
-                    trackAffiliateClick(link);
-                }, { passive: true });
+            function resetContact(clear = false) {
+                leadId = "";
+                if (clear) contactForm.reset();
+                otpForm.reset();
+                status("");
+                step("contact");
+                setBusy(false);
+            }
+            function openCard(card) {
+                if (dialog.open) return;
+                selected = { ...card.dataset };
+                opener = card;
+                resetContact(true);
+                el("selection").textContent = selected.offer + " · " + (selected.customer === "business" ? "Business" : "Privati");
+                dialog.showModal();
+                el("email").focus();
+            }
+            function closeDialog() { if (!busy) dialog.close(); }
+            async function sendCode() {
+                const result = await post("/api/send-otp", { leadId });
+                if (result.channel !== "email") throw new Error("Non è stato possibile inviare il codice via e-mail.");
+                step("otp");
+                otpForm.reset();
+                status("Codice inviato via e-mail.");
+            }
+            document.querySelectorAll("[data-telecom-id]").forEach(card => card.addEventListener("click", () => openCard(card)));
+            el("close").addEventListener("click", closeDialog);
+            el("done").addEventListener("click", closeDialog);
+            dialog.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+            dialog.addEventListener("close", () => {
+                resetContact(true);
+                selected = null;
+                if (opener) opener.focus();
+                opener = null;
+            });
+            el("edit").addEventListener("click", () => { if (!busy) { resetContact(); el("email").focus(); } });
+            el("change").addEventListener("click", () => { if (!busy) { resetContact(); el("email").focus(); } });
+            contactForm.addEventListener("submit", async event => {
+                event.preventDefault();
+                if (busy || !selected || (!leadId && !contactForm.reportValidity())) return;
+                if (window.OLStaffPreview?.active) {
+                    status("Anteprima Staff: nessun invio reale viene effettuato.", true);
+                    return;
+                }
+                setBusy(true);
+                try {
+                    if (!leadId) {
+                        status("Registrazione della richiesta…");
+                        const acceptedAt = new Date().toISOString();
+                        const result = await post("/api/lead", {
+                            name: el("name").value.trim(),
+                            email: el("email").value.trim(),
+                            phone: el("phone").value.trim(),
+                            consentService: el("consent").checked,
+                            consentMarketing: false,
+                            consentPartners: false,
+                            privacyVersion,
+                            consentProof: { version: privacyVersion, source: "assistance_callback", acceptedAt, dataOrigin: "telecom_consulting", page: location.pathname, internalImprovement: false },
+                            calculation: {
+                                customerType: selected.customer,
+                                requestType: "assistance_callback",
+                                dataOrigin: "telecom_consulting",
+                                assistanceReason: "Offerta: " + selected.offer + " · " + (selected.customer === "business" ? "Telefonia business" : "Telefonia privati"),
+                                requestedOffer: { id: selected.telecomId, name: selected.offer, provider: selected.provider, fornitura: selected.service },
+                                dataStewardship: { originalPdfStored: false, internalImprovement: false, anonymizedInsight: false }
+                            }
+                        });
+                        if (!result.leadId) throw new Error("Richiesta non registrata. Riprova.");
+                        leadId = result.leadId;
+                    }
+                    status("Invio del codice via e-mail…");
+                    await sendCode();
+                } catch (error) {
+                    if (leadId && error.httpStatus === 429 && /Codice già inviato/i.test(error.message)) step("otp");
+                    status(error.message, true);
+                } finally {
+                    setBusy(false);
+                    if (!el("otp-step").hidden) el("otp").focus();
+                }
+            });
+            el("resend").addEventListener("click", async () => {
+                if (busy || !leadId) return;
+                setBusy(true);
+                status("Invio del codice via e-mail…");
+                try { await sendCode(); } catch (error) { status(error.message, true); }
+                finally { setBusy(false); el("otp").focus(); }
+            });
+            otpForm.addEventListener("submit", async event => {
+                event.preventDefault();
+                if (busy || !leadId || !otpForm.reportValidity()) return;
+                setBusy(true);
+                status("Verifica e registrazione in corso…");
+                try {
+                    const result = await post("/api/verify-otp", { leadId, code: el("otp").value.trim() });
+                    if (result.status !== "verified" || result.channel !== "email") throw new Error("Verifica e-mail non completata.");
+                    step("success");
+                    status("");
+                } catch (error) { status(error.message, true); }
+                finally {
+                    setBusy(false);
+                    if (!el("success").hidden) el("done").focus();
+                }
             });
         })();
     </script>
