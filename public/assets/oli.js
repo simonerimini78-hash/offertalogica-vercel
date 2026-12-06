@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.168 — local controller; opt-in Marin speech pilot.
+// OLI 2.0 · 0.10.169 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -304,34 +304,53 @@ export function marinChunks(text){
 const marinEligible=text=>typeof text==='string'&&text.length>0&&text.length<=420&&!/[\d@<>]|https?:|www\./i.test(text);
 function boot() {
   if (!ENABLED || window.OLI2) return;
+  // Marin is the default; ?oli_voice=local is a session-scoped rollback.
   const voiceMode=new URLSearchParams(location.search).get('oli_voice');
-  const voicePilotKey='ol_oli_marin_pilot_v1';
-  if(voiceMode==='marin')storage.set(voicePilotKey,String(Date.now()+TTL));
-  if(voiceMode==='local')storage.remove(voicePilotKey);
-  const marinPilot=voiceMode==='marin'||(voiceMode!=='local'&&Number(storage.get(voicePilotKey)||0)>Date.now());
-  let voiceContext=null,voiceRequest=null,voiceSource=null,voiceGain=null;
+  const voiceLocalKey='ol_oli_local_voice_v1';
+  if(voiceMode==='local')storage.set(voiceLocalKey,'1');
+  if(voiceMode==='marin')storage.remove(voiceLocalKey);
+  const marinPilot=voiceMode!=='local'&&storage.get(voiceLocalKey)!=='1';
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  let voiceContext=null,voiceRequest=null,voiceSource=null,voiceGain=null,voicePrimed=false;
   const voiceCache=new Map();
   let pendingArrival=false,retryVoice=null;
-  if(marinPilot){
-    try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass&&Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL)voiceContext=new AudioContextClass();}catch{}
-    const unlock=()=>{
-      try{
-        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-        if(!AudioContextClass)return;
-        if(!voiceContext)voiceContext=new AudioContextClass();
-        const ready=voiceContext.state==='running'?Promise.resolve():voiceContext.resume();
-        ready.then(()=>{
-          if(!retryVoice||!speechEnabled||blocked||document.hidden||!isEngaged()||busy)return;
-          const retry=retryVoice;retryVoice=null;speak(retry);
-        }).catch(()=>{});
-      }catch{}
+  function ensureVoiceContext(){
+    if(!marinPilot||!AudioContextClass)return null;
+    try{
+      if(!voiceContext||voiceContext.state==='closed'){voiceContext=new AudioContextClass();voicePrimed=false;}
+      return voiceContext;
+    }catch{return null;}
+  }
+  function resumeVoiceContext(prime=false){
+    const ctx=ensureVoiceContext();
+    if(!ctx)return Promise.resolve(false);
+    try{
+      // On iOS both resume and the first buffer start must occur inside the trusted gesture.
+      const ready=ctx.state==='running'?Promise.resolve():ctx.resume();
+      if(prime&&!voicePrimed){
+        const silent=ctx.createBufferSource();
+        silent.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+        silent.connect(ctx.destination);
+        silent.onended=()=>{try{silent.disconnect();}catch{}};
+        silent.start(0);voicePrimed=true;
+      }
+      return Promise.resolve(ready).then(()=>ctx.state==='running',()=>false);
+    }catch{return Promise.resolve(ctx.state==='running');}
+  }
+  if(marinPilot&&AudioContextClass){
+    const unlock=e=>{
+      if(e.isTrusted===false||!speechEnabled||legacy||document.hidden)return;
+      const epoch=speechEpoch;
+      resumeVoiceContext(true).then(ready=>{
+        if(!ready||epoch!==speechEpoch||!retryVoice||blocked||!isEngaged()||busy||currentUtterance)return;
+        const retry=retryVoice;retryVoice=null;speak(retry);
+      });
     };
-    document.addEventListener('click',unlock,true);
-    document.addEventListener('keydown',unlock,true);
+    for(const event of ['touchend','pointerup','click','keydown'])document.addEventListener(event,unlock,true);
   }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.168';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.169';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -350,7 +369,7 @@ function boot() {
   const input=make('input');input.id='oli-question';input.type='text';input.maxLength=180;input.autocomplete='off';input.placeholder='Es. offerte Enel luce a prezzo fisso';input.setAttribute('aria-describedby','oli-privacy');
   const inputline=make('div',null,'oli-inputline');const send=make('button','Invia');send.type='submit';inputline.append(input,send);form.append(label,inputline);
   const privacy=make('p','Non scrivere dati personali, codici o dettagli della bolletta.','oli-note');privacy.id='oli-privacy';
-  if(marinPilot)privacy.textContent+=' Voce sperimentale Marin, generata da IA: il testo delle risposte può essere inviato a OpenAI per la sintesi vocale. Non vengono inviati audio del microfono o domande a questo servizio.';
+  if(marinPilot)privacy.textContent+=' Voce Marin, generata da IA: il testo delle risposte può essere inviato a OpenAI per la sintesi vocale. Non vengono inviati audio del microfono o domande a questo servizio.';
   const result=make('div',null,'oli-result');result.setAttribute('role','status');result.setAttribute('aria-live','polite');result.setAttribute('aria-atomic','true');
   const links=make('div',null,'oli-links');
   const controls=make('div',null,'oli-controls');
@@ -376,7 +395,7 @@ function boot() {
   const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
   const slider=make('input');slider.type='range';slider.min='0';slider.max='1';slider.step='0.1';slider.value=String(volume);slider.setAttribute('aria-label','Volume voce');slider.addEventListener('input',()=>{volume=Number(slider.value);stopVoice();scheduleMic();});
   volumeLabel.append(slider);
-  if(speechSupported){controls.append(speakButton);}
+  if(speechSupported||(marinPilot&&AudioContextClass)){controls.append(speakButton);}
   else notice.textContent='La voce in uscita non è disponibile in questo browser.';
   const mic=button('Attiva microfono',()=>toggleMic());mic.className='oli-mic';
   if(micSupported){
@@ -388,7 +407,7 @@ function boot() {
   }
   const micState=make('p',null,'oli-mic-state');micState.setAttribute('role','status');
   const extras=make('details',null,'oli-options');extras.append(make('summary','Altre opzioni'));
-  if(speechSupported)extras.append(stopButton,volumeLabel);
+  if(speechSupported||(marinPilot&&AudioContextClass))extras.append(stopButton,volumeLabel);
   const clear=button('Nuova conversazione',()=>{
     pendingArrival=false;requestId++;busy=false;awaitingAverage=false;storage.remove(SESSION);input.value='';send.disabled=false;stopVoice();disableMic();show({text:welcome()},false);input.focus();
   });
@@ -425,39 +444,46 @@ function boot() {
   }
   function speak(text=lastSpoken,greeting=false,acknowledgement=false){
     if(!speechEnabled||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
-    if(!marinPilot){speakLocal(text,greeting,acknowledgement);return;}
-    if(!voiceContext||voiceContext.state!=='running'){
-      notice.textContent='Voce del dispositivo: tocca Oli per abilitare Marin.';
+    if(!marinPilot){notice.textContent='Voce del dispositivo';speakLocal(text,greeting,acknowledgement);return;}
+    if(!ensureVoiceContext()){
+      notice.textContent='Marin non supportata da questo browser: uso la voce del dispositivo.';
       speakLocal(text,greeting,acknowledgement);return;
     }
     stopVoice();stopMic();
     const epoch=speechEpoch,controller=new AbortController(),chunks=marinChunks(text);
+    if(!chunks.length){scheduleMic();return;}
     voiceRequest=controller;currentUtterance={cloud:true};syncMicUI();
     const active=()=>epoch===speechEpoch&&speechEnabled&&!legacy&&!document.hidden&&!blocked&&(isEngaged()||acknowledgement||(greeting&&invitation&&!invitation.hidden));
     const finish=()=>{
       if(epoch!==speechEpoch)return;
       stopVoice();syncMicUI();scheduleMic();
     };
+    let fallbackReason='servizio audio non disponibile';
     const fallback=i=>{
       if(epoch!==speechEpoch)return;
       if(!active()){finish();return;}
-      notice.textContent='Marin non disponibile per questa parte: uso la voce del dispositivo.';
+      notice.textContent='Voce del dispositivo · '+fallbackReason+'.';
       speakLocal(chunks.slice(i).join(' '),greeting,acknowledgement);
     };
     const prepare=async chunk=>{
-      if(!marinEligible(chunk)||!active())return null;
+      if(!active())return null;
+      if(!marinEligible(chunk)){fallbackReason='lettura locale per precisione dei dati';return null;}
       if(voiceCache.has(chunk))return voiceCache.get(chunk);
       const request=new AbortController(),abort=()=>request.abort();
       controller.signal.addEventListener('abort',abort,{once:true});
       let timeout;
-      const deadline=new Promise(resolve=>{timeout=setTimeout(()=>{abort();resolve(null);},8000);});
+      const deadline=new Promise(resolve=>{timeout=setTimeout(()=>{fallbackReason='tempo di risposta di Marin superato';abort();resolve(null);},10000);});
       const load=async()=>{
       try{
         const response=await fetch('/api/health?oli_voice=1',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:chunk}),signal:request.signal});
-        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin')return null;
+        if(!response.ok||response.headers.get('X-Oli-Voice')!=='marin'){
+          fallbackReason=response.status===429?'limite temporaneo della voce Marin':response.status===503?'Marin temporaneamente non disponibile':'risposta audio non valida';return null;
+        }
         const bytes=await response.arrayBuffer();
         if(bytes.byteLength<44||bytes.byteLength>1152044||!active())return null;
-        const decoded=await voiceContext.decodeAudioData(bytes);
+        const decoded=await new Promise((resolve,reject)=>{
+          try{const p=voiceContext.decodeAudioData(bytes,resolve,reject);if(p&&typeof p.then==='function')p.then(resolve,reject);}catch(e){reject(e);}
+        });
         if(request.signal.aborted||!active()||!decoded.duration||decoded.duration>24.1)return null;
         if(voiceCache.size>=12)voiceCache.delete(voiceCache.keys().next().value);
         voiceCache.set(chunk,decoded);return decoded;
@@ -472,7 +498,11 @@ function boot() {
       notice.textContent='Marin sta preparando la voce…';
       const decoded=await prepared;
       if(!active()){finish();return;}
-      if(!decoded||voiceContext.state!=='running'){fallback(i);return;}
+      if(!decoded){fallback(i);return;}
+      if(voiceContext.state!=='running'){
+        const ready=await waitForAudio();if(!active()){finish();return;}
+        if(!ready){defer(i);return;}
+      }
       try{
         const source=voiceContext.createBufferSource(),gain=voiceContext.createGain();
         voiceSource=source;voiceGain=gain;source.buffer=decoded;gain.gain.value=volume;source.connect(gain);gain.connect(voiceContext.destination);
@@ -489,7 +519,27 @@ function boot() {
         next=i+1<chunks.length?prepare(chunks[i+1]):Promise.resolve(null);
       }catch{fallback(i);}
     }
-    play(0,prepare(chunks[0]));
+    function defer(i){
+      if(epoch!==speechEpoch)return;
+      const remaining=chunks.slice(i).join(' ');
+      finish();
+      if(!speechEnabled||legacy||document.hidden||blocked)return;
+      if(!greeting||isEngaged())retryVoice=remaining;
+      notice.textContent='Tocca Oli per ascoltare Marin: il browser richiede un’interazione.';
+    }
+    async function waitForAudio(){
+      if(voiceContext.state==='running')return true;
+      let timer;
+      try{return await Promise.race([resumeVoiceContext(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1800);})]);}
+      finally{clearTimeout(timer);}
+    }
+    // Do not fall back just because Safari's resume promise has not settled yet.
+    notice.textContent='Marin sta preparando la voce…';
+    waitForAudio().then(ready=>{
+      if(!active()){finish();return;}
+      if(!ready){defer(0);return;}
+      play(0,prepare(chunks[0]));
+    }).catch(()=>{if(active())defer(0);else finish();});
   }
   function speakLocal(text=lastSpoken, greeting=false, acknowledgement=false){
     if(!speechEnabled||!text||(!isEngaged()&&!acknowledgement&&!(greeting&&invitation&&!invitation.hidden))||legacy||document.hidden||blocked){scheduleMic();return;}
@@ -755,7 +805,7 @@ function boot() {
     if(isEngaged()){rememberOpen(true);if(!executeReply(reply,fromVoice))show(reply);}else show(reply,false);
     syncMicUI();scheduleMic();
   }
-  form.addEventListener('submit',e=>{e.preventDefault();return submitQuestion(input.value);});
+  form.addEventListener('submit',e=>{e.preventDefault();if(e.isTrusted!==false&&speechEnabled)resumeVoiceContext(true);return submitQuestion(input.value);});
   input.addEventListener('focus',()=>{stopMic();});
   input.addEventListener('blur',()=>scheduleMic());
   function isOpen(){return onHome?panel.classList.contains('is-open'):opened;}
@@ -778,7 +828,7 @@ function boot() {
       return;
     }
     rememberOpen(open);
-    if(open){setCompact(false);speak(welcome());}
+    if(open){setCompact(false);speak(retryVoice||welcome());}
     else{pendingArrival=false;stopVoice();disableMic();}
   }
   function setGeneric(open,user=false){
