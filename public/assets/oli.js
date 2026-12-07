@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.170 — local controller; Marin default with Safari gesture recovery.
+// OLI 2.0 · 0.10.171 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -419,7 +419,7 @@ function boot() {
   }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.170';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.171';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -502,8 +502,8 @@ function boot() {
     if(legacy){dockMode=false;rememberOpen(false);requestId++;busy=false;send.disabled=false;input.value='';stopVoice();disableMic();document.querySelector('.oli-popup-guide')?.remove();}else{rememberOpen(true);}syncDock();
   });
 
-  const scrim=make('div',null,'oli-scrim');scrim.hidden=true;scrim.setAttribute('aria-hidden','true');
-  const dock=make('aside',null,'oli-dock');dock.hidden=true;dock.setAttribute('aria-label','Oli, controlli rapidi');
+  const scrim=make('div',null,'oli-scrim');scrim.id='oli-scrim';scrim.hidden=true;scrim.setAttribute('aria-hidden','true');
+  const dock=make('aside',null,'oli-dock');dock.id='oli-dock';dock.hidden=true;dock.setAttribute('aria-label','Oli, controlli rapidi');
   const dockIcon=make('img');dockIcon.src='/assets/oli-mascotte.webp';dockIcon.alt='';dockIcon.width=28;dockIcon.height=28;
   const meter=make('span',null,'oli-dock-meter');meter.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)meter.append(make('i'));
   const dockStatus=make('span',null,'oli-dock-status');dockStatus.setAttribute('role','status');
