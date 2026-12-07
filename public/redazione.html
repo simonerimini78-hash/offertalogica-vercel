@@ -195,9 +195,13 @@
                 <div class="ol-toolbar"><button class="ol-button ol-button-primary" type="button" id="eil-plan">Prepara regia AI</button></div>
                 <p class="ol-muted ol-small" id="eil-direction" hidden></p>
                 <div class="ol-field"><label for="eil-prompt">Prompt effettivo, modificabile (puoi incollare direttamente il tuo)</label><textarea id="eil-prompt" rows="8" maxlength="5000"></textarea></div>
-                <div class="ol-field"><label for="eil-model">Modello di generazione (solo laboratorio)</label><select id="eil-model"><option value="configured">Modello editoriale attuale (controllo)</option><option value="gpt-image-2.6-sunburst">GPT Image 2.6 Sunburst (prova)</option></select></div>
-                <div class="ol-field"><label for="eil-quality">Qualità</label><select id="eil-quality"><option value="high">High — confronto a parità di qualità</option><option value="xhigh" disabled>XHigh — maggiore consumo, solo Sunburst</option></select><small>Cambia modello senza modificare il prompt. JPEG 85 e formato invariati. Inizia da High; ogni clic genera una sola immagine e può comportare un costo.</small></div>
+                <div class="ol-field"><label for="eil-model">Modello di generazione (solo laboratorio)</label><select id="eil-model"><option value="gpt-image-2.6-sunburst">GPT Image 2.6 Sunburst (Editoriale)</option></select></div>
+                <div class="ol-field"><label for="eil-quality">Qualità</label><select id="eil-quality"><option value="high">High — contenimento costi di prova</option><option value="xhigh" selected>XHigh — qualità Editoriale</option></select><small>Stesso motore dell’Editoriale. Ogni clic genera una sola immagine e può comportare un costo. High resta disponibile per le prove.</small></div>
                 <div class="ol-toolbar"><button class="ol-button ol-button-primary" type="button" id="eil-generate" disabled>Genera 1 immagine HD</button><button class="ol-button ol-button-secondary" type="button" id="eil-clear">Azzera prova</button></div>
+                <div class="ol-field"><label for="eil-qa-file">Foto esistente da verificare (facoltativa, JPEG/PNG/WebP fino a 2 MB)</label><input type="file" id="eil-qa-file" accept="image/jpeg,image/png,image/webp"><small>In alternativa usa l'anteprima appena generata. Una sola verifica AI, senza rigenerare o salvare la foto.</small></div>
+                <div class="ol-field" id="eil-qa-destination-wrap" hidden><label for="eil-qa-destination">Funzione realmente offerta dalla destinazione del post OffertaLogica</label><textarea id="eil-qa-destination" maxlength="1000" rows="2"></textarea></div>
+                <div class="ol-toolbar"><button class="ol-button ol-button-secondary" type="button" id="eil-qa" disabled>Verifica QA della foto</button></div>
+                <p class="ol-muted ol-small" id="eil-qa-result" role="status" hidden style="white-space:pre-line"></p>
                 <p role="status" aria-live="polite" id="eil-status" class="ol-muted"></p>
                 <div id="eil-output" hidden>
                   <img id="eil-image" alt="Anteprima immagine del laboratorio" style="display:block;width:100%;object-fit:cover;border-radius:8px">
@@ -388,7 +392,7 @@
 <script src="/assets/editorial.js?v=0.12.82" defer></script>
 <script src="/assets/editorial-autopilot.js?v=0.12.45" defer></script>
 <script src="/assets/editorial-autopilot-research.js?v=0.12.123" defer></script>
-<script src="/assets/editorial-image-lab.js?v=0.12.131" defer></script>
+<script src="/assets/editorial-image-lab.js?v=0.12.132" defer></script>
 <script src="/assets/video-studio-workspace.js?v=1.3.3.33" defer></script>
 </body>
 </html>

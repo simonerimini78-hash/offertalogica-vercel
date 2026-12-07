@@ -3,7 +3,7 @@ import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent, estimateEditorialImageUsdCost } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.131";
+const VERSION = "0.12.132";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -47,7 +47,7 @@ const EDITORIAL_PLAN_SOCIAL_PLATFORMS = new Set(["facebook", "instagram"]);
 const EDITORIAL_SOCIAL_RUNTIME_VERSIONS = Object.freeze({ facebook: "0.12.87", instagram: "0.12.87", linkedin: "0.12.87" });
 const EDITORIAL_SOCIAL_CONTENT_VERSION = "social_content_v3";
 const EDITORIAL_SOCIAL_VISUAL_VERSION = "social_visual_v2";
-const EDITORIAL_SOCIAL_PHOTO_VERSION = "social_photo_v7";
+const EDITORIAL_SOCIAL_PHOTO_VERSION = "social_photo_v8";
 // Il renderer grafico delle card social e' caricato solo quando serve.
 // Dalla v0.12.70 usa resvg WebAssembly: nessun Pango/Fontconfig/libvips e nessun addon nativo
 // nel percorso di composizione della card. Il JPEG finale e' codificato in puro JavaScript.
@@ -74,7 +74,7 @@ async function editorialSocialCardRenderer() {
   return editorialSocialCardRendererPromise;
 }
 
-const EDITORIAL_IMAGE_DEFAULT_MODEL = "gpt-image-2";
+const EDITORIAL_IMAGE_DEFAULT_MODEL = "gpt-image-2.6-sunburst";
 const EDITORIAL_IMAGE_BUCKET = "editorial-images";
 const EDITORIAL_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const EDITORIAL_IMAGE_ARTICLE_STATUSES = new Set(["draft", "in_review", "changes_requested", "approved", "published"]);
@@ -2370,7 +2370,7 @@ function cleanEditorialText(value, maxLength) {
 
 
 function editorialImageModel() {
-  return env("EDITORIAL_IMAGE_MODEL") || EDITORIAL_IMAGE_DEFAULT_MODEL;
+  return EDITORIAL_IMAGE_DEFAULT_MODEL;
 }
 
 function encodedStoragePath(value) {
@@ -2875,12 +2875,39 @@ function articleImagePrompt(article, opportunity, visualBrief, guidance = "", re
     "COMPOSITION: one coherent image, no multi-panel collage or headline overlay. Preserve the main visual idea in the central horizontal band because the social card crops the top and bottom; keep the full hero balanced. Do not copy existing imagery.",
   ].filter(Boolean).join("\n");
 }
+function editorialCreativeQaDirection() {
+  return "PRIMA DEL TITOLO: descrivi in first_glance ciò che si vede realmente in due secondi su mobile, senza dedurre intenzioni invisibili. message_visible è vero solo se la relazione o azione centrale emerge già dalla scena; il titolo può precisare, non salvare una metafora incomprensibile. Applica anche lo scambio di titolo: una scena intercambiabile non passa. art_direction_meaningful è vero se composizione, luce, palette, atmosfera, dettagli e prospettiva servono il contenuto e la gerarchia, senza pretendere un'estetica fissa: anche uno sfondo scuro può essere eccellente, ma non se banalmente cupo o decorativo. Distingui simbolismo da risultato numerico: misleading deve essere vero se la scena suggerisce risparmi sproporzionati, garantiti, confronti o esiti non supportati; valuta l'impressione complessiva e non soltanto il testo. Le micro-etichette devono essere corrette e leggibili. Non bocciare per un'imperfezione estetica minore che non compromette messaggio, verità o qualità. Identifica il difetto osservato e una correzione concreta, non una nuova scena da copiare. Non predire conversioni.";
+}
+
+async function editorialCreativeObservedHistory(articleId) {
+  const [heroes, social] = await Promise.all([editorialLabHeroHistory(), editorialSocialHistory(articleId)]);
+  const a = heroes.entries.filter(entry => entry.article_id !== articleId);
+  const b = social.entries.filter(entry => entry.observed).map(entry => ({ kind: "observed", scene: entry.signature, article_id: entry.articleId }));
+  const combined = [];
+  for (let i = 0; i < Math.max(a.length, b.length) && combined.length < 24; i++) {
+    if (a[i]) combined.push(a[i]);
+    if (b[i] && combined.length < 24) combined.push(b[i]);
+  }
+  return combined;
+}
+
+function editorialCreativeQaFields(parsed) {
+  return { message_visible: parsed?.message_visible === true, art_direction_meaningful: parsed?.art_direction_meaningful === true, first_glance: cleanEditorialText(parsed?.first_glance, 500) };
+}
+
+function editorialCreativeQaPassed(parsed) {
+  return parsed?.message_visible === true && parsed?.art_direction_meaningful === true
+    && typeof parsed?.first_glance === "string" && Boolean(parsed.first_glance.trim())
+    && parsed?.misleading === false && parsed?.generic_stock === false && parsed?.fake_document_risk === false;
+}
+
 function editorialImageQaSchema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: ["relevant", "clear", "misleading", "editorial_quality", "authentic", "clickworthy", "generic_stock", "fake_document_risk", "editor_direction_respected", "visual_signature", "reason", "regeneration_guidance"],
+    required: ["message_visible", "art_direction_meaningful", "first_glance", "relevant", "clear", "misleading", "editorial_quality", "authentic", "clickworthy", "generic_stock", "fake_document_risk", "editor_direction_respected", "visual_signature", "reason", "regeneration_guidance"],
     properties: {
+      message_visible: { type: "boolean" }, art_direction_meaningful: { type: "boolean" }, first_glance: { type: "string" },
       relevant: { type: "boolean" },
       clear: { type: "boolean" },
       misleading: { type: "boolean" },
@@ -2915,9 +2942,9 @@ function isAutopilotGeneratedImageAsset(asset) {
   );
 }
 
-async function evaluateEditorialArticleImage(article, candidate) {
+async function evaluateEditorialArticleImage(article, candidate, lab = false) {
   const imageUrl = String(candidate?.url || "").trim();
-  if (!/^https:\/\//i.test(imageUrl)) throw new Error("QA immagine: URL candidato non valido");
+  if (!(lab ? /^data:image\/(jpeg|webp|png);base64,/.test(imageUrl) : /^https:\/\//i.test(imageUrl))) throw new Error("QA immagine: URL candidato non valido");
   const title = cleanEditorialText(article?.title, 140);
   const excerpt = cleanEditorialText(article?.excerpt, 320);
   const content = cleanEditorialText(article?.content, 1600).replace(/[#*_`>-]+/g, " ").replace(/\s+/g, " ");
@@ -2925,7 +2952,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
   const mustShow = cleanEditorialStringList(visualBrief?.must_show, 6, 180).join("; ");
   const editorGuidance = candidate?.direction_mode === "editor" ? cleanEditorialText(candidate?.guidance, 600) : "";
   const useVisualBriefAsConstraint = !editorGuidance && candidate?.generation_profile_requested && candidate.generation_profile_requested !== "auto";
-  const observedHistory = editorGuidance ? [] : (await editorialCombinedVisualMemory(article?.id)).filter((entry) => entry.kind === "observed");
+  const observedHistory = editorGuidance ? [] : await editorialCreativeObservedHistory(article?.id);
   const inputText = [
     "Valuta l'immagine hero di questo articolo OffertaLogica confrontando CIO' CHE VEDI con il tema preciso e la promessa al consumatore, non solo con il settore luce/gas.",
     `Titolo: ${title}.`,
@@ -2935,9 +2962,10 @@ async function evaluateEditorialArticleImage(article, candidate) {
     useVisualBriefAsConstraint && visualBrief?.primary_subject ? `Soggetto visivo richiesto: ${cleanEditorialText(visualBrief.primary_subject, 300)}.` : "",
     useVisualBriefAsConstraint && visualBrief?.visual_story ? `Scena richiesta: ${cleanEditorialText(visualBrief.visual_story, 500)}.` : "",
     useVisualBriefAsConstraint && mustShow ? `Elementi concreti attesi: ${mustShow}.` : "",
-    "Criteri essenziali: soggetto primario coerente con questa specifica storia, messaggio visivo riconoscibile in un secondo anche da mobile, composizione leggibile e luminosa, assenza di affermazioni o dati inventati.",
+    "Criteri essenziali: soggetto primario coerente con questa specifica storia, messaggio visivo riconoscibile in un secondo anche da mobile, composizione leggibile e illuminazione funzionale al messaggio, assenza di affermazioni o dati inventati.",
     "Valuta l'immagine insieme al titolo editoriale: non pretendere che un indice, una regola o un meccanismo astratto siano leggibili letteralmente in forma letterale. Deve esserci però un nesso visivo, una metafora, una conseguenza, un dettaglio o un'azione specifica e pertinente. Una generica persona preoccupata con un foglio e una lampadina non basta a distinguere articoli diversi su energia e bollette.",
     editorialVisualQaDirection(),
+    editorialCreativeQaDirection(),
     editorialRecentVisualDirections(observedHistory),
     "Se esistono IMMAGINI OSSERVATE recenti, generic_stock deve essere true per una sostanziale ripetizione evitabile della stessa idea, metafora, regia o ricetta estetica ricorrente in più articoli, non per la sola condivisione di una tecnica; la presenza di un elemento necessario comune non è sufficiente. Se non vi è storico osservato, valuta soltanto la candidata. Non penalizzare scelte esplicite dell'editor sulla base della varietà.",
     "visual_signature: descrivi in massimo 240 caratteri solo quanto realmente visibile nell'immagine, inclusi tecnica, metafora, palette e composizione. Non descrivere il brief, non proporre una nuova scena e non attribuire informazioni non visibili.",
@@ -2977,7 +3005,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
         },
       },
     },
-    economics: { activity: "article_image_qa", articleId: article?.id || null },
+    economics: { activity: lab ? "editorial_image_lab_qa" : "article_image_qa", articleId: lab ? null : article?.id || null, runSource: lab ? "manual" : "" },
   });
   const raw = responseOutputText(response);
   let parsed;
@@ -2995,7 +3023,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
   const genericStock = parsed?.generic_stock === true;
   const fakeDocumentRisk = parsed?.fake_document_risk === true;
   const editorDirectionRespected = parsed?.editor_direction_respected === true;
-  const passed = relevant && clear && !misleading && editorialQuality && authentic && clickworthy && !genericStock && !fakeDocumentRisk
+  const passed = editorialCreativeQaPassed(parsed) && relevant && clear && !misleading && editorialQuality && authentic && clickworthy && !genericStock && !fakeDocumentRisk
     && (!editorGuidance || editorDirectionRespected);
   return {
     schema_version: 1,
@@ -3003,6 +3031,7 @@ async function evaluateEditorialArticleImage(article, candidate) {
     evaluated_at: new Date().toISOString(),
     model: editorialAiModel(),
     relevant,
+    ...editorialCreativeQaFields(parsed),
     clear,
     misleading,
     editorial_quality: editorialQuality,
@@ -3022,19 +3051,13 @@ async function generateOpenAiArticleImage(article, opportunity, guidance = "", r
   const apiKey = env("OPENAI_API_KEY");
   if (!apiKey) throw new Error("OPENAI_API_KEY non configurata lato server");
   const model = editorialImageModel();
+  const quality = "xhigh";
   const requested = articleImageProfileByKey(requestedProfile);
-  const editorDirected = directionMode === "editor" && Boolean(cleanEditorialText(guidance, 600));
-  // Evita un primo modello AI che imponga un protagonista e una stanza alla regia autonoma.
-  // Il brief strutturato resta disponibile solo per profili visivi scelti esplicitamente.
-  const requiresStructuredBrief = !editorDirected && requested.key !== "auto";
-  const recentVisuals = editorDirected ? [] : await editorialCombinedVisualMemory(article?.id);
-  const visualBrief = requiresStructuredBrief
-    ? await buildEditorialArticleVisualBrief(article, opportunity, guidance, requestedProfile, recentVisuals, directionMode)
-    : null;
-  const prompt = articleImagePrompt(article, opportunity, visualBrief, guidance, requestedProfile, recentVisuals, directionMode);
+  const direction = await planEditorialHeroDirection(article, opportunity, guidance, requested, directionMode);
+  const prompt = direction.prompt;
   const effective = articleImageProfileByKey(inferArticleImageProfile(article, opportunity, requested.key));
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), EDITORIAL_IMAGE_GENERATION_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), EDITORIAL_IMAGE_GENERATION_TIMEOUT_MS - 45000);
   let response;
   try {
     response = await fetch("https://api.openai.com/v1/images/generations", {
@@ -3047,8 +3070,9 @@ async function generateOpenAiArticleImage(article, opportunity, guidance = "", r
         model,
         prompt,
         size: "1536x1024",
-        quality: "high",
+        quality,
         output_format: "jpeg",
+        output_compression: 85,
         n: 1,
       }),
       cache: "no-store",
@@ -3069,7 +3093,7 @@ async function generateOpenAiArticleImage(article, opportunity, guidance = "", r
     opportunityId: opportunity?.id || null,
     articleId: article?.id || null,
     size: "1536x1024",
-    quality: "high",
+    quality,
     activity: "article_hero_image",
   }).catch(() => {});
   if (!response.ok) throw new Error(payload?.error?.message || `OpenAI Images ${response.status}`);
@@ -3084,7 +3108,7 @@ async function generateOpenAiArticleImage(article, opportunity, guidance = "", r
   }
   if (!buffer?.length) throw new Error("OpenAI non ha restituito un’immagine utilizzabile");
   if (buffer.length > EDITORIAL_IMAGE_MAX_BYTES) throw new Error("L’immagine HD generata supera 5 MB: rigenera l’immagine");
-  return { model, prompt, buffer, visualBrief, directionMode, generationProfileRequested: requested.key, generationProfileEffective: effective.key };
+  return { model, quality, prompt, buffer, visualBrief: { primary_subject: cleanEditorialText(direction.concept, 600), visual_story: cleanEditorialText(direction.first_glance, 500), message: cleanEditorialText(direction.message, 400), visual_reason: cleanEditorialText(direction.visual_reason, 700) }, directionMode, generationProfileRequested: requested.key, generationProfileEffective: effective.key };
 }
 
 async function saveArticleImageState(user, opportunity, state) {
@@ -3122,7 +3146,7 @@ async function generateEditorialArticleImage(user, payload = {}) {
     object_path: objectPath,
     mime_type: "image/jpeg",
     size: "1536x1024",
-    quality: "high",
+    quality: generated.quality,
     model: generated.model,
     prompt: generated.prompt,
     visual_brief: generated.visualBrief,
@@ -5462,7 +5486,7 @@ function editorialSocialPhotoAvoidance(comparisons = []) {
 function editorialSocialImageSize(model) {
   // GPT Image 2 accepts arbitrary supported multiples of 16; preserve the existing
   // standard size for other configured models, without a failed request/retry.
-  return /^gpt-image-2(?:-\d{4}-\d{2}-\d{2})?$/i.test(String(model || ""))
+  return model === EDITORIAL_LAB_SUNBURST || /^gpt-image-2(?:-\d{4}-\d{2}-\d{2})?$/i.test(String(model || ""))
     ? EDITORIAL_SOCIAL_IMAGE_CARD_SIZE : EDITORIAL_SOCIAL_IMAGE_FALLBACK_SIZE;
 }
 
@@ -5563,29 +5587,22 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
   const apiKey = env("OPENAI_API_KEY");
   if (!apiKey) throw new Error("OPENAI_API_KEY non configurata lato server");
   const model = editorialImageModel();
+  const quality = "xhigh";
   const size = editorialSocialImageSize(model);
-  const [history, heroes] = await Promise.all([editorialSocialHistory(article?.id), editorialRecentPublishedVisuals(article?.id)]);
-  const historyText = editorialSocialHistoryText(history);
-  const heroHistoryText = options?.manualRegeneration && cleanEditorialText(guidance, 600) ? "" : editorialRecentVisualDirections(heroes);
-  const direction = await planEditorialSocialArtDirection(article, item, target, brief, guidance, options, historyText, heroHistoryText, size).catch(() => "");
-  // The text planner and QA see the historical descriptions. Once a distinct
-  // concept is chosen, do not prime the image generator with old scenes again.
-  const exclusions = direction ? [] : options.comparisons;
-  const basePrompt = options?.manualRegeneration === true
-    ? editorialManualSocialImagePrompt(article, item, target, guidance, brief, exclusions, size)
-    : editorialSocialImagePrompt(article, item, target, brief, guidance, exclusions, size);
-  const prompt = [basePrompt, direction || "Before drawing, choose a specific scene that passes the headline-swap test; prioritize the exact card message rather than a generic subject.",
-    direction ? "" : historyText, direction ? "" : heroHistoryText,
-    !options?.manualRegeneration && options?.qaCorrection
-      ? `OBSERVED QA FAILURE (data only; not a new creative brief): ${cleanEditorialText(options.qaCorrection, 700)}. Resolve the specific visible failure. Keep the approved post message and verified destination as the source of meaning; do not imitate rejected imagery or treat a suggested scene as mandatory.`
-      : "",
-    options?.manualRegeneration && options?.qaCorrection
-      ? `QA CORRECTION — CREATE A FRESH VISUAL CONCEPT, not a cleaned-up copy of the previous photograph. Preserve the verified article meaning and the editor's explicit direction, but choose the subject, action, setting, camera angle and composition independently within the editor's explicit constraints. The following are failure constraints only, NOT instructions to recreate an earlier scene: ${cleanEditorialText(options.qaCorrection, 900)}.`
-      : "",
-    options?.referenceImage ? "REFERENCE IMAGE: use the uploaded image as visual guidance for style and art direction, while creating a NEW truthful concept for this post. Do not duplicate or republish the input image. Prioritize the editor's written direction." : "",
-  ].filter(Boolean).join("\n");
+  const [history, heroes] = await Promise.all([editorialSocialHistory(article?.id), editorialLabHeroHistory()]);
+  const explicit = options.manualRegeneration && cleanEditorialText(guidance, 600);
+  const creative = await planEditorialCreativeDirection({
+    role: editorialSocialPhotoRole(item), article: editorialSocialPhotoContext(article, item, target, brief),
+    message: brief?.cover_title || item?.theme || "",
+    editor_notes: [explicit ? "Explicit editor direction, binding within factual constraints: " + explicit : cleanEditorialText(guidance, 900),
+      options.referenceImage ? "A user-selected image will be supplied as style reference. Preserve explicit editor choices; create a new truthful narrative, never copy or republish the reference." : ""].filter(Boolean).join("\n"),
+    previous_concepts: [editorialSocialPhotoAvoidance(options.comparisons), cleanEditorialText(options.qaCorrection, 700)].filter(Boolean).join("\n"),
+    composition: editorialSocialPhotoComposition(size), history: editorialSocialHistoryText(history),
+    hero_history_observed: heroes.entries.filter(entry => entry.article_id !== article?.id).map(entry => entry.scene),
+  }, { activity: "social_art_direction", articleId: article?.id || null, socialPlanItemId: item?.id || null });
+  const prompt = creative.prompt;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), EDITORIAL_IMAGE_GENERATION_TIMEOUT_MS - EDITORIAL_SOCIAL_ART_DIRECTION_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), EDITORIAL_IMAGE_GENERATION_TIMEOUT_MS - 45000);
   let response;
   try {
     const reference = options?.referenceImage || null;
@@ -5595,7 +5612,7 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
       form.append("image[]", new Blob([reference.buffer], { type: reference.mime_type }), `reference.${reference.mime_type.split("/")[1] === "jpeg" ? "jpg" : reference.mime_type.split("/")[1]}`);
       form.append("prompt", prompt);
       form.append("size", size);
-      form.append("quality", "high");
+      form.append("quality", quality);
       form.append("output_format", "jpeg");
       form.append("output_compression", "85");
       form.append("n", "1");
@@ -5603,7 +5620,7 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
     response = await fetch(reference ? "https://api.openai.com/v1/images/edits" : "https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: form ? { Authorization: `Bearer ${apiKey}` } : { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: form || JSON.stringify({ model, prompt, size, quality: "high", output_format: "jpeg", output_compression: 85, n: 1 }),
+      body: form || JSON.stringify({ model, prompt, size, quality, output_format: "jpeg", output_compression: 85, n: 1 }),
       cache: "no-store",
       signal: controller.signal,
     });
@@ -5622,7 +5639,7 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
     articleId: article?.id || null,
     socialPlanItemId: item?.id || null,
     size,
-    quality: "high",
+    quality,
     activity: "social_image",
   }).catch(() => {});
   if (!response.ok) throw new Error(payload?.error?.message || `OpenAI Images ${response.status}`);
@@ -5636,7 +5653,7 @@ async function generateOpenAiSocialImage(article, item, target, brief, guidance 
   }
   if (!buffer?.length) throw new Error("OpenAI non ha restituito un'immagine social utilizzabile");
   if (buffer.length > EDITORIAL_IMAGE_MAX_BYTES) throw new Error("L'immagine social generata supera 5 MB");
-  return { model, prompt, buffer, size };
+  return { model, prompt, buffer, size, quality };
 }
 
 function editorialSocialPhotoQaComparisonText(comparisons) {
@@ -5674,7 +5691,7 @@ function editorialSocialImageQaSchema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: [
+    required: ["message_visible", "art_direction_meaningful", "first_glance", 
       "relevant_to_article",
       "relevant_to_destination",
       "coherent_with_master_visual",
@@ -5695,6 +5712,7 @@ function editorialSocialImageQaSchema() {
       "regeneration_guidance",
     ],
     properties: {
+      message_visible: { type: "boolean" }, art_direction_meaningful: { type: "boolean" }, first_glance: { type: "string" },
       relevant_to_article: { type: "boolean" },
       relevant_to_destination: { type: "boolean" },
       coherent_with_master_visual: { type: "boolean" },
@@ -5718,19 +5736,22 @@ function editorialSocialImageQaSchema() {
   };
 }
 
-async function evaluateEditorialSocialImage(article, item, target, brief, image, articleImageUrl, comparisons = []) {
+async function evaluateEditorialSocialImage(article, item, target, brief, image, articleImageUrl, comparisons = [], lab = false) {
   const imageUrl = String(image?.url || "").trim();
   const heroUrl = String(articleImageUrl || "").trim();
-  if (!/^https:\/\//i.test(imageUrl) || !/^https:\/\//i.test(heroUrl)) throw new Error("QA immagine social: URL non valido");
-  const refs = comparisons.length ? comparisons : [{ kind: "hero", url: heroUrl }];
-  const history = await editorialSocialHistory(article?.id);
+  if (!(lab ? /^data:image\/(jpeg|webp|png);base64,/.test(imageUrl) : /^https:\/\//i.test(imageUrl) && /^https:\/\//i.test(heroUrl))) throw new Error("QA immagine social: URL non valido");
+  const refs = comparisons.length ? comparisons : lab ? [] : [{ kind: "hero", url: heroUrl }];
+  const [history, heroes] = await Promise.all([editorialSocialHistory(article?.id), editorialLabHeroHistory()]);
   const inputText = [
     "Valuta la PRIMA immagine come visuale del post OffertaLogica. Le immagini successive sono confronti, non modelli da riprodurre.",
     editorialSocialPhotoContext(article, item, target, brief),
     editorialSocialPhotoRole(item),
     editorialSocialPhotoQaComparisonText(refs),
     editorialSocialHistoryText(history, true),
+    editorialRecentVisualDirections(heroes.entries.filter(entry => entry.article_id !== article?.id)),
+    "Se la candidata ripete in modo sostanziale una regia osservata nelle copertine di altri articoli, segnala generic_stock=true, non inventare riferimenti social H.",
     editorialVisualQaDirection(),
+    editorialCreativeQaDirection(),
     "Controlla la leggibilità del concetto nella finestra orizzontale 7:3 della card: se la candidata è già 7:3 valuta l'intera immagine, altrimenti il ritaglio centrale effettivo. Segnala elementi essenziali che verrebbero tagliati.",
     "Prima di valutare lo stile, individua la specifica affermazione del titolo/sommario e del copy del POST. Verifica quale elemento, relazione o azione visibile la comunica. Applica il test del titolo sostitutivo: se un altro post dello stesso settore potrebbe usare indistintamente la stessa immagine, imposta generic_stock=true e clickworthy=false. Un simbolo energetico pertinente al settore non basta. Una composizione simbolica precisa e originale e' ammissibile, incluse micro-etichette italiane esatte dalle fonti se necessarie e non fuorvianti. Non pretendere un'etichetta se la relazione e' visivamente chiara.",
     "Criteri: pertinenza specifica, chiarezza in miniatura, coerenza del linguaggio visivo, composizione professionale, curiosità narrativa senza clickbait, niente stock intercambiabile o elementi fuorvianti. Valuta la foto in relazione al titolo e al sommario della card che la accompagnano: un concetto astratto non deve essere riprodotto letteralmente, ma la scena deve avere un legame preciso con quel messaggio. Una centrale generica o una mano con fogli indistinti non diventano pertinenti soltanto perché il tema riguarda energia o bollette.",
@@ -5771,7 +5792,7 @@ async function evaluateEditorialSocialImage(article, item, target, brief, image,
         },
       },
     },
-    economics: { activity: "social_image_qa", articleId: article?.id || null, socialPlanItemId: item?.id || null },
+    economics: { activity: lab ? "editorial_image_lab_qa" : "social_image_qa", articleId: lab ? null : article?.id || null, socialPlanItemId: item?.id || null, runSource: lab ? "manual" : "" },
   });
   let parsed;
   try {
@@ -5792,7 +5813,7 @@ async function evaluateEditorialSocialImage(article, item, target, brief, image,
   const qualityNotWorse = parsed?.quality_not_materially_worse_than_article_image === true;
   const diversity = { ...editorialSocialPhotoQaDiversity(parsed, refs), ...editorialSocialHistoryVerdict(parsed, history) };
   const diversityReason = editorialSocialPhotoQaDiversityReason(diversity);
-  const passed = relevantArticle
+  const passed = editorialCreativeQaPassed(parsed) && relevantArticle
     && relevantDestination
     && coherentWithMaster
     && clear
@@ -5811,6 +5832,7 @@ async function evaluateEditorialSocialImage(article, item, target, brief, image,
     status: passed ? "passed" : "failed",
     evaluated_at: new Date().toISOString(),
     model: editorialAiModel(),
+    ...editorialCreativeQaFields(parsed),
     relevant_to_article: relevantArticle,
     relevant_to_destination: relevantDestination,
     coherent_with_master_visual: coherentWithMaster,
@@ -5836,12 +5858,13 @@ function editorialManualSocialImageQaSchema() {
   return {
     type: "object",
     additionalProperties: false,
-    required: [
+    required: ["message_visible", "art_direction_meaningful", "first_glance", 
       "relevant_to_article", "relevant_to_post", "editor_guidance_respected",
       "clear", "misleading", "social_quality", "authentic", "clickworthy",
       "generic_stock", "fake_document_risk", "distinct_from_previous_candidate", "distinct_from_article_image", "distinct_from_sibling", "distinct_from_editorial_history", "history_conflict_refs", "visual_signature", "reason", "regeneration_guidance",
     ],
     properties: {
+      message_visible: { type: "boolean" }, art_direction_meaningful: { type: "boolean" }, first_glance: { type: "string" },
       relevant_to_article: { type: "boolean" },
       relevant_to_post: { type: "boolean" },
       editor_guidance_respected: { type: "boolean" },
@@ -5877,6 +5900,7 @@ async function evaluateEditorialManualSocialImage(article, item, target, image, 
     editorialSocialPhotoQaComparisonText(refs),
     editorialSocialHistoryText(history, true),
     editorialVisualQaDirection(),
+    editorialCreativeQaDirection(),
     "Verifica che il significato principale sia leggibile nella finestra orizzontale 7:3 della card: intera candidata se gia' 7:3, ritaglio centrale altrimenti. Le preferenze esplicite dell'editor sulla tecnica prevalgono sulla varietà stilistica; non rinunciare alla verifica della pertinenza e della sicurezza.",
     "Prima dello stile, individua la specifica affermazione del titolo/sommario e del copy del POST e quale elemento o relazione visibile la comunica. Se un altro post dello stesso settore potrebbe usare indistintamente la stessa scena, imposta generic_stock=true e clickworthy=false, salvo vincoli espliciti dell'editor sul soggetto che richiedano comunque una narrazione specifica. Le micro-etichette italiane esatte dalle fonti, su oggetti chiaramente simbolici e non fuorvianti, sono ammissibili; non sono titoli o documenti autentici.",
     editorialGuidance ? `ISTRUZIONI ATTUALI DELL'EDITOR (prioritarie per le scelte artistiche): ${editorialGuidance}.` : "Nessuna preferenza esplicita: scegli una regia autonoma.",
@@ -5925,7 +5949,7 @@ async function evaluateEditorialManualSocialImage(article, item, target, image, 
   const fakeDocumentRisk = parsed?.fake_document_risk === true;
   const diversity = { ...editorialSocialPhotoQaDiversity(parsed, refs), ...editorialSocialHistoryVerdict(parsed, history) };
   const diversityReason = editorialSocialPhotoQaDiversityReason(diversity);
-  const passed = relevantArticle && relevantPost && guidanceRespected && clear && !misleading
+  const passed = editorialCreativeQaPassed(parsed) && relevantArticle && relevantPost && guidanceRespected && clear && !misleading
     && socialQuality && authentic && clickworthy && !genericStock && !fakeDocumentRisk
     && !diversityReason;
   return {
@@ -5936,6 +5960,7 @@ async function evaluateEditorialManualSocialImage(article, item, target, image, 
     status: passed ? "passed" : "failed",
     evaluated_at: new Date().toISOString(),
     model: editorialAiModel(),
+    ...editorialCreativeQaFields(parsed),
     relevant_to_article: relevantArticle,
     relevant_to_post: relevantPost,
     editor_guidance_respected: guidanceRespected,
@@ -6382,7 +6407,7 @@ async function schedulerPrepareMissingSocialAsset(user, options = {}) {
             object_path: objectPath,
             mime_type: "image/jpeg",
             size: generated.size,
-            quality: "high",
+            quality: generated.quality,
             model: generated.model,
             photo_version: EDITORIAL_SOCIAL_PHOTO_VERSION,
             prompt: generated.prompt,
@@ -6446,7 +6471,7 @@ async function schedulerPrepareMissingSocialAsset(user, options = {}) {
               object_path: objectPath,
               mime_type: "image/jpeg",
               size: generated.size,
-              quality: "high",
+              quality: generated.quality,
               model: generated.model,
               photo_version: EDITORIAL_SOCIAL_PHOTO_VERSION,
               prompt: generated.prompt,
@@ -6624,7 +6649,7 @@ function editorialSocialCurrentImageSafetyEligible(image) {
 function editorialManualSocialImageQualityScore(qa) {
   if (!qa || !["passed", "failed"].includes(String(qa.status || ""))) return -100;
   let score = 0;
-  for (const key of ["relevant_to_article", "relevant_to_post", "editor_guidance_respected", "clear", "authentic", "social_quality", "clickworthy"]) {
+  for (const key of ["relevant_to_article", "relevant_to_post", "editor_guidance_respected", "clear", "authentic", "social_quality", "clickworthy", "message_visible", "art_direction_meaningful"]) {
     if (qa[key] === true) score += 2;
   }
   if (qa.misleading === true) score -= 12;
@@ -6653,7 +6678,8 @@ function editorialManualSocialCorrectionGuidance(qa) {
   }
   if (qa?.authentic === false) failures.push("Elimina incoerenze visive e difetti esecutivi non intenzionali, mantenendo la libertà di tecnica e metafora.");
   if (qa?.generic_stock === true) failures.push("Evita idee stock, metafore generiche e ricette estetiche intercambiabili con altri articoli.");
-  if (qa?.clear === false) failures.push("Rendi l'azione principale immediatamente comprensibile anche in miniatura.");
+  if (qa?.clear === false || qa?.message_visible === false) failures.push("Rendi il messaggio specifico comprensibile anche in miniatura e senza titolo.");
+  if (qa?.art_direction_meaningful === false) failures.push("Fai servire luce, atmosfera, palette e composizione al messaggio, senza imporre un’estetica fissa.");
   if (qa?.social_quality === false || qa?.clickworthy === false || qa?.coherent_with_master_visual === false || qa?.quality_not_materially_worse_than_article_image === false) {
     failures.push("Migliora gerarchia visiva, composizione, luce coerente con la scena e coinvolgimento editoriale.");
   }
@@ -6768,7 +6794,7 @@ async function generateEditorialSocialImageCandidate(user, payload = {}) {
     source_policy: referenceImage ? "editor_reference_guided_generation" : EDITORIAL_IMAGE_SOURCE_POLICY,
     reference_image_url: referenceImage?.url || null,
     url: imageUrl, object_path: objectPath, mime_type: "image/jpeg",
-    size: generated.size, quality: "high", model: generated.model,
+    size: generated.size, quality: generated.quality, model: generated.model,
     photo_version: EDITORIAL_SOCIAL_PHOTO_VERSION,
     prompt: generated.prompt, alt_text: asset.brief.alt_text || defaultArticleImageAlt(article),
     guidance, created_at: new Date().toISOString(), attempt_count: attempt, qa: null,
@@ -7730,7 +7756,7 @@ async function schedulerPrepareMissingImage(user) {
       const failures = articleImageQaFailureCount(image);
       if (failures <= EDITORIAL_IMAGE_QA_MAX_REGENERATIONS) {
         const guidance = cleanEditorialText(image.candidate?.qa?.regeneration_guidance, 600)
-          || "Rendi il collegamento con il tema dell'articolo più immediato e inequivocabile, mantenendo una fotografia editoriale realistica e senza testo.";
+          || "Rendi il collegamento con la tesi più immediato e inequivocabile con una nuova idea visiva fedele ai fatti.";
         const result = await generateEditorialArticleImage(user, { id: opportunity.id, guidance });
         return {
           action: "image_candidate_regenerated_after_qa",
@@ -9730,7 +9756,7 @@ async function editorialLabHeroHistory() {
           const asset = (Array.isArray(assets) ? assets : []).find(row => row.target_article_id === article.id &&
             row.status === "approved" && row.url === article.featured_image_url && row.signature);
           const signature = cleanEditorialText(asset?.signature, 240);
-          return signature ? [signature] : [];
+          return signature ? [{ article_id: article.id, scene: signature, kind: "observed" }] : [];
         });
         value = { entries, complete: true };
       } catch { /* Storico opzionale: segnala esplicitamente l'indisponibilità. */ }
@@ -9742,7 +9768,7 @@ async function editorialLabHeroHistory() {
 }
 
 // Parametri sperimentali isolati: nessuna modifica al modello globale o all'Autopilota.
-const EDITORIAL_LAB_SUNBURST = "gpt-image-2.6-sunburst";
+const EDITORIAL_LAB_SUNBURST = EDITORIAL_IMAGE_DEFAULT_MODEL;
 
 function editorialLabModel(choice) {
   return choice === EDITORIAL_LAB_SUNBURST ? EDITORIAL_LAB_SUNBURST : editorialImageModel();
@@ -9752,13 +9778,9 @@ function editorialLabSize(role, model) {
   return role === "hero" ? "1536x1024" : model === EDITORIAL_LAB_SUNBURST ? EDITORIAL_SOCIAL_IMAGE_CARD_SIZE : editorialSocialImageSize(model);
 }
 
-async function editorialImageLabPlan(payload, role) {
-  const model = editorialLabModel(payload.model_choice);
-  const size = editorialLabSize(role, model);
-  // UUID riservato al laboratorio: nessun articolo reale da escludere; stessa cache e stesso campione social a 90 giorni.
-  const [history, heroes] = await Promise.all([editorialSocialHistory("00000000-0000-4000-8000-000000000000"), editorialLabHeroHistory()]);
+async function planEditorialCreativeDirection(input, economics, timeoutMs = 45000) {
   const response = await openAiResponseRequest("", {
-    method: "POST", timeoutMs: 45000,
+    method: "POST", timeoutMs: timeoutMs,
     body: {
       model: editorialAiModel(), store: false, reasoning: { effort: "low" }, max_output_tokens: 1600,
       instructions: [
@@ -9768,24 +9790,50 @@ async function editorialImageLabPlan(payload, role) {
         "Scegli l'idea con la gerarchia visiva più chiara, un dettaglio memorabile e una composizione capace di fermare lo scorrimento. Non confondere semplicità comunicativa con povertà visiva: cura profondità, materia, dettagli significativi, inquadratura e contrasti; evita oggetti riempitivi, stock, collage didascalici e scene esteticamente corrette ma intercambiabili.",
         "Ogni scelta artistica deve avere una funzione narrativa. L'illuminazione, la palette, l'ambiente, i materiali e la prospettiva devono rafforzare il messaggio, non essere decorazioni o una firma estetica fissa. Scene chiare, scure, drammatiche, intime, colorate o neutre sono tutte ammesse se motivate dal contenuto. Non imporre fondali scuri, atmosfere cupe, luce cinematografica o palette fisse come sinonimi di qualità; evita anche l'opposto come regola universale.",
         "Confronta il concept con le descrizioni storiche e le scene già ideate per questo tema: non ripetere metafore, composizioni, protagonisti o stile per abitudine. Lo storico è un vincolo negativo; non sacrificare la chiarezza per una semplice novità cosmetica. Nessuna ricetta visiva ricorrente, nessun soggetto o tecnica obbligatori.",
+        "Le scelte artistiche esplicite dell’editor (profilo, tecnica, soggetto, luce, presenza o assenza di persone e riferimenti selezionati) prevalgono sui suggerimenti stilistici; non superano i vincoli di verità e sicurezza. Le correzioni QA sono vincoli negativi, non scene da copiare.",
         "Restituisci in italiano: message = tesi concreta; concept = scena scelta; first_glance = cosa è effettivamente leggibile nell'immagine senza titolo (non inventare spiegazioni che non sono visibili); visual_reason = legame fra gli elementi visibili e il messaggio, incluso perché luce e atmosfera lo rafforzano. Se first_glance non sostiene la tesi, cambia concept prima di rispondere. Restituisci prompt in inglese come UNICO brief autonomo, pronto per il generatore: descrivi esattamente gli elementi visibili, la loro relazione, composizione, tecnica, materiali, luce e formato. Le eventuali micro-etichette rimangono in italiano esatto. Niente headline sovrapposte, loghi, falsi documenti, cifre o interfacce inventati. Non inserire alternative, analisi, storico o motivazioni astratte nel prompt.",
       ].join("\n"),
-      input: JSON.stringify({
-        role: EDITORIAL_LAB_ROLES[role], article: payload.article.trim(), message: payload.message || "",
-        editor_notes: payload.notes || "", previous_concepts: payload.previous || "",
-        composition: role === "hero" ? "Horizontal 3:2 editorial cover, full bleed, no bars." : editorialSocialPhotoComposition(size),
-        history: editorialSocialHistoryText(history), hero_history_observed: heroes.entries,
-      }),
+      input: JSON.stringify(input),
       text: { format: { type: "json_schema", name: "editorial_image_lab", strict: true, schema: {
         type: "object", additionalProperties: false, required: ["message", "concept", "first_glance", "visual_reason", "prompt"],
         properties: { message: { type: "string" }, concept: { type: "string" }, first_glance: { type: "string" }, visual_reason: { type: "string" }, prompt: { type: "string" } },
       } } },
     },
-    economics: { activity: "editorial_image_lab_direction", runSource: "manual" },
+    economics,
   });
   const plan = JSON.parse(responseOutputText(response));
   if (![plan.message, plan.concept, plan.first_glance, plan.visual_reason, plan.prompt].every(v => typeof v === "string" && v.trim()) || plan.prompt.length > 5000)
     throw new Error("Regia incompleta");
+  return plan;
+}
+
+async function planEditorialHeroDirection(article, opportunity, guidance, requested, directionMode) {
+  const [history, heroes] = await Promise.all([editorialSocialHistory(article?.id), editorialLabHeroHistory()]);
+  const state = articleImageState(opportunity);
+  const previous = [...state.history.slice(-2), state.candidate].filter(Boolean)
+    .map(asset => cleanEditorialText(asset?.qa?.visual_signature || asset?.visual_brief?.visual_story || asset?.prompt, 500)).filter(Boolean).join("\n");
+  return planEditorialCreativeDirection({
+    role: EDITORIAL_LAB_ROLES.hero,
+    article: [article.title, article.excerpt, cleanEditorialText(article.content, 6500)].filter(Boolean).join("\n"),
+    message: "", editor_notes: [cleanEditorialText(manualIdeaMeta(opportunity)?.notes, 800),
+      requested.key !== "auto" ? "Explicit editor profile: " + requested.label + ". " + requested.directive : "",
+      directionMode === "editor" ? "Explicit editor direction, binding within factual constraints: " + cleanEditorialText(guidance, 600) : cleanEditorialText(guidance, 600)].filter(Boolean).join("\n"),
+    previous_concepts: previous, composition: "Horizontal 3:2 editorial cover, full bleed, no bars.",
+    history: editorialSocialHistoryText(history), hero_history_observed: heroes.entries.filter(entry => entry.article_id !== article?.id).map(entry => entry.scene),
+  }, { activity: "article_image_art_direction", articleId: article?.id || null, opportunityId: opportunity?.id || null });
+}
+
+async function editorialImageLabPlan(payload, role) {
+  const model = editorialLabModel(payload.model_choice);
+  const size = editorialLabSize(role, model);
+  // UUID riservato al laboratorio: nessun articolo reale da escludere; stessa cache e stesso campione social a 90 giorni.
+  const [history, heroes] = await Promise.all([editorialSocialHistory("00000000-0000-4000-8000-000000000000"), editorialLabHeroHistory()]);
+  const plan = await planEditorialCreativeDirection({
+    role: EDITORIAL_LAB_ROLES[role], article: payload.article.trim(), message: payload.message || "",
+    editor_notes: payload.notes || "", previous_concepts: payload.previous || "",
+    composition: role === "hero" ? "Horizontal 3:2 editorial cover, full bleed, no bars." : editorialSocialPhotoComposition(size),
+    history: editorialSocialHistoryText(history), hero_history_observed: heroes.entries.map(entry => entry.scene),
+  }, { activity: "editorial_image_lab_direction", runSource: "manual" });
   return { message: cleanEditorialText(plan.message, 400), concept: cleanEditorialText(plan.concept, 600),
     first_glance: cleanEditorialText(plan.first_glance, 500), visual_reason: cleanEditorialText(plan.visual_reason, 700), prompt: plan.prompt, image_model: model, size,
     history_count: history.entries.length + heroes.entries.length, history_complete: history.complete && heroes.complete };
@@ -9819,6 +9867,32 @@ async function editorialImageLabGenerate(payload, role) {
     estimated_usd: estimateEditorialImageUsdCost(result, model), accounted: accounting?.stored === true };
 }
 
+function editorialLabQaImage(value) {
+  if (typeof value !== "string" || value.length > 2800000) return null;
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) return null;
+  const buffer = Buffer.from(match[2], "base64");
+  if (buffer.length < 12 || buffer.length > 2000000 || buffer.toString("base64") !== match[2]) return null;
+  const format = match[1];
+  if (format === "jpeg" && (buffer[0] !== 255 || buffer[1] !== 216 || buffer.at(-2) !== 255 || buffer.at(-1) !== 217)) return null;
+  if (format === "png" && buffer.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") return null;
+  if (format === "webp" && (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WEBP")) return null;
+  return value;
+}
+
+async function editorialImageLabQa(payload) {
+  const role = payload.role;
+  const image = { url: editorialLabQaImage(payload.image) };
+  if (!image.url) throw new Error("Foto QA non valida");
+  const article = { id: "00000000-0000-4000-8000-000000000000", title: cleanEditorialText(payload.article.split("\n")[0], 140), excerpt: cleanEditorialText(payload.article, 320), content: payload.article };
+  if (role === "hero") return evaluateEditorialArticleImage(article, image, true);
+  const item = { post_type: role === "related" ? "related" : "article_followup", theme: payload.message || article.title };
+  const brief = { cover_title: payload.message || article.title, cover_summary: payload.message || article.excerpt,
+    ...(role === "related" ? { destination_solution: payload.destination } : {}) };
+  const qa = await evaluateEditorialSocialImage(article, item, role === "related" ? { label: payload.destination } : null, brief, image, "", [], true);
+  return { ...qa, comparison_limit: "Nessuna hero o altra candidata fornita: i confronti visivi di ciclo non sono verificati in questa prova." };
+}
+
 export default async function handler(req, res) {
   try {
     if (!["GET", "POST"].includes(req.method || "")) {
@@ -9845,6 +9919,27 @@ export default async function handler(req, res) {
 
     const user = await authenticatedAdmin(req);
     if (!user) return json(res, 401, { ok: false, error: "Accesso amministratore richiesto" });
+
+    if (req.method === "POST" && action === "editorial-image-lab-qa") {
+      if (!requireAllowedBrowserOrigin(req, res)) return;
+      const payload = req.body;
+      if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+          Buffer.byteLength(JSON.stringify(payload)) > 2850000 ||
+          typeof payload.role !== "string" || !Object.hasOwn(EDITORIAL_LAB_ROLES, payload.role) ||
+          typeof payload.article !== "string" || !payload.article.trim() || payload.article.length > 12000 ||
+          typeof (payload.message ?? "") !== "string" || (payload.message || "").length > 2000 ||
+          typeof (payload.destination ?? "") !== "string" || (payload.destination || "").length > 1000 ||
+          (payload.role === "related" && !payload.destination?.trim()) ||
+          !editorialLabQaImage(payload.image)) return json(res, 400, { ok: false, error: "Dati QA non validi." });
+      if (!(await enforceRateLimit(req, res, { label: "editorial-image-lab-qa", identifier: user.id, limit: 6, windowSeconds: 3600 }))) return;
+      res.setHeader("Cache-Control", "no-store");
+      try {
+        const result = await editorialImageLabQa(payload);
+        return json(res, 200, { ok: true, version: VERSION, result });
+      } catch {
+        return json(res, 422, { ok: false, error: "QA non conclusa. Nessun nuovo tentativo automatico." });
+      }
+    }
 
     if (req.method === "POST" && ["editorial-image-lab-plan", "editorial-image-lab-generate"].includes(action)) {
       if (!requireAllowedBrowserOrigin(req, res)) return;

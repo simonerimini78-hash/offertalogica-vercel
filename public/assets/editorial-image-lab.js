@@ -8,8 +8,9 @@
     previous = get("previous"), prompt = get("prompt"), plan = get("plan"), generate = get("generate"),
     clear = get("clear"), status = get("status"), direction = get("direction"), output = get("output"),
     image = get("image"), meta = get("meta"), download = get("download");
+  const qa = get("qa"), qaFile = get("qa-file"), qaResult = get("qa-result"), qaDestination = get("qa-destination"), qaDestinationWrap = get("qa-destination-wrap");
   const workspace = document.querySelector("[data-review-workspace]");
-  const controls = [role, article, message, notes, previous, prompt, clear, model, quality];
+  const controls = [role, article, message, notes, previous, prompt, clear, model, quality, qaFile, qaDestination];
   const token = () => {
     try { return JSON.parse(sessionStorage.getItem("offertalogica.editorial.session.v1") || "null")?.access_token || ""; }
     catch { return ""; }
@@ -23,20 +24,24 @@
     quality.disabled = busy || !sunburst;
     plan.disabled = busy || !article.value.trim();
     generate.disabled = busy || !prompt.value.trim();
+    qaDestinationWrap.hidden = role.value !== "related";
+    qa.disabled = busy || !article.value.trim() || (!qaFile.files?.length && output.hidden) || (role.value === "related" && !qaDestination.value.trim());
   }
   function hideImage() {
     output.hidden = true;
     image.removeAttribute("src");
     download.removeAttribute("href");
     meta.textContent = "";
+    qaResult.hidden = true; qaResult.textContent = "";
   }
   function reset() {
     revision++;
     busy = false;
+    qaFile.value = ""; qaDestination.value = "";
     [article, message, notes, previous, prompt].forEach(el => { el.value = ""; });
     role.value = "hero";
-    model.value = "configured";
-    quality.value = "high";
+    model.value = "gpt-image-2.6-sunburst";
+    quality.value = "xhigh";
     direction.hidden = true;
     direction.textContent = "";
     status.textContent = "";
@@ -128,6 +133,36 @@
         const entry = selectedRole + ": " + (concept || prompt.value).slice(0, 800);
         previous.value = (previous.value + "\n" + entry).trim().slice(-4000);
         status.textContent = "Foto pronta per la valutazione. Nessuna pubblicazione o archiviazione.";
+      });
+  });
+  [qaFile, qaDestination].forEach(el => el.addEventListener("input", () => {
+    qaResult.hidden = true; refresh();
+  }));
+  qa.addEventListener("click", async () => {
+    if (busy || qa.disabled) return;
+    const file = qaFile.files?.[0], id = revision, access = token();
+    let src = image.getAttribute("src") || "";
+    if (file) {
+      if (file.size > 2000000 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        status.textContent = "Scegli JPEG, PNG o WebP fino a 2 MB."; return;
+      }
+      try {
+        busy = true; refresh();
+        src = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+      } catch { status.textContent = "File non leggibile."; return; }
+      finally { if (id === revision) { busy = false; refresh(); } }
+      if (id !== revision || access !== token() || workspace?.hidden) return;
+    }
+    qaResult.hidden = true;
+    run("editorial-image-lab-qa", { role: role.value, article: article.value, message: message.value, destination: qaDestination.value, image: src },
+      "Verifica visiva in corso…", result => {
+        const verdict = result.status === "passed" ? "QA SUPERATA" : "QA NON SUPERATA";
+        qaResult.textContent = [verdict, "A colpo d’occhio: " + (result.first_glance || "—"),
+          "Messaggio visibile: " + (result.message_visible ? "sì" : "no"), "Regia funzionale al messaggio: " + (result.art_direction_meaningful ? "sì" : "no"),
+          "Motivo: " + result.reason, result.regeneration_guidance ? "Correzione: " + result.regeneration_guidance : "",
+          result.comparison_limit || ""].filter(Boolean).join("\n");
+        qaResult.hidden = false;
+        status.textContent = "Verifica completata. Nessuna immagine rigenerata o pubblicata.";
       });
   });
   if (workspace) new MutationObserver(() => { if (workspace.hidden) reset(); })
