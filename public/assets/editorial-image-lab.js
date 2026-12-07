@@ -46,7 +46,7 @@
     refresh();
   }
   [role, article, message, notes, previous].forEach(el => el.addEventListener("input", stale));
-  prompt.addEventListener("input", () => { concept = ""; hideImage(); refresh(); });
+  prompt.addEventListener("input", () => { concept = ""; direction.hidden = true; hideImage(); refresh(); });
   clear.addEventListener("click", reset);
   async function run(action, payload, pending, success) {
     if (busy) return;
@@ -88,9 +88,12 @@
       concept = result.concept;
       prompt.value = result.prompt;
       direction.textContent = "Messaggio: " + result.message + " · Concept: " + concept +
+        (result.first_glance ? "\nA colpo d’occhio: " + result.first_glance : "") +
+        (result.visual_reason ? "\nPerché funziona: " + result.visual_reason : "") +
         " · Modello immagini: " + result.image_model + " · Formato: " + result.size +
         " · Storico editoriale: " + result.history_count + " descrizioni" +
         (result.history_complete ? "." : " (lettura parziale o non disponibile).");
+      direction.style.whiteSpace = "pre-line";
       direction.hidden = false;
       status.textContent = "Regia pronta. Controlla il prompt prima di generare.";
     });
