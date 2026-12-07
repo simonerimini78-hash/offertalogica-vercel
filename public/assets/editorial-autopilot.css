@@ -171,7 +171,7 @@
 .ol-social-dirty-message[hidden],.ol-social-photo-method-panel[hidden]{display:none!important}
 .ol-social-inline-note{margin:0;color:#536779;font-size:12px;line-height:1.5}
 .ol-social-image-preview{display:grid;gap:4px;max-width:360px;margin:0}
-.ol-social-image-preview img,.ol-social-preview-extra img{display:block;width:100%;max-width:360px;height:auto;max-height:270px;object-fit:contain;object-position:left center;border-radius:8px;background:#f5f7f6}
+.ol-social-image-preview img,.ol-social-preview-extra img{display:block;width:100%;max-width:360px;height:auto;border-radius:8px}
 .ol-social-image-preview figcaption{font-size:12px;color:#536779;line-height:1.4}
 .ol-social-candidate{display:grid;gap:9px;padding:12px;border:1px solid #9cc5a9;border-radius:9px;background:#f3fbf6}
 .ol-social-candidate>strong{font-size:13px;color:#135e35}
