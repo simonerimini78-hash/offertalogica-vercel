@@ -182,6 +182,29 @@
             <span class="ol-editorial-block-action" aria-hidden="true">Apri</span>
           </summary>
           <div class="ol-editorial-block-body" data-editorial-research-host><p class="ol-muted">Sezione disponibile agli amministratori.</p></div>
+          <div class="ol-editorial-block-body">
+            <details class="ol-panel" id="editorial-image-lab">
+              <summary class="ol-collapsible-summary"><span><strong>Laboratorio immagini · Prova manuale</strong><small>Regia creativa e confronto con il modello effettivo, senza pubblicazione</small></span></summary>
+              <div class="ol-panel-body ol-form">
+                <p class="ol-muted">Incolla anche un articolo ipotetico. Prepara la regia, modifica il prompt e genera una sola foto HD per volta. Le anteprime non entrano nell'archivio, nell'Autopilota o nei social. Sono contabilizzate solo le chiamate AI. Lo storico di copertine e social fino a 90 giorni viene consultato per descrizioni, senza scaricare fotografie.</p>
+                <div class="ol-field"><label for="eil-role">Destinazione</label><select id="eil-role"><option value="hero">Copertina articolo (3:2)</option><option value="followup">Follow-up (7:3)</option><option value="related">Post OffertaLogica (7:3)</option></select></div>
+                <div class="ol-field"><label for="eil-article">Articolo o tema</label><textarea id="eil-article" rows="7" maxlength="12000" placeholder="Titolo e testo dell'articolo..."></textarea></div>
+                <div class="ol-field"><label for="eil-message">Messaggio specifico del post / obiettivo (facoltativo)</label><textarea id="eil-message" rows="3" maxlength="2000"></textarea></div>
+                <div class="ol-field"><label for="eil-notes">Preferenze e correzioni (facoltative)</label><textarea id="eil-notes" rows="2" maxlength="1500"></textarea></div>
+                <div class="ol-field"><label for="eil-previous">Concept già usati per questo tema o da evitare</label><textarea id="eil-previous" rows="3" maxlength="4000" placeholder="Il laboratorio aggiunge qui le regie già generate; puoi modificarle."></textarea></div>
+                <div class="ol-toolbar"><button class="ol-button ol-button-primary" type="button" id="eil-plan">Prepara regia AI</button></div>
+                <p class="ol-muted ol-small" id="eil-direction" hidden></p>
+                <div class="ol-field"><label for="eil-prompt">Prompt effettivo, modificabile (puoi incollare direttamente il tuo)</label><textarea id="eil-prompt" rows="8" maxlength="5000"></textarea></div>
+                <div class="ol-toolbar"><button class="ol-button ol-button-primary" type="button" id="eil-generate" disabled>Genera 1 immagine HD</button><button class="ol-button ol-button-secondary" type="button" id="eil-clear">Azzera prova</button></div>
+                <p role="status" aria-live="polite" id="eil-status" class="ol-muted"></p>
+                <div id="eil-output" hidden>
+                  <img id="eil-image" alt="Anteprima immagine del laboratorio" style="display:block;width:100%;object-fit:cover;border-radius:8px">
+                  <p class="ol-muted ol-small" id="eil-meta"></p>
+                  <a class="ol-button ol-button-secondary" id="eil-download" download="offertalogica-prova.jpg">Scarica JPEG originale</a>
+                </div>
+              </div>
+            </details>
+          </div>
         </details>
 
         <details class="ol-editorial-block ol-editorial-block-collapsible" id="editorial-management">
@@ -363,6 +386,7 @@
 <script src="/assets/editorial.js?v=0.12.82" defer></script>
 <script src="/assets/editorial-autopilot.js?v=0.12.45" defer></script>
 <script src="/assets/editorial-autopilot-research.js?v=0.12.123" defer></script>
+<script src="/assets/editorial-image-lab.js?v=0.12.129" defer></script>
 <script src="/assets/video-studio-workspace.js?v=1.3.3.33" defer></script>
 </body>
 </html>
