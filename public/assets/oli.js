@@ -654,12 +654,23 @@ function boot() {
   }
   function startMic(){
     if(!canListen()||recognition)return;
-    let received=false;
+    let received=false,started=false,finalQuestion='';
     const retry=(delay=700)=>{stopMic();scheduleMic(delay);};
-    const watch=(r,ms)=>{if(micWatchTimer!==null)clearTimeout(micWatchTimer);micWatchTimer=setTimeout(()=>{micWatchTimer=null;if(recognition===r)retry(600);},ms);};
+    const clearWatch=()=>{if(micWatchTimer!==null){clearTimeout(micWatchTimer);micWatchTimer=null;}};
+    const watch=(r,ms,action)=>{clearWatch();micWatchTimer=setTimeout(()=>{micWatchTimer=null;if(recognition===r)action();},ms);};
+    const finish=(r,force=false)=>{
+      if(recognition!==r)return;
+      const q=finalQuestion,allowed=canListen();
+      clearWatch();recognition=null;listening=false;
+      if(force)try{r.abort();}catch{}
+      syncMicUI();
+      if(q&&allowed){refreshMicConsent();submitQuestion(q,true);}
+      else if(started)scheduleMic(450);
+      else disableMic('Il microfono non è partito. Tocca OLI e riattivalo quando sei pronto.');
+    };
     try{
       const r=new recognitionClass();recognition=r;r.lang='it-IT';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
-      r.onstart=()=>{if(recognition===r){listening=true;micFailures=0;watch(r,45000);syncMicUI();}};
+      r.onstart=()=>{if(recognition===r){started=true;listening=true;micFailures=0;watch(r,45000,()=>retry(600));syncMicUI();}};
       r.onresult=e=>{
         if(recognition!==r||received||!canListen())return;
         const entry=e.results?.[e.resultIndex||0];if(entry?.isFinal===false)return;
@@ -669,18 +680,25 @@ function boot() {
         if(/^(?:disattiva (?:il )?microfono|ferma (?:il )?microfono|smetti di ascoltare|non ascoltare piu)$/.test(norm(q))){
           disableMic();show({text:'Microfono disattivato. Puoi riattivarlo quando vuoi.'},false);speak(lastSpoken,false,true);return;
         }
-        refreshMicConsent();stopMic();submitQuestion(q,true);
+        // In single-utterance mode Safari normally releases capture itself.
+        // Do not abort a successful recognition while the audio session is closing.
+        finalQuestion=q;listening=false;syncMicUI();
+        watch(r,650,()=>finish(r,true));
       };
       r.onerror=e=>{
         if(recognition!==r)return;
         const error=e?.error||'unknown';
         if(['not-allowed','service-not-allowed'].includes(error)){disableMic('Microfono non disponibile o permesso negato. Tocca Attiva microfono per riprovare, oppure scrivi.');return;}
+        if(finalQuestion){finish(r,true);return;}
         if(error==='no-speech'){stopMic();scheduleMic(900);return;}
-        if(error==='aborted'){stopMic();scheduleMic(700);return;}
+        if(error==='aborted'){if(started)retry(700);else disableMic('Accesso al microfono interrotto. Tocca OLI per riattivarlo.');return;}
         micFailures=Math.min(micFailures+1,5);notice.textContent='Sto ripristinando l’ascolto…';retry(Math.min(8000,700*2**micFailures));
       };
-      r.onend=()=>{if(recognition===r){if(micWatchTimer!==null){clearTimeout(micWatchTimer);micWatchTimer=null;}recognition=null;listening=false;syncMicUI();scheduleMic(450);}};
-      watch(r,8000);r.start();syncMicUI();
+      r.onend=()=>finish(r);
+      // A native permission dialog can remain open for many seconds. Never loop
+      // start()/abort() while waiting: that can create another permission request.
+      watch(r,60000,()=>disableMic('Il microfono non ha risposto. Tocca OLI per riattivarlo.'));
+      r.start();syncMicUI();
     }catch(error){if(error?.name==='NotAllowedError'||error?.name==='SecurityError')disableMic('Non riesco ad avviare il microfono. Verifica il permesso.');else{micFailures=Math.min(micFailures+1,5);retry(Math.min(8000,700*2**micFailures));}}
   }
   function hideInvitation(){
