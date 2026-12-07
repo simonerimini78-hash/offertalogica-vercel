@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
-import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent } from "../lib/editorialAiEconomics.js";
+import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent, estimateEditorialImageUsdCost } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.130";
+const VERSION = "0.12.131";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -9741,9 +9741,20 @@ async function editorialLabHeroHistory() {
   return editorialLabHeroHistoryPending;
 }
 
+// Parametri sperimentali isolati: nessuna modifica al modello globale o all'Autopilota.
+const EDITORIAL_LAB_SUNBURST = "gpt-image-2.6-sunburst";
+
+function editorialLabModel(choice) {
+  return choice === EDITORIAL_LAB_SUNBURST ? EDITORIAL_LAB_SUNBURST : editorialImageModel();
+}
+
+function editorialLabSize(role, model) {
+  return role === "hero" ? "1536x1024" : model === EDITORIAL_LAB_SUNBURST ? EDITORIAL_SOCIAL_IMAGE_CARD_SIZE : editorialSocialImageSize(model);
+}
+
 async function editorialImageLabPlan(payload, role) {
-  const model = editorialImageModel();
-  const size = role === "hero" ? "1536x1024" : editorialSocialImageSize(model);
+  const model = editorialLabModel(payload.model_choice);
+  const size = editorialLabSize(role, model);
   // UUID riservato al laboratorio: nessun articolo reale da escludere; stessa cache e stesso campione social a 90 giorni.
   const [history, heroes] = await Promise.all([editorialSocialHistory("00000000-0000-4000-8000-000000000000"), editorialLabHeroHistory()]);
   const response = await openAiResponseRequest("", {
@@ -9783,27 +9794,29 @@ async function editorialImageLabPlan(payload, role) {
 async function editorialImageLabGenerate(payload, role) {
   const apiKey = env("OPENAI_API_KEY");
   if (!apiKey) throw new Error("Configurazione AI mancante");
-  const model = editorialImageModel();
-  const size = role === "hero" ? "1536x1024" : editorialSocialImageSize(model);
+  const model = editorialLabModel(payload.model_choice);
+  const size = editorialLabSize(role, model);
+  const quality = payload.quality ?? "high";
   const response = await fetch("https://api.openai.com/v1/images/generations", {
     method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     // Nessun prompt implicito, nessuna reference e nessun tentativo automatico.
-    body: JSON.stringify({ model, prompt: payload.prompt, size, quality: "high", output_format: "jpeg", output_compression: 85, n: 1 }),
+    body: JSON.stringify({ model, prompt: payload.prompt, size, quality, output_format: "jpeg", output_compression: 85, n: 1 }),
     cache: "no-store", signal: AbortSignal.timeout(EDITORIAL_IMAGE_GENERATION_TIMEOUT_MS),
   });
   const result = await response.json().catch(() => null);
-  await recordEditorialImageAiEconomicEvent({
+  const accounting = await recordEditorialImageAiEconomicEvent({
     eventId: result?.id || response.headers?.get?.("x-request-id") || `editorial-image-lab:${crypto.randomUUID()}`,
     response: result || {}, model, outcome: response.ok ? "completed" : "failed",
-    size, quality: "high", activity: "editorial_image_lab",
-  }).catch(() => {});
+    size, quality, activity: "editorial_image_lab",
+  }).catch(() => null);
   if (!response.ok) throw new Error("Generazione non riuscita");
   const encoded = result?.data?.[0]?.b64_json;
   if (typeof encoded !== "string" || encoded.length > 4000000) throw new Error("Immagine assente o troppo grande per l'anteprima");
   const buffer = Buffer.from(encoded, "base64");
   if (buffer.length < 4 || buffer[0] !== 0xff || buffer[1] !== 0xd8 || buffer[buffer.length-2] !== 0xff || buffer[buffer.length-1] !== 0xd9)
     throw new Error("Formato immagine inatteso");
-  return { image_base64: buffer.toString("base64"), model, size, bytes: buffer.length };
+  return { image_base64: buffer.toString("base64"), model, size, quality, bytes: buffer.length,
+    estimated_usd: estimateEditorialImageUsdCost(result, model), accounted: accounting?.stored === true };
 }
 
 export default async function handler(req, res) {
@@ -9841,6 +9854,9 @@ export default async function handler(req, res) {
       if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
           Buffer.byteLength(JSON.stringify(payload)) > 50000 ||
           typeof payload.role !== "string" || !Object.hasOwn(EDITORIAL_LAB_ROLES, payload.role) ||
+          !["configured", EDITORIAL_LAB_SUNBURST].includes(payload.model_choice ?? "configured") ||
+          !["high", "xhigh"].includes(payload.quality ?? "high") ||
+          ((payload.quality ?? "high") === "xhigh" && payload.model_choice !== EDITORIAL_LAB_SUNBURST) ||
           (plan ? !bounded(payload.article, 12000) || !payload.article.trim() ||
             !bounded(payload.message ?? "", 2000) || !bounded(payload.notes ?? "", 1500) ||
             !bounded(payload.previous ?? "", 4000)
