@@ -15806,12 +15806,12 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   } else if (phoneField) phoneField.querySelector("span").textContent = isAssistance ? "Cellulare (facoltativo)" : "Cellulare";
   const spamNotice = document.getElementById("lead-spam-notice");
   if (spamNotice) {
-    document.getElementById("lead-otp-field")?.before(spamNotice);
+    copy?.after(spamNotice);
     spamNotice.hidden = !(isMandate || isEmailOnlyOfferSelection || isAssistance);
   }
   modal.style.display = "flex";
   document.body.classList.add("lead-modal-visible");
-  a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate || isAssistance) ? "#lead-email" : "#lead-nome");
+  a11yApriDialog(modal, (isEmailOnlyOfferSelection || isMandate || isAssistance) ? (window.matchMedia("(max-width: 700px)").matches ? "#lead-modal-title" : "#lead-email") : "#lead-nome");
   trackEvent("lead_modal_opened", { leadSource: source });
   leadStatus(staffModeAttiva()
     ? "Modalita staff attiva: premi “Invia il codice di verifica” e usa il codice 000000. Nessun dato viene salvato."
@@ -15902,7 +15902,7 @@ function completaLeadVerificato() {
     for (const id of ["lead-send-otp", "lead-verify-otp"]) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
     const title = document.getElementById("lead-modal-title"); if (title) title.textContent = demo ? "Richiesta simulata" : "Richiesta ricevuta";
     const copy = document.getElementById("lead-modal-copy"); if (copy) copy.textContent = demo ? "Nessun dato salvato o email inviata." : "Riceverai il riferimento pratica e l’indirizzo email del consulente. Il consulente ti contatterà via email e ti comunicherà per primo il riferimento. Non condividere l’OTP.";
-    const spamNotice = document.getElementById("lead-spam-notice"); if (spamNotice) { spamNotice.hidden = demo; if (formGrid) formGrid.after(spamNotice); }
+    const spamNotice = document.getElementById("lead-spam-notice"); if (spamNotice) { spamNotice.hidden = demo; copy?.after(spamNotice); }
     leadStatus(""); LEAD_STATE.verified = false; LEAD_STATE.leadId = ""; LEAD_STATE.partnerConsent = false; LEAD_STATE.partnerConsentOfferKey = "";
     return;
   }
@@ -22994,8 +22994,9 @@ if (document.readyState === "loading") {
 
 <div class="lead-modal-backdrop" id="lead-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lead-modal-title">
     <div class="lead-modal">
-        <h3 id="lead-modal-title">Verifica il numero</h3>
+        <h3 id="lead-modal-title" tabindex="-1">Verifica il numero</h3>
         <p id="lead-modal-copy">Hai scelto di proseguire con un’offerta partner tramite OffertaLogica. Inserisci i dati e ricevi un codice SMS per verificare il numero. OffertaLogica non effettua chiamate telefoniche; l’eventuale invio al partner richiede la tua autorizzazione.</p>
+        <div class="lead-spam-notice" id="lead-spam-notice" hidden>Controlla anche la cartella Spam o Posta indesiderata.</div>
         <div class="lead-form-grid">
             <label class="lead-field" for="lead-nome"><span>Nome e cognome</span><input id="lead-nome" type="text" autocomplete="name" placeholder="Mario Rossi"></label>
             <label class="lead-field" for="lead-telefono"><span>Cellulare</span><input id="lead-telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="333 1234567"></label>
@@ -23009,7 +23010,6 @@ if (document.readyState === "loading") {
                 <span id="lead-partner-copy" class="lead-consent-copy"><strong>Facoltativo</strong> - autorizzo OffertaLogica a trasmettere i miei dati al fornitore o partner dell'offerta che sceglierò, per essere ricontattato esclusivamente in merito a quella proposta.</span>
             </label>
             <div class="lead-privacy-note" id="lead-privacy-summary">Il confronto resta consultabile senza registrazione. L'SMS serve a confermare il numero solo nei percorsi successivi che richiedono una verifica; l'invio dei dati a fornitori o partner resta separato e soggetto alle autorizzazioni previste.</div>
-            <div class="lead-spam-notice" id="lead-spam-notice" hidden>Controlla anche la cartella Spam o Posta indesiderata.</div>
             <label class="lead-field" id="lead-otp-field" for="lead-otp" style="display:none;"><span>Codice ricevuto</span><input id="lead-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label>
         </div>
         <div class="lead-actions">

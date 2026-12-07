@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.169 — local controller; Marin default with Safari gesture recovery.
+// OLI 2.0 · 0.10.170 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -408,7 +408,7 @@ function boot() {
   }
   if(AudioContextClass){
     const unlock=e=>{
-      if(e.isTrusted===false||!speechEnabled||legacy||document.hidden||!voiceLaunchers.some(el=>el.contains(e.target))&&!container.contains(e.target)&&!invitation?.contains(e.target)&&e.target!==voiceRetry)return;
+      if(e.isTrusted===false||!speechEnabled||legacy||document.hidden||!voiceLaunchers.some(el=>el.contains(e.target))&&!container.contains(e.target)&&!dock.contains(e.target)&&!invitation?.contains(e.target)&&e.target!==voiceRetry)return;
       const epoch=speechEpoch;
       resumeVoiceContext(true).then(ready=>{
         if(!ready||epoch!==speechEpoch||!retryVoice||blocked||!isEngaged()||busy||currentUtterance||!voiceLaunchers.some(el=>el.contains(e.target)))return;
@@ -419,7 +419,7 @@ function boot() {
   }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.169';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.170';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -453,12 +453,13 @@ function boot() {
   let micTimer=null, micWatchTimer=null, speechTimer=null, busy=false, blocked=false, navigating=false, awaitingAverage=false, micFailures=0;
   let invitation=null, firstGreetingSeen=!!storage.get(GREETING_SESSION), settingsOpen=false, greetingTimer=null;
   let desiredOpen=Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL, suspended=false, speechEpoch=0, currentUtterance=null;
+  let dockMode=desiredOpen, heardSpeech=false, dockTextOpen=false;
   if(!desiredOpen){micEnabled=false;micUntil=0;}
   if(!micEnabled)storage.remove(MIC_SESSION);
   const speakButton=button(speechEnabled?'Silenzia voce':'Attiva voce',()=>{
     speechEnabled=!speechEnabled;storage.set(MUTE_SESSION,speechEnabled?'0':'1');
     speakButton.textContent=speechEnabled?'Silenzia voce':'Attiva voce';speakButton.setAttribute('aria-pressed',String(speechEnabled));
-    if(speechEnabled){rememberOpen(true);resumeVoiceContext(true);closeOptionalPrompts();if(micEnabled)minimizeVoice();else setCompact(true);speak(lastSpoken||welcome());}else{pendingArrival=false;stopVoice();scheduleMic();}
+    if(speechEnabled){rememberOpen(true);resumeVoiceContext(true);closeOptionalPrompts();if(micEnabled)minimizeVoice();else setCompact(true);speak(lastSpoken||welcome());}else{pendingArrival=false;stopVoice();syncMicUI();scheduleMic();}
   });speakButton.setAttribute('aria-pressed',String(speechEnabled));
   const stopButton=button('Stop voce',()=>{pendingArrival=false;stopVoice();scheduleMic();});
   const volumeLabel=make('label','Volume');volumeLabel.className='oli-volume';
@@ -469,7 +470,7 @@ function boot() {
   const mic=button('Attiva microfono',()=>toggleMic());mic.className='oli-mic';
   if(micSupported){
     mic.setAttribute('aria-pressed','false');controls.prepend(mic);
-    privacy.textContent+=' Non dettare dati personali. Il browser può usare un servizio di trascrizione. Per interrompere l’ascolto, riapri Oli e disattiva il microfono.';
+    privacy.textContent+=' Non dettare dati personali. Il browser può usare un servizio di trascrizione. Per interrompere l’ascolto, disattiva il microfono o chiudi Oli dalla barra.';
   } else {
     const msg=make('p',!micAllowed?'Microfono non abilitato sul sito: puoi scrivere.':'Microfono non disponibile in questo browser: puoi scrivere.','oli-note');
     form.append(msg);
@@ -498,10 +499,33 @@ function boot() {
   const footer=make('div',null,'oli-footer');footer.append(extras);extras.append(clear);
   const mode=button('Usa la guida precedente',()=>{
     legacy=!legacy;container.classList.toggle('oli-legacy',legacy);schedule();mode.textContent=legacy?'Torna alla conversazione':'Usa la guida precedente';
-    if(legacy){rememberOpen(false);requestId++;busy=false;send.disabled=false;input.value='';stopVoice();disableMic();document.querySelector('.oli-popup-guide')?.remove();}
+    if(legacy){dockMode=false;rememberOpen(false);requestId++;busy=false;send.disabled=false;input.value='';stopVoice();disableMic();document.querySelector('.oli-popup-guide')?.remove();}else{rememberOpen(true);}syncDock();
   });
 
-  const compactButton=button('Riduci',()=>setCompact(!panel.classList.contains('oli-compact')));
+  const scrim=make('div',null,'oli-scrim');scrim.hidden=true;scrim.setAttribute('aria-hidden','true');
+  const dock=make('aside',null,'oli-dock');dock.hidden=true;dock.setAttribute('aria-label','Oli, controlli rapidi');
+  const dockIcon=make('img');dockIcon.src='/assets/oli-mascotte.webp';dockIcon.alt='';dockIcon.width=28;dockIcon.height=28;
+  const meter=make('span',null,'oli-dock-meter');meter.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)meter.append(make('i'));
+  const dockStatus=make('span',null,'oli-dock-status');dockStatus.setAttribute('role','status');
+  const expand=button('Espandi',()=>{settingsOpen=true;setCompact(false);panel.querySelector('button')?.focus({preventScroll:true});});
+  const dockHeader=make('div',null,'oli-dock-header');dockHeader.append(dockIcon,meter,dockStatus,expand);
+  const dockMic=button('Microfono',()=>toggleMic()),dockVoice=button('Voce',()=>speakButton.click());
+  const dockWrite=button('Scrivi',()=>{dockTextOpen=!dockTextOpen;syncDock();if(dockTextOpen)dockInput.focus({preventScroll:true});else scheduleMic();});
+  const dockClose=button('Chiudi',()=>{dockMode=false;dockTextOpen=false;settingsOpen=false;rememberOpen(false);if(isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}pendingArrival=false;pendingGuide=null;requestId++;busy=false;send.disabled=false;stopVoice();disableMic();syncDock();voiceLaunchers.find(visible)?.focus({preventScroll:true});});
+  const dockControls=make('div',null,'oli-dock-controls');
+  if(micSupported)dockControls.append(dockMic);if(AudioContextClass)dockControls.append(dockVoice);dockControls.append(dockWrite,dockClose);
+  const dockForm=make('form',null,'oli-dock-form');dockForm.hidden=true;
+  const dockReply=make('div',null,'oli-dock-reply');dockReply.setAttribute('aria-live','polite');
+  const dockInput=make('input');dockInput.type='text';dockInput.maxLength=180;dockInput.autocomplete='off';dockInput.placeholder='Chiedi a Oli…';dockInput.setAttribute('aria-label','Scrivi a Oli');dockInput.setAttribute('aria-describedby','oli-dock-privacy');
+  const dockLine=make('div',null,'oli-inputline'),dockSend=make('button','Invia');dockSend.type='submit';dockLine.append(dockInput,dockSend);
+  const dockPrivacy=make('p','Non scrivere dati personali o codici.','oli-note');dockPrivacy.id='oli-dock-privacy';
+  dockForm.append(dockReply,dockLine,dockPrivacy);
+  const dockRetry=button('Riascolta',()=>replayVoice());dockRetry.hidden=true;
+  dock.append(dockHeader,dockControls,dockRetry,dockForm);document.body.append(scrim,dock);
+  scrim.addEventListener('click',()=>{if(!legacy)setCompact(true);else if(onHome){window.chiudiAssistenteGuidato?.();syncDock();}else setGeneric(false,true);});
+  dockForm.addEventListener('submit',e=>{e.preventDefault();if(busy||!dockInput.value.trim())return;const q=dockInput.value;dockInput.value='';dockInput.blur();if(speechEnabled)resumeVoiceContext(true);submitQuestion(q);});
+  dockInput.addEventListener('focus',stopMic);dockInput.addEventListener('blur',()=>scheduleMic());
+  const compactButton=button('Riduci',()=>setCompact(true));
   controls.append(compactButton);
   const content=make('div',null,'oli-content');content.append(controls,micState,result,form,links,privacy,notice,footer);
   container.append(content);if(onHome){container.append(mode);mode.className='oli-legacy-switch'; // fallback always reachable
@@ -509,9 +533,30 @@ function boot() {
   }else panel.append(container);
   function welcome(){return micSupported?'Ciao, sono Oli. Ti aiuto a confrontare le offerte e ti accompagno passo passo. Attiva il microfono e dimmi da dove vuoi iniziare.':'Ciao, sono Oli. Ti aiuto a confrontare le offerte e ti accompagno passo passo. Scrivimi da dove vuoi iniziare.';}
   let lastText='', lastSpoken='';
+  function syncDock(){
+    const active=!legacy&&desiredOpen&&dockMode&&!blocked&&!document.hidden;
+    const full=isOpen()&&!dockMode&&!blocked&&!document.hidden;
+    dock.hidden=!active;scrim.hidden=!full;
+    document.body.classList.toggle('oli-expanded',full);
+    document.body.classList.toggle('oli-dock-active',active);
+    panel.classList.toggle('oli-compact',dockMode&&!legacy);
+    const state=busy||(!listening&&heardSpeech)?'processing':currentUtterance?'speaking':listening?'listening':micEnabled?'waiting':'idle';
+    dock.dataset.state=state;
+    const status=state==='processing'?'Sto elaborando…':state==='speaking'?'Oli sta rispondendo…':state==='listening'?(heardSpeech?'Ti sto ascoltando…':'In ascolto…'):state==='waiting'?'Microfono attivo · in attesa':notice.textContent&&/microfono/i.test(notice.textContent)?'Microfono non attivo':(micSupported?'Oli · scrivi o parla':'Oli · scrivi');
+    if(dockStatus.textContent!==status)dockStatus.textContent=status;
+    dockStatus.title=notice.textContent||status;
+    dockMic.textContent=micEnabled?'Mic attivo':'Mic spento';dockMic.setAttribute('aria-label',micEnabled?'Disattiva microfono':'Attiva microfono');dockMic.setAttribute('aria-pressed',String(micEnabled));
+    dockVoice.textContent=speechEnabled?'Voce attiva':'Voce spenta';dockVoice.setAttribute('aria-label',speechEnabled?'Silenzia voce':'Attiva voce');dockVoice.setAttribute('aria-pressed',String(speechEnabled));
+    dockWrite.textContent=dockTextOpen?'Riduci':'Scrivi';dockWrite.setAttribute('aria-expanded',String(dockTextOpen));dockForm.hidden=!dockTextOpen;
+    if(dockReply.textContent!==lastText)dockReply.textContent=lastText;
+    dockSend.disabled=busy;dockRetry.hidden=!retryVoice;
+    if(active)voiceRetry.hidden=true;
+  }
   function setCompact(value){
-    panel.classList.toggle('oli-compact',value);
-    compactButton.textContent=value?'Espandi':'Riduci';
+    dockMode=value;settingsOpen=!value;
+    if(value&&isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}
+    if(!value&&desiredOpen&&!blocked&&!isOpen()){if(onHome)window.apriAssistenteGuidato?.('',false);else setGeneric(true);}
+    syncDock();
   }
   function rememberOpen(value){
     desiredOpen=value;
@@ -609,6 +654,7 @@ function boot() {
     })().catch(e=>{if(active())fail(e?.message==='quota'?'Voce temporaneamente occupata. Puoi continuare a usare Oli per iscritto.':'Voce non disponibile. Tocca il piccolo pulsante Ascolta Oli per riprovare.');});
   }
   function syncMicUI(){
+    syncDock();
     if(!micSupported)return;
     mic.textContent=micEnabled?'Disattiva microfono':'Attiva microfono';
     mic.setAttribute('aria-pressed',String(micEnabled));
@@ -623,14 +669,15 @@ function boot() {
   function stopMic(){
     if(micTimer!==null){clearTimeout(micTimer);micTimer=null;}
     if(micWatchTimer!==null){clearTimeout(micWatchTimer);micWatchTimer=null;}
-    const active=recognition;recognition=null;listening=false;
+    const active=recognition;recognition=null;listening=false;heardSpeech=false;
     if(active)try{active.abort();}catch{}
     syncMicUI();
   }
   function disableMic(message=''){
     micEnabled=false;micUntil=0;settingsOpen=false;storage.remove(MIC_SESSION);stopMic();
-    if(message){notice.textContent=message;if(!isOpen()){rememberOpen(false);for(const el of voiceLaunchers)el.setAttribute('title',message);}else if(!blocked&&!document.hidden)rememberOpen(true);}
-    else if(!isOpen())rememberOpen(false);
+    if(message){notice.textContent=message;for(const el of voiceLaunchers)el.setAttribute('title',message);}
+    if(!isOpen()&&!dockMode)rememberOpen(false);
+    syncDock();
   }
   function refreshMicConsent(){
     micUntil=Date.now()+TTL;storage.set(MIC_SESSION,String(micUntil));
@@ -648,8 +695,8 @@ function boot() {
   function toggleMic(){
     hideInvitation();
     if(micEnabled){disableMic();return;}
-    if(!micSupported||!isOpen())return;
-    micEnabled=true;settingsOpen=false;micFailures=0;rememberOpen(true);refreshMicConsent();notice.textContent='';
+    if(!micSupported||!isEngaged())return;
+    micEnabled=true;settingsOpen=false;dockTextOpen=false;micFailures=0;rememberOpen(true);refreshMicConsent();notice.textContent='';
     stopVoice();input.blur();resumeVoiceContext(true);closeOptionalPrompts();minimizeVoice();const greeting='Ciao, sono Oli. Sono qui per guidarti. Dimmi cosa vuoi fare oppure chiedimi da dove iniziare.';show({text:greeting},false);if(speechEnabled)speak(greeting);else startMic();
   }
   function startMic(){
@@ -661,7 +708,7 @@ function boot() {
     const finish=(r,force=false)=>{
       if(recognition!==r)return;
       const q=finalQuestion,allowed=canListen();
-      clearWatch();recognition=null;listening=false;
+      clearWatch();recognition=null;listening=false;heardSpeech=false;
       if(force)try{r.abort();}catch{}
       syncMicUI();
       if(q&&allowed){refreshMicConsent();submitQuestion(q,true);}
@@ -671,6 +718,7 @@ function boot() {
     try{
       const r=new recognitionClass();recognition=r;r.lang='it-IT';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
       r.onstart=()=>{if(recognition===r){started=true;listening=true;micFailures=0;watch(r,45000,()=>retry(600));syncMicUI();}};
+      r.onspeechstart=()=>{if(recognition===r){heardSpeech=true;syncMicUI();}};
       r.onresult=e=>{
         if(recognition!==r||received||!canListen())return;
         const entry=e.results?.[e.resultIndex||0];if(entry?.isFinal===false)return;
@@ -682,7 +730,7 @@ function boot() {
         }
         // In single-utterance mode Safari normally releases capture itself.
         // Do not abort a successful recognition while the audio session is closing.
-        finalQuestion=q;listening=false;syncMicUI();
+        finalQuestion=q;listening=false;heardSpeech=true;syncMicUI();
         watch(r,650,()=>finish(r,true));
       };
       r.onerror=e=>{
@@ -753,6 +801,7 @@ function boot() {
         const p=panel.getBoundingClientRect();
         if(p.top>safeTop+110&&p.top<safeBottom)safeBottom=p.top-12;
       }
+      if(visible(dock)){const d=dock.getBoundingClientRect();if(d.top>safeTop+80&&d.top<safeBottom)safeBottom=d.top-12;}
       const r=el.getBoundingClientRect(),available=Math.max(80,safeBottom-safeTop);
       const desired=safeTop+Math.min(120,Math.max(0,(available-Math.min(r.height,available))*.35));
       if(Math.abs(r.top-desired)>12)window.scrollTo({top:Math.max(0,window.scrollY+r.top-desired),behavior:'instant'});
@@ -939,7 +988,7 @@ function boot() {
         show(r,false);if(!serviceNavigate(r))speak();
       }));
     }
-    if(read)speak();
+    syncDock();if(read)speak();
   }
   function executeReply(reply,fromVoice=false){
     if(reply.guide){awaitingAverage=false;return guideTarget(reply);}
@@ -966,6 +1015,7 @@ function boot() {
   async function conversationAnswer(q,home){return contextualReply(q,home,{history:chatHistory(),page:pageContext(),...firstVisibleOffer(),ask:askConversation});}
   async function submitQuestion(q,fromVoice=false){
     q=String(q||'').trim().slice(0,180);if(!q||legacy||!isEngaged()||busy)return;
+    if(!fromVoice)dockTextOpen=true;
     positionEpoch++;pendingArrival=false;pendingGuide=null;contactNarration=false;const id=++requestId;busy=true;if(micEnabled)minimizeVoice();stopVoice();stopMic();send.disabled=true;input.blur();notice.textContent='';
     show({text:'Sto controllando…'},false);syncMicUI();
     let reply;try{reply=await conversationAnswer(q,onHome);}catch{reply={text:'Non riesco a rispondere ora. Riprova.'};}
@@ -980,37 +1030,29 @@ function boot() {
   input.addEventListener('focus',()=>{stopMic();});
   input.addEventListener('blur',()=>scheduleMic());
   function isOpen(){return onHome?panel.classList.contains('is-open'):opened;}
-  function isEngaged(){return isOpen()||(micEnabled&&desiredOpen);}
+  function isEngaged(){return isOpen()||(desiredOpen&&(micEnabled||dockMode));}
   function minimizeVoice(){
-    settingsOpen=false;
-    if(isOpen()){
-      if(onHome)window.chiudiAssistenteGuidato?.();
-      else setGeneric(false);
-    }
-    syncMicUI();
+    setCompact(true);syncMicUI();
   }
   function onPanelToggle(open){
     suspended=false;hideInvitation();
     if(micEnabled){
       settingsOpen=open;
       rememberOpen(true);
-      if(open)setCompact(false);
+      setCompact(!open);
       scheduleMic();
       return;
     }
     rememberOpen(open);
     if(open){setCompact(false);if(!currentUtterance)speak(retryVoice||lastSpoken||welcome());}
-    else{pendingArrival=false;stopVoice();disableMic();}
+    else{dockMode=false;dockTextOpen=false;pendingArrival=false;requestId++;busy=false;send.disabled=false;stopVoice();disableMic();syncDock();}
   }
   function setGeneric(open,user=false){
     opened=open;panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));
     if(user){onPanelToggle(open);if(open)close.focus({preventScroll:true});else launcher.focus({preventScroll:true});}
   }
   function restoreVisual(){
-    if(micEnabled&&!settingsOpen){minimizeVoice();return;}
-    if(onHome){if(!isOpen())window.apriAssistenteGuidato?.('',false);}
-    else if(!isOpen())setGeneric(true);
-    setCompact(!settingsOpen);
+    setCompact(dockMode||(micEnabled&&!settingsOpen));
   }
   if(onHome){
     const title=panel.querySelector('.guided-assistant-heading strong'),subtitle=panel.querySelector('.guided-assistant-heading span');
@@ -1049,10 +1091,11 @@ function boot() {
       if(desiredOpen)suspended=true;
       if(isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}
     }else if(!legacy&&desiredOpen&&!speakingContact){
-      if(!micEnabled||settingsOpen){if(suspended||!isOpen())restoreVisual();}
-      else if(isOpen())minimizeVoice();
+      if(dockMode||(micEnabled&&!settingsOpen)){if(isOpen())minimizeVoice();}
+      else if(suspended||!isOpen())restoreVisual();
       suspended=false;
     }
+    syncDock();
     const panelVisible=!blocked&&(isEngaged()||speakingContact);
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}
     wasVisible=panelVisible;
@@ -1065,8 +1108,8 @@ function boot() {
   const observers=new MutationObserver(records=>{if(records.some(r=>r.target===panel||r.target===document.body||r.target.matches?.('[aria-modal],dialog,#ol-menu-backdrop,#offers-personalize-prompt')))schedule();});
   observers.observe(document.body,{attributes:true,subtree:true,childList:true,attributeFilter:['class','style','hidden','open','aria-hidden']});
   document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false,true);}else if(e.key==='Escape'&&onHome&&panel.contains(e.target))onPanelToggle(false);});
-  const resize=()=>{if(window.visualViewport){const v=window.visualViewport;panel.style.setProperty('--oli-vh',v.height+'px');panel.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');}};
+  document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!scrim.hidden){const focusable=[...panel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],summary')].filter(visible);if(focusable.length&&(!panel.contains(document.activeElement)||(e.shiftKey&&document.activeElement===focusable[0])||(!e.shiftKey&&document.activeElement===focusable.at(-1)))){e.preventDefault();(e.shiftKey?focusable.at(-1):focusable[0]).focus({preventScroll:true});}return;}if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false,true);}else if(e.key==='Escape'&&onHome&&panel.contains(e.target))onPanelToggle(false);});
+  const resize=()=>{if(window.visualViewport){const v=window.visualViewport;panel.style.setProperty('--oli-vh',v.height+'px');panel.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');dock.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');}};
   window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize();
   window.addEventListener('pagehide',()=>{navigating=true;stopVoice();stopMic();});
   window.addEventListener('pageshow',e=>{
@@ -1075,7 +1118,7 @@ function boot() {
       micUntil=Number(storage.get(MIC_SESSION)||0);
       desiredOpen=Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL;
       micEnabled=micSupported&&desiredOpen&&micUntil>Date.now();
-      settingsOpen=false;stopMic();
+      settingsOpen=false;dockMode=desiredOpen;stopMic();
       if(micEnabled)minimizeVoice();
       else if(!desiredOpen&&isOpen()){if(onHome)window.chiudiAssistenteGuidato?.();else setGeneric(false);}
     }

@@ -1,4 +1,4 @@
-/* OLI 2.0 · 0.10.169 — scoped to Oli, preserving site and popup CTA styles. */
+/* OLI 2.0 · 0.10.170 — scoped to Oli, preserving site and popup CTA styles. */
 .oli-launcher,.oli-panel,.oli-conversation {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183326;box-sizing:border-box}
 .oli-launcher,.oli-panel {position:fixed;right:max(12px,env(safe-area-inset-right));z-index:900}
 .oli-launcher {bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border:1px solid #a6c5b0;border-radius:999px;padding:5px 13px 5px 5px;background:#fff;color:#14532d;font-size:15px;font-weight:750;min-height:48px;box-shadow:0 3px 14px #132c1920;cursor:pointer}
@@ -81,3 +81,49 @@ html.social-entry-requested body.oli-blocked > .oli-invitation {display:none!imp
 @media(min-width:561px) and (max-width:700px){
   body.mobile-offers-focus:not(.oli-blocked) #guided-assistant-toggle.oli-voice-active {display:inline-flex!important;visibility:visible!important;pointer-events:auto!important}
 }
+
+/* Expanded chat owns the scroll; compact mode is a separate, non-modal control bar. */
+html:has(body.oli-expanded),body.oli-expanded {overflow:hidden!important;overscroll-behavior:none}
+body.oli-expanded #social-mobile-entry {overflow:hidden!important;overscroll-behavior:none}
+.oli-scrim {position:fixed;inset:0;z-index:949;background:#10291c66;touch-action:none}
+.oli-scrim[hidden],.oli-dock[hidden],.oli-dock [hidden] {display:none!important}
+body.oli-expanded .oli-panel {z-index:951}
+body.oli-expanded #guided-assistant-panel .guided-assistant-body {min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+body.oli-expanded .oli-panel .oli-conversation {min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+#guided-assistant-panel:has(.oli-conversation:not(.oli-legacy)) .guided-assistant-journey,
+#guided-assistant-panel .guided-assistant-body:has(>.oli-conversation:not(.oli-legacy)) > :not(.oli-conversation) {display:none!important}
+body.oli-expanded #guided-assistant-panel,
+body.oli-expanded .oli-panel {bottom:calc(12px + env(safe-area-inset-bottom) + var(--oli-keyboard,0px));max-height:min(700px,calc(var(--oli-vh,100dvh) - 36px - env(safe-area-inset-bottom)))}
+.oli-dock {position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom) + var(--oli-keyboard,0px));width:min(388px,calc(100% - 20px));z-index:950;background:#fff;color:#183326;border:1px solid #bdd4c3;border-radius:15px;padding:7px 9px;box-shadow:0 4px 18px #132c1926;font:13px/1.35 system-ui,sans-serif;box-sizing:border-box}
+.oli-dock * {box-sizing:border-box}
+.oli-dock-header {display:flex;align-items:center;gap:6px;min-height:30px;margin-bottom:5px}
+.oli-dock-header img {flex:none;border-radius:7px;object-fit:contain}
+.oli-dock-status {flex:1;min-width:0;font-weight:750;color:#15532d}
+.oli-dock-controls {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.oli-dock button {min-width:0;min-height:40px;border:1px solid #a7c7b0;background:white;color:#15452b;border-radius:8px;font:650 12px/1.2 system-ui,sans-serif;padding:5px 3px;cursor:pointer}
+.oli-dock-header button {min-height:30px;padding:4px 8px}
+.oli-dock button[aria-pressed="true"] {background:#14532d;color:#fff;border-color:#14532d}
+.oli-dock button:focus-visible,.oli-dock input:focus-visible {outline:2px solid #2563eb;outline-offset:2px}
+.oli-dock-meter {display:flex;align-items:center;gap:2px;height:18px;flex:none}
+.oli-dock-meter i {display:block;width:3px;height:5px;border-radius:2px;background:#6f9680;transform-origin:center}
+.oli-dock[data-state="listening"] .oli-dock-meter i,.oli-dock[data-state="speaking"] .oli-dock-meter i,.oli-dock[data-state="processing"] .oli-dock-meter i {background:#168044;animation:oli-meter .85s ease-in-out infinite alternate}
+.oli-dock[data-state="processing"] .oli-dock-meter i {background:#2777a9;animation-duration:.45s}
+.oli-dock-meter i:nth-child(2) {animation-delay:-.3s!important}
+.oli-dock-meter i:nth-child(3) {animation-delay:-.6s!important}
+@keyframes oli-meter {from{transform:scaleY(.8)}to{transform:scaleY(2.8)}}
+@media(prefers-reduced-motion:reduce){.oli-dock-meter i{animation:none!important}.oli-dock[data-state="processing"] .oli-dock-meter i{height:14px}}
+.oli-dock-form {display:grid;gap:6px;margin-top:7px}
+.oli-dock-reply {max-height:clamp(40px,18dvh,120px);overflow:auto;overscroll-behavior:contain;background:#edf8ee;border-radius:8px;padding:7px;white-space:pre-line;overflow-wrap:anywhere}
+.oli-dock .oli-inputline input {min-height:40px;padding:7px}
+.oli-dock .oli-inputline button {padding:7px 10px;background:#14532d;color:#fff}
+.oli-dock > button:not([hidden]) {margin-top:5px;min-height:32px;padding:5px 10px}
+.oli-dock button:disabled {opacity:.65}
+body.oli-dock-active .oli-launcher,body.oli-dock-active #guided-assistant-toggle,body.oli-dock-active #guided-assistant-mobile-toggle,
+body.oli-expanded .oli-launcher,body.oli-expanded #guided-assistant-toggle,body.oli-expanded #guided-assistant-mobile-toggle {display:none!important}
+html.social-entry-requested body.oli-dock-active:not(.oli-blocked) > .oli-dock:not([hidden]) {display:block!important;visibility:visible!important;pointer-events:auto!important;z-index:9006}
+html.social-entry-requested body.oli-expanded > .oli-scrim:not([hidden]) {display:block!important;visibility:visible!important;pointer-events:auto!important;z-index:9004}
+html.social-entry-requested body.oli-dock-active > #guided-assistant-toggle,html.social-entry-requested body.oli-dock-active > #guided-assistant-mobile-toggle,
+html.social-entry-requested body.oli-expanded > #guided-assistant-toggle,html.social-entry-requested body.oli-expanded > #guided-assistant-mobile-toggle {display:none!important}
+@media(max-width:560px){.oli-dock{left:max(10px,env(safe-area-inset-left));width:auto}}
+body.oli-dock-active #guided-assistant-panel.is-open,body.oli-dock-active .oli-panel {display:none!important}
+html.social-entry-requested body.oli-dock-active > #guided-assistant-panel.is-open {display:none!important}

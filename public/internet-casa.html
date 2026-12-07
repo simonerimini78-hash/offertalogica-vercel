@@ -138,6 +138,7 @@
         .telecom-dialog-header h3 { font-size: 22px; line-height: 1.25; }
         .telecom-dialog .telecom-close { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 9px; cursor: pointer; font-size: 25px; color: #334155; background: #f1f5f9; }
         .telecom-selection { margin: 12px 0; padding: 10px; border-radius: 9px; color: #14532d; background: #f0fdf4; font-weight: 750; overflow-wrap: anywhere; }
+        .telecom-spam-notice { padding: 9px 11px; border: 1px solid #d6b267; border-radius: 9px; background: #fff7df; color: #704300; font-weight: 750; }
         .telecom-dialog p { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
         .telecom-field { display: grid; gap: 5px; margin: 12px 0; font-weight: 700; font-size: 14px; }
         .telecom-field input { width: 100%; padding: 10px; min-height: 46px; border: 1px solid #94a3b8; border-radius: 9px; font-size: 16px; color: #0f172a; background: #fff; }
@@ -409,12 +410,13 @@
         </section>
         <dialog class="telecom-dialog" id="telecom-dialog" aria-labelledby="telecom-dialog-title">
             <div class="telecom-dialog-header">
-                <h3 id="telecom-dialog-title">Richiedi consulenza OffertaLogica</h3>
+                <h3 id="telecom-dialog-title" tabindex="-1" autofocus>Richiedi consulenza OffertaLogica</h3>
                 <button type="button" class="telecom-close" id="telecom-close" aria-label="Chiudi">×</button>
             </div>
             <p class="telecom-selection" id="telecom-selection"></p>
             <div id="telecom-contact-step">
                 <p>Riceverai un codice via e-mail. Dopo la verifica, il nostro consulente ti ricontatterà per verificare le condizioni del piano.</p>
+                <p class="telecom-spam-notice">Controlla anche la cartella Spam o Posta indesiderata.</p>
                 <form id="telecom-contact-form">
                     <label class="telecom-field">Nome (facoltativo)
                         <input id="telecom-name" type="text" autocomplete="name" maxlength="120">
@@ -549,7 +551,7 @@
                 resetContact(true);
                 el("selection").textContent = selected.offer + " · " + (selected.customer === "business" ? "Business" : "Privati");
                 dialog.showModal();
-                el("email").focus();
+                (window.matchMedia("(max-width: 700px)").matches ? el("dialog-title") : el("email")).focus();
             }
             function closeDialog() { if (!busy) dialog.close(); }
             async function sendCode() {
