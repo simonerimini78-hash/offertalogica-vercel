@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.174 — local controller; Marin default with Safari gesture recovery.
+// OLI 2.0 · 0.10.175 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -9,6 +9,7 @@ const DESTINATION_SESSION = 'ol_oli_destination_v2';
 const REPLY_SESSION = 'ol_oli_reply_v4';
 const MIC_SESSION = 'ol_oli_mic_v3';
 const GREETING_SESSION = 'ol_oli_greeting_v4';
+const LANDING_INVITE_SESSION = 'ol_oli_landing_invite_v1';
 const GREETING_DELAY = 0;
 const LANDING_IDLE_DELAY = 30000;
 const TTL = 30 * 60 * 1000;
@@ -422,7 +423,7 @@ function boot() {
   const onHome=!!homePanel;
   const onLanding=()=>onHome&&document.documentElement.classList.contains('social-entry-requested');
   const landingEntry=onLanding();
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.174';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.175';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -454,7 +455,7 @@ function boot() {
   let micUntil=Number(storage.get(MIC_SESSION)||0), micEnabled=micSupported&&micUntil>Date.now();
   let positionEpoch=0, averagePositionEpoch=0;
   let micTimer=null, micWatchTimer=null, speechTimer=null, busy=false, blocked=false, navigating=false, awaitingAverage=false, micFailures=0;
-  let invitation=null, firstGreetingSeen=!!storage.get(GREETING_SESSION), settingsOpen=false, greetingTimer=null;
+  let invitation=null, landingInviteDone=!!storage.get(LANDING_INVITE_SESSION), firstGreetingSeen=!!storage.get(GREETING_SESSION), settingsOpen=false, greetingTimer=null;
   let desiredOpen=Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL, suspended=false, speechEpoch=0, currentUtterance=null;
   if(landingEntry){desiredOpen=false;storage.remove(OPEN_SESSION);storage.remove(MIC_SESSION);}
   let dockMode=desiredOpen, heardSpeech=false, dockTextOpen=false;
@@ -565,7 +566,7 @@ function boot() {
   function rememberOpen(value){
     desiredOpen=value;
     if(value)storage.set(OPEN_SESSION,String(Date.now()));else storage.remove(OPEN_SESSION);
-    if(value){firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');hideInvitation();}
+    if(value){if(onLanding()){landingInviteDone=true;storage.set(LANDING_INVITE_SESSION,'1');}firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');hideInvitation();}
   }
   function stopVoice(){
     if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
@@ -766,12 +767,12 @@ function boot() {
     if(greetingTimer!==null){clearTimeout(greetingTimer);greetingTimer=null;}
   }
   function scheduleGreeting(delay=GREETING_DELAY){
-    if(firstGreetingSeen||desiredOpen||greetingTimer!==null||document.hidden)return;
+    if((onLanding()?landingInviteDone:firstGreetingSeen)||desiredOpen||greetingTimer!==null||document.hidden)return;
     if(landingEntry&&!onLanding())return;
     greetingTimer=setTimeout(()=>{greetingTimer=null;maybeGreet();},onLanding()?LANDING_IDLE_DELAY:delay);
   }
   function resetLandingIdle(){
-    if(!onLanding()||firstGreetingSeen||desiredOpen)return;
+    if(!onLanding()||landingInviteDone||desiredOpen||(invitation&&!invitation.hidden))return;
     cancelGreeting();scheduleGreeting();
   }
   if(landingEntry){
@@ -779,27 +780,26 @@ function boot() {
       document.addEventListener(event,resetLandingIdle,{capture:true,passive:true});
     }
   }
+  const landingBlock=document.getElementById('oli-landing-invitation');
+  function finishLandingInvite(){
+    landingInviteDone=true;storage.set(LANDING_INVITE_SESSION,'1');cancelGreeting();hideInvitation();
+  }
+  landingBlock?.querySelector('[data-oli-dismiss]')?.addEventListener('click',finishLandingInvite);
+  landingBlock?.querySelector('[data-oli-help]')?.addEventListener('click',()=>{
+    if(!onLanding()||blocked)return;
+    finishLandingInvite();openInvitation(false);
+  });
   function maybeGreet(){
-    if(firstGreetingSeen||desiredOpen||isOpen()||legacy||document.hidden)return;
+    if((onLanding()?landingInviteDone:firstGreetingSeen)||desiredOpen||isOpen()||legacy||document.hidden)return;
     if(landingEntry&&!onLanding())return;
     if(blocked){scheduleGreeting(1500);return;}
     if(onLanding()){
       const anchor=document.querySelector('#social-mobile-entry .social-entry-actions');
-      if(!anchor||!visible(anchor)){scheduleGreeting();return;}
-      if(isEditing(document.activeElement)){scheduleGreeting();return;}
-      firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');
-      invitation=make('aside',null,'oli-invitation oli-landing-invitation');
-      invitation.setAttribute('aria-label','Ti serve una mano?');
-      const heading=make('strong','Ti serve una mano?','oli-landing-invitation-title');
-      const dismiss=button('×',hideInvitation);dismiss.setAttribute('aria-label','Chiudi invito di Oli');dismiss.className='oli-invitation-close';
-      const line=make('div',null,'oli-landing-invitation-line');
-      const mascot=make('img');mascot.src='/assets/oli-mascotte.webp';mascot.alt='';mascot.width=40;mascot.height=40;
-      const copy=make('p');copy.append(make('strong','Oli'),document.createTextNode(' ti guida nella ricerca dell’offerta più conveniente.'));
-      const choices=make('div',null,'oli-invitation-actions');
-      choices.append(button('Aiutami',()=>{if(onLanding()&&!blocked)openInvitation(false);}));
-      line.append(mascot,copy,choices);invitation.append(dismiss,heading,line);
+      const block=document.getElementById('oli-landing-invitation');
+      if(!anchor||!block||!visible(anchor)||isEditing(document.activeElement)){scheduleGreeting();return;}
+      invitation=block;
       invitation.style.order=getComputedStyle(anchor).order;
-      anchor.insertAdjacentElement('afterend',invitation);
+      invitation.hidden=false;
       return;
     }
     firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');
@@ -1133,6 +1133,7 @@ function boot() {
       else if(suspended||!isOpen())restoreVisual();
       suspended=false;
     }
+    if(previousBlocked&&!blocked&&onLanding())scheduleGreeting();
     syncDock();
     const panelVisible=!blocked&&(isEngaged()||speakingContact);
     if(wasVisible&&!panelVisible){stopVoice();stopMic();}

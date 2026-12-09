@@ -142,3 +142,11 @@ html.social-entry-requested body.oli-dock-active > #guided-assistant-panel.is-op
 .oli-landing-invitation .oli-invitation-actions button {padding:8px 14px;min-height:44px}
 .oli-landing-invitation button:focus-visible {outline:2px solid #2563eb;outline-offset:2px}
 @media(max-width:360px){.oli-landing-invitation-line{flex-wrap:wrap}.oli-landing-invitation .oli-invitation-actions{width:100%}.oli-landing-invitation .oli-invitation-actions button{width:100%}}
+
+/* Landing launchers must never cover comparison CTAs. */
+html.social-entry-requested body > #guided-assistant-toggle,
+html.social-entry-requested body > #guided-assistant-mobile-toggle,
+html.social-entry-requested body > .oli-launcher {display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.social-entry-requested .social-entry-card > #oli-landing-invitation {position:relative;inset:auto;max-width:100%;background:rgba(240,253,244,.92);color:#123044;border-color:rgba(22,163,74,.24)}
+#oli-landing-invitation[hidden] {display:none!important}
+#oli-landing-invitation .oli-landing-invitation-line p {margin:0;line-height:1.35}

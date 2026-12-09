@@ -4669,6 +4669,15 @@
                 <span class="social-entry-route-cta">CONTINUA <b aria-hidden="true">→</b></span>
             </button>
         </div>
+        <aside id="oli-landing-invitation" class="oli-invitation oli-landing-invitation" aria-label="Ti serve una mano?" hidden>
+            <button type="button" class="oli-invitation-close" data-oli-dismiss aria-label="Chiudi invito di Oli">×</button>
+            <strong class="oli-landing-invitation-title">Ti serve una mano?</strong>
+            <div class="oli-landing-invitation-line">
+                <img src="/assets/oli-mascotte.webp" alt="" width="40" height="40">
+                <p><strong>Oli</strong> ti guida nella ricerca dell’offerta più conveniente.</p>
+                <div class="oli-invitation-actions"><button type="button" data-oli-help>Aiutami</button></div>
+            </div>
+        </aside>
         <p class="social-entry-trust-note"><strong>Confronta senza telefono, email o registrazione.</strong> Nessun ricontatto senza richiesta esplicita.</p>
         <div class="social-entry-proof" aria-label="Come calcoliamo il confronto">
             <span>Dati dal Portale Offerte</span>
@@ -6458,9 +6467,9 @@
 
         /* La landing nasconde il calcolatore, ma OLI resta disponibile su richiesta. */
         html.social-entry-requested body > #guided-assistant-toggle {
-            display: inline-flex !important;
-            visibility: visible !important;
-            pointer-events: auto !important;
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
             z-index: 9005;
         }
         html.social-entry-requested body > #guided-assistant-panel.is-open {
@@ -6503,9 +6512,9 @@
                 display: none !important;
             }
             html.social-entry-requested body > #guided-assistant-mobile-toggle {
-                display: grid !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
+                display: none !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
                 z-index: 9005;
             }
             body.staff-preview-open .guided-assistant-mobile-toggle,
@@ -24200,7 +24209,7 @@ if (document.readyState === "loading") {
   }
 })();
 </script>
-<script type="module" src="/assets/oli.js?v=0.10.174"></script>
+<script type="module" src="/assets/oli.js?v=0.10.175"></script>
 </body>
 </html>
 
