@@ -57,7 +57,7 @@
 .oli-options[open]>*:not(summary) {margin:5px 6px 0 0}
 .oli-legacy-switch {font-size:12px!important;min-height:32px!important}
 .oli-invitation {position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));z-index:899;width:min(325px,calc(100% - 28px));padding:12px 14px;background:#fff;color:#183326;border:1px solid #bdd4c3;border-radius:16px;box-shadow:0 5px 22px #132c1928;font:14px/1.4 system-ui,sans-serif}
-.oli-invitation[hidden],.oli-blocked .oli-invitation {display:none!important}
+.oli-invitation[hidden],.oli-blocked .oli-invitation:not(.oli-landing-invitation) {display:none!important}
 .oli-invitation p {margin:0 26px 9px 0}
 .oli-invitation-actions {display:flex;gap:8px;flex-wrap:wrap}
 .oli-invitation button {border:1px solid #a7c7b0;border-radius:9px;background:#fff;color:#14532d;padding:8px;font:inherit;cursor:pointer;min-height:44px}
@@ -134,7 +134,7 @@ html.social-entry-requested body.oli-dock-active > #guided-assistant-panel.is-op
   padding:12px 14px;background:#fff;border:1px solid #bdd8c9;border-radius:16px;
   box-shadow:0 3px 12px rgba(18,48,68,.06);text-align:left;font-family:inherit;
 }
-.oli-landing-invitation-title {display:block;padding-right:24px;color:#14532d;font-size:15px;margin-bottom:6px}
+.oli-landing-invitation-title {display:block;color:#14532d;font-size:15px;margin-bottom:6px}
 .oli-landing-invitation-line {display:flex;align-items:center;gap:8px}
 .oli-landing-invitation-line img {flex:none;object-fit:contain}
 .oli-landing-invitation-line p {flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35}
@@ -150,3 +150,5 @@ html.social-entry-requested body > .oli-launcher {display:none!important;visibil
 html.social-entry-requested .social-entry-card > #oli-landing-invitation {position:relative;inset:auto;max-width:100%;background:rgba(240,253,244,.92);color:#123044;border-color:rgba(22,163,74,.24)}
 #oli-landing-invitation[hidden] {display:none!important}
 #oli-landing-invitation .oli-landing-invitation-line p {margin:0;line-height:1.35}
+
+@media(max-width:720px){.social-entry-card > #oli-landing-invitation{order:5}}

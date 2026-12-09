@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.175 — local controller; Marin default with Safari gesture recovery.
+// OLI 2.0 · 0.10.176 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -9,7 +9,7 @@ const DESTINATION_SESSION = 'ol_oli_destination_v2';
 const REPLY_SESSION = 'ol_oli_reply_v4';
 const MIC_SESSION = 'ol_oli_mic_v3';
 const GREETING_SESSION = 'ol_oli_greeting_v4';
-const LANDING_INVITE_SESSION = 'ol_oli_landing_invite_v1';
+const LANDING_INVITE_SESSION = 'ol_oli_landing_invite_v2';
 const GREETING_DELAY = 0;
 const LANDING_IDLE_DELAY = 30000;
 const TTL = 30 * 60 * 1000;
@@ -423,7 +423,7 @@ function boot() {
   const onHome=!!homePanel;
   const onLanding=()=>onHome&&document.documentElement.classList.contains('social-entry-requested');
   const landingEntry=onLanding();
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.175';document.head.append(style);
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.176';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -757,8 +757,8 @@ function boot() {
   function hideInvitation(){
     if(invitation&&!invitation.hidden){invitation.hidden=true;if(!isOpen())stopVoice();}
   }
-  function openInvitation(withMic){
-    hideInvitation();if(speechEnabled)resumeVoiceContext(true);rememberOpen(true);restoreVisual();setCompact(false);
+  function openInvitation(withMic,automatic=false){
+    hideInvitation();if(speechEnabled&&!automatic)resumeVoiceContext(true);rememberOpen(true);restoreVisual();setCompact(false);
     show({text:welcome()},false);
     if(withMic&&micSupported){if(!micEnabled)toggleMic();else scheduleMic(0);}
     else speak(welcome());
@@ -772,7 +772,7 @@ function boot() {
     greetingTimer=setTimeout(()=>{greetingTimer=null;maybeGreet();},onLanding()?LANDING_IDLE_DELAY:delay);
   }
   function resetLandingIdle(){
-    if(!onLanding()||landingInviteDone||desiredOpen||(invitation&&!invitation.hidden))return;
+    if(!onLanding()||landingInviteDone||desiredOpen)return;
     cancelGreeting();scheduleGreeting();
   }
   if(landingEntry){
@@ -784,7 +784,6 @@ function boot() {
   function finishLandingInvite(){
     landingInviteDone=true;storage.set(LANDING_INVITE_SESSION,'1');cancelGreeting();hideInvitation();
   }
-  landingBlock?.querySelector('[data-oli-dismiss]')?.addEventListener('click',finishLandingInvite);
   landingBlock?.querySelector('[data-oli-help]')?.addEventListener('click',()=>{
     if(!onLanding()||blocked)return;
     finishLandingInvite();openInvitation(false);
@@ -796,10 +795,9 @@ function boot() {
     if(onLanding()){
       const anchor=document.querySelector('#social-mobile-entry .social-entry-actions');
       const block=document.getElementById('oli-landing-invitation');
-      if(!anchor||!block||!visible(anchor)||isEditing(document.activeElement)){scheduleGreeting();return;}
-      invitation=block;
-      invitation.style.order=getComputedStyle(anchor).order;
-      invitation.hidden=false;
+      if(!anchor||!block||!visible(anchor)||!visible(block)||isEditing(document.activeElement)){scheduleGreeting();return;}
+      finishLandingInvite();
+      openInvitation(false,true);
       return;
     }
     firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');
