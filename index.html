@@ -7125,6 +7125,15 @@
   .social-entry-actions .social-entry-route .social-entry-route-cta{min-height:60px!important}
 }
 
+/* OL 0.10.173 — CTA alla stessa altezza anche sui telefoni più stretti. */
+@media (max-width:360px){
+  .social-entry-actions .social-entry-route .social-entry-route-cta{
+    height:70px!important;min-height:70px!important;
+    padding:8px 5px!important;font-size:14px!important;
+  }
+  .social-entry-actions .social-entry-route-cta b{font-size:17px!important;margin-left:4px}
+}
+
 /* V128 — Card offerte consumer mobile: CTA leggibili e info Switcho compatta.
    Nessuna modifica ai link commerciali, al ranking o ai dati delle offerte. */
 @media (max-width:720px) {
