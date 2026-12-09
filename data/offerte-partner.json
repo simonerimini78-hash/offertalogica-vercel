@@ -1,9 +1,1927 @@
 {
-  "versioneDati": "partner-menu-2026-12-08-v1",
+  "versioneDati": "partner-menu-2026-12-09-v1",
   "schemaVersion": 1,
   "fonte": "Offerte partner dirette validate nelle cartelle 20_ATTIVE; le offerte con condizioni economiche incomplete sono pubblicate separatamente e restano escluse dal ranking.",
-  "aggiornatoIl": "2026-12-08",
+  "aggiornatoIl": "2026-12-09",
   "offerte": [
+    {
+      "providerKey": "audax",
+      "providerLabel": "AUDAX Energia S.r.l.",
+      "fornitore": "AUDAX Energia S.r.l.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "SEMPRE VERDE CASA SPREAD MONORARIO",
+      "codice": "003332ESVML01XXEDSIDAXAM26101SRX",
+      "pivaVenditore": "10027190015",
+      "dataInizio": "2026-10-01",
+      "dataFine": "2027-01-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.278848,
+      "quotaFissaAnnua": 154.0,
+      "url": "#",
+      "fonte": "CTE partner diretta AUDAX",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "audax",
+        "partnerKeys": [
+          "audax"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "1790948321764_SEMPRE VERDE CASA SPREAD MONO_EDSIDAXAM26101SRX_AU.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "audax",
+        "partnerKeys": [
+          "audax"
+        ],
+        "sourceDocument": "1790948321764_SEMPRE VERDE CASA SPREAD MONO_EDSIDAXAM26101SRX_AU.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "audax",
+        "partnerKeys": [
+          "audax"
+        ],
+        "partners": [
+          {
+            "partnerKey": "audax",
+            "partnerLabel": "AUDAX"
+          }
+        ],
+        "commercialFamily": "SEMPRE VERDE CASA SPREAD MONORARIO",
+        "canonicalKey": "10027190015|luce|003332ESVML01XXEDSIDAXAM26101SRX",
+        "sourceFile": "1790948321764_SEMPRE VERDE CASA SPREAD MONO_EDSIDAXAM26101SRX_AU.pdf",
+        "sourceHash": "9f0ac665d41bb6ee4eaa222d96d8b584f27bb2ae6bbd2eac945417b2fb6556e1",
+        "economics": {
+          "annualFixedFee": 154.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Durata delle condizioni economiche:12 mesi"
+                },
+                {
+                  "page": 1,
+                  "quote": "Durata: le presenti condizioni economiche sono valide per 12 mesi a decorrere dalla data di attivazione della fornitura."
+                }
+              ],
+              "kind": "transition",
+              "quote_verified": true,
+              "text": "Le presenti condizioni economiche sono valide per 12 mesi a decorrere dalla data di attivazione della fornitura."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Corrispettivo per il consumo                                                 Pun Index GME + 0,03 €/kWh"
+                },
+                {
+                  "page": 1,
+                  "quote": "(al netto delle perdite di rete)"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Corrispettivo per il consumo al netto delle perdite di rete."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "la CDISPD, attualmente pari a 0,012453 €/kWh, e qualsiasi altro onere addebitato da Terna ... verrà applicato mensilmente"
+                },
+                {
+                  "page": 1,
+                  "quote": "CDISPD, attualmente pari a 0,012453 €/kWh"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "CDISPD applicato mensilmente e aggiornato dall’Autorità."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Il presente contratto recepisce senza maggiorazioni le tariffe di rete stabilite dall’Autorità, applicandole in modo passante."
+                },
+                {
+                  "page": 2,
+                  "quote": "Il presente contratto recepisce senza maggiorazioni le tariffe di rete stabilite dall’Autorità, applicandole in modo passante."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Corrispettivi di rete e oneri generali recepiti senza maggiorazioni, applicati in modo passante."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 4,
+                  "quote": "**λ, pari a 10% nel caso di forniture in bassa tensione, quale fattore di correzione per tenere conto delle perdite di rete di cui al TIS;"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "λ pari a 10% per forniture in bassa tensione quale fattore di correzione per le perdite di rete."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "154.00",
+            "basis": "netto perdite",
+            "duration": 12,
+            "evidence": [
+              "periodo di adesione: 01/10/2026 al:31/01/2027",
+              "audax è un marchio di audax energia s.r.l. p.i. e c.f. 10027190015",
+              "corrispettivo per il consumo (al netto delle perdite di rete) pun index gme + 0,03 €/kwh corrispettivo fisso annuo 154,00 €/pod/anno",
+              "lo spread pari ad 0,03 €/kwh",
+              "pun index gme * (1 + λ)** + 0,033 €/kwh*"
+            ],
+            "from": "2026-10-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN Index GME"
+            ],
+            "profile": "lab_formula_sintesi_periodi",
+            "regulated": "CDISPD secondo CTE",
+            "spread": "0.03",
+            "to": "2027-01-31",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread netto perdite",
+                "0.03"
+              ],
+              [
+                "Spread lordo, alternativa non additiva",
+                "0.033"
+              ]
+            ],
+            "vat": "10027190015"
+          },
+          "documentaryOriginalIndex": [
+            "PUN Index GME"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 154.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.03,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread netto perdite",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.03
+            },
+            {
+              "name": "Spread lordo, alternativa non additiva",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.033
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "audax",
+      "partnerKeys": [
+        "audax"
+      ],
+      "commercialFamily": "SEMPRE VERDE CASA SPREAD MONORARIO",
+      "canonicalKey": "10027190015|luce|003332ESVML01XXEDSIDAXAM26101SRX"
+    },
+    {
+      "providerKey": "dolomiti-energia",
+      "providerLabel": "Dolomiti Energia Mercato S.p.A.",
+      "fornitore": "Dolomiti Energia Mercato S.p.A.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "DOLOMITI FLEX GAS EXTRA",
+      "codice": "000139GNVML01XXW78785WR000000000",
+      "pivaVenditore": "01812630224",
+      "dataInizio": "2026-11-20",
+      "dataFine": "2026-12-17",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.054319,
+      "quotaFissaAnnua": 136.0,
+      "url": "#",
+      "fonte": "CTE partner diretta DOLOMITI_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "dolomiti-energia",
+        "partnerKeys": [
+          "dolomiti-energia"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "78785_2026_GAS_DOLOMITI_FLEX_GAS_EXTRA_RET_47_CE.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "dolomiti-energia",
+        "partnerKeys": [
+          "dolomiti-energia"
+        ],
+        "sourceDocument": "78785_2026_GAS_DOLOMITI_FLEX_GAS_EXTRA_RET_47_CE.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "dolomiti-energia",
+        "partnerKeys": [
+          "dolomiti-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "dolomiti-energia",
+            "partnerLabel": "DOLOMITI_ENERGIA"
+          }
+        ],
+        "commercialFamily": "DOLOMITI FLEX GAS EXTRA",
+        "canonicalKey": "01812630224|gas|000139GNVML01XXW78785WR000000000",
+        "sourceFile": "78785_2026_GAS_DOLOMITI_FLEX_GAS_EXTRA_RET_47_CE.pdf",
+        "sourceHash": "76cbd661dcb6389b1e7bcef49110ef277d06d029b55846e864b23d023d749cf3",
+        "economics": {
+          "annualFixedFee": 136.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "SCONTI E/O BONUS - Non sono previsti sconti e/o bonus."
+                }
+              ],
+              "kind": "discount",
+              "quote_verified": true,
+              "text": "Non sono previsti sconti e/o bonus."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "senza oneri economici aggiuntivi"
+                },
+                {
+                  "page": 1,
+                  "quote": "pacchetto NATURALMENTE SOSTENIBILE esclusivo per clienti domestici"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Pacchetto NATURALMENTE SOSTENIBILE senza oneri economici aggiuntivi, esclusivo per clienti domestici; include compensazione CO2, report annuale digitale e evidenziazione in bolletta."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Tutti i corrispettivi sopra indicati sono da considerarsi al netto delle imposte"
+                },
+                {
+                  "page": 1,
+                  "quote": "saranno applicati dal Fornitore al Cliente i corrispettivi relativi alla spesa per il trasporto e la gestione del contatore e oneri di sistema"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Corrispettivi al netto di imposte; spesa per trasporto, gestione contatore e oneri di sistema applicati secondo normativa vigente."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I valori dei corrispettivi sopra indicati fanno riferimento al Potere Calorifico Superiore (PCS) pari a 38,52 MJ/Smc."
+                }
+              ],
+              "kind": "pcs",
+              "quote_verified": false,
+              "text": "Valori riferiti al PCS pari a 38,52 MJ/Smc."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "l’attivazione della presente offerta è subordinata alla verifica da parte del Fornitore della effettiva sussistenza dei requisiti previsti"
+                },
+                {
+                  "page": 1,
+                  "quote": "nel caso di cliente di tipologia domestico con tariffa di tipologia altri usi"
+                },
+                {
+                  "page": 1,
+                  "quote": "nel caso di cliente di tipologia non domestica con tariffa di tipologia uso domestico"
+                }
+              ],
+              "kind": "eligibility",
+              "quote_verified": false,
+              "text": "Attivazione subordinata alla verifica dei requisiti di cliente domestico e tariffa uso domestico; in caso di non conformità si applicano altre condizioni economiche indicate."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "OPZIONE CAMBIO PIANO"
+                },
+                {
+                  "page": 1,
+                  "quote": "importo una tantum pari a 12 euro"
+                }
+              ],
+              "kind": "transition",
+              "quote_verified": false,
+              "text": "Cambio piano anticipato: importo una tantum di 12 euro."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "compensazione di tutta la CO2 emessa"
+                },
+                {
+                  "page": 1,
+                  "quote": "certificati VER (Verified Emission Reduction); ogni certificato rappresenta un credito di carbonio ed ha valore pari ad 1 tonnellata CO2"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Compensazione di tutta la CO2 emessa tramite acquisto e annullamento di certificati VER; ogni certificato vale 1 tonnellata CO2."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "136.00000",
+            "duration": 12,
+            "evidence": [
+              "corrispettivo annuo 136,00000 €/pdr/anno",
+              "corrispettivo per il consumo psvda+0,0900 €/smc"
+            ],
+            "from": "2026-11-20",
+            "index": "PSV",
+            "index_original": [
+              "PSVDA"
+            ],
+            "profile": "indicizzato_componenti_documentate_v2",
+            "spread": "0.0900",
+            "to": "2026-12-17",
+            "unit": "EUR/Smc",
+            "vat": "01812630224"
+          },
+          "documentaryOriginalIndex": [
+            "PSVDA"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 136.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.09,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PSVDA",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.09
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "dolomiti-energia",
+      "partnerKeys": [
+        "dolomiti-energia"
+      ],
+      "commercialFamily": "DOLOMITI FLEX GAS EXTRA",
+      "canonicalKey": "01812630224|gas|000139GNVML01XXW78785WR000000000"
+    },
+    {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "GAS_VAR_DOMESTICO_LOW_0426",
+      "codice": "028620GNVML01XXGDOMXLOWXAGEX0426",
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": null,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.113319,
+      "quotaFissaAnnua": 168.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FORINI",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "GAS_VAR_DOM_LOW_0426.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "sourceDocument": "GAS_VAR_DOM_LOW_0426.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "partners": [
+          {
+            "partnerKey": "forini",
+            "partnerLabel": "FORINI"
+          }
+        ],
+        "commercialFamily": "GAS_VAR_DOMESTICO_LOW_0426",
+        "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXLOWXAGEX0426",
+        "sourceFile": "GAS_VAR_DOM_LOW_0426.pdf",
+        "sourceHash": "b47bc14d51f863bd39b9d24d129087a3c8bb6b52725439859293ff4623747351",
+        "economics": {
+          "annualFixedFee": 168.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "PCS\" pari a 0,03852 GJ/Smc e a un coefficiente di conversione dei volumi “C” pari a 1"
+                },
+                {
+                  "page": 3,
+                  "quote": "P=0,03852 GJ/Smc e C=1"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "I corrispettivi dipendenti dal consumo sono riferiti a PCS pari a 0,03852 GJ/Smc e coefficiente C pari a 1."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Oltre ai corrispettivi sopra descritti, si applicano le tariffe a carico del venditore relative alla Tariffa per l’uso della rete del gas naturale"
+                },
+                {
+                  "page": 1,
+                  "quote": "Sono altresì applicate le tariffe a carico del venditore in relazione agli oneri generali di sistema"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Si applicano tariffe a carico del venditore relative alla tariffa per l’uso della rete del gas naturale secondo Tabella 2 dell’Allegato A della Delibera 315/2024/R/com s.m.i. e oneri generali di sistema aggiornati da ARERA."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I valori dei corrispettivi definiti dal venditore hanno una validità di 12 mesi decorrenti dalla data di attivazione della fornitura"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Il prezzo variabile ha validità di 12 mesi dalla data di attivazione della fornitura."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 6,
+                  "quote": "se il venditore non invia l’accettazione della proposta entro 45 giorni solari dalla sottoscrizione"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "La proposta si considera decaduta se il venditore non invia l’accettazione entro 45 giorni solari dalla sottoscrizione."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "168.00",
+            "duration": null,
+            "evidence": [
+              "ocf 168,00 €/pdr/anno",
+              "psv + 0,149 €/smc"
+            ],
+            "from": "2026-04-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV"
+            ],
+            "profile": "indicizzato_componenti_documentate_v2",
+            "spread": "0.149",
+            "to": "2027-01-10",
+            "unit": "EUR/Smc",
+            "vat": "00148360548"
+          },
+          "documentaryOriginalIndex": [
+            "PSV"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 168.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.149,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PSV",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.149
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "SDD obbligatorio",
+            "bolletta elettronica obbligatoria",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "commercialFamily": "GAS_VAR_DOMESTICO_LOW_0426",
+      "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXLOWXAGEX0426"
+    },
+    {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "GAS_VAR_DOMESTICO_SMART_0426",
+      "codice": "028620GNVML01XXGDOMXSMAXAGEX0426",
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.063319,
+      "quotaFissaAnnua": 108.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FORINI",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "GAS_VAR_DOM_SMART_0426.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "sourceDocument": "GAS_VAR_DOM_SMART_0426.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "partners": [
+          {
+            "partnerKey": "forini",
+            "partnerLabel": "FORINI"
+          }
+        ],
+        "commercialFamily": "GAS_VAR_DOMESTICO_SMART_0426",
+        "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXSMAXAGEX0426",
+        "sourceFile": "GAS_VAR_DOM_SMART_0426.pdf",
+        "sourceHash": "36efece5d4b7df3c521e950d354e6f4a3bef25f2deb173b1ddfbb7cf26c7599b",
+        "economics": {
+          "annualFixedFee": 108.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Potere Calorifico Superiore (“PCS”) pari a 0,03852 GJ/Smc e a un coefficiente di conversione dei volumi “C” pari a 1"
+                },
+                {
+                  "page": 3,
+                  "quote": "P=0,03852 GJ/Smc e C=1"
+                }
+              ],
+              "kind": "pcs",
+              "quote_verified": false,
+              "text": "PCS pari a 0,03852 GJ/Smc e coefficiente C pari a 1"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "si applicano le tariffe a carico del venditore relative alla Tariffa per l’uso della rete del gas naturale"
+                },
+                {
+                  "page": 1,
+                  "quote": "Sono altresì applicate le tariffe a carico del venditore in relazione agli oneri generali di sistema"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Tariffe rete gas e oneri generali applicati come tariffe ARERA a carico del venditore, aggiornate da ARERA; nessuna maggiorazione commerciale esplicitata."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Esse sono riservate alle utenze di tipo Domestico"
+                },
+                {
+                  "page": 1,
+                  "quote": "Bollette solo in formato elettronico spedite tramite email."
+                },
+                {
+                  "page": 1,
+                  "quote": "Pagamento tramite Addebito Diretto Sepa (SDD)."
+                }
+              ],
+              "kind": "eligibility",
+              "quote_verified": false,
+              "text": "Offerta riservata a utenze domestiche; bollette solo elettroniche via email; pagamento tramite Addebito Diretto Sepa (SDD)."
+            }
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua lorda CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 108.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.099,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread materia prima CTE",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.099
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "SDD obbligatorio",
+            "bolletta elettronica obbligatoria",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "commercialFamily": "GAS_VAR_DOMESTICO_SMART_0426",
+      "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXSMAXAGEX0426"
+    },
+    {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "ELE_VAR_DOMESTICO_LOW_0426",
+      "codice": "028620ENVFL01XXEDOMXLOWXAGEX0426",
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.26372096,
+      "quotaFissaAnnua": 168.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FORINI",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "ELE_VAR_DOM_LOW_0426.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "sourceDocument": "ELE_VAR_DOM_LOW_0426.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "partners": [
+          {
+            "partnerKey": "forini",
+            "partnerLabel": "FORINI"
+          }
+        ],
+        "commercialFamily": "ELE_VAR_DOMESTICO_LOW_0426",
+        "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXLOWXAGEX0426",
+        "sourceFile": "ELE_VAR_DOM_LOW_0426.pdf",
+        "sourceHash": "b5356c9e473187ea9435eb8188c26a1f6fdc791b522d44ced5295a3e8d0f1675",
+        "economics": {
+          "annualFixedFee": 168.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "al lordo delle perdite di rete, pari al 10% dell’energia prelevata in Bassa Tensione"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Prezzi indicati al lordo delle perdite di rete, pari al 10% dell’energia prelevata in Bassa Tensione."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "si applicano le tariffe a carico del venditore in relazione ai servizi di trasmissione, distribuzione e misura"
+                },
+                {
+                  "page": 1,
+                  "quote": "Sono altresì applicati i corrispettivi a carico del venditore in relazione agli oneri generali di sistema"
+                },
+                {
+                  "page": 2,
+                  "quote": "Per consultare i valori vigenti dei corrispettivi applicati e afferenti al dispacciamento"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Tariffe per trasmissione, distribuzione e misura definite da ARERA; oneri generali di sistema inclusa ASOS; importi rinviati a valori vigenti ARERA."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "168.00",
+            "basis": "lordo perdite 10%",
+            "duration": 12,
+            "evidence": [
+              "corrispettivi definiti dal venditore ocf 168,00 €/pod/anno corrispettivo dipendente dal consumo f1: pun index gme (fasce) + 0,01639 €/kwh f2: pun index gme (fasce) + 0,01639 €/kwh f3: pun index gme (fasce) + 0,01639 €/kwh i valori dei corrispettivi definiti dal venditore hanno una validità di 12 mesi",
+              "sarà applicato il prezzo variabile “corrispettivo dipendente dal consumo” composto in f1: pun index gme (fasce) + 0,01639 €/kwh; f2: pun index gme (fasce) + 0,01639 €/kwh; f3: pun index gme (fasce) + 0,01639 €/kwh; inoltre, sarà prevista la componente “ocf”, ovvero: “oneri commercializzazione fissi”, valorizzata in 168,00 €/pod/anno",
+              "offerta valida dal 01/04/2026 al 10/01/2027",
+              "cod. fisc. e p. iva 00148360548 - www.actonenergia.forini.com"
+            ],
+            "fixed": [
+              [
+                "OCF",
+                "168.00"
+              ]
+            ],
+            "from": "2026-04-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN Index GME fasce"
+            ],
+            "profile": "lab_table_prose_indexed_luce",
+            "regulated": "CDISPD secondo regolazione; importo storico non è fisso",
+            "spread": "0.01639",
+            "to": "2027-01-10",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread commerciale lordo perdite",
+                "0.01639"
+              ]
+            ],
+            "vat": "00148360548"
+          },
+          "documentaryOriginalIndex": [
+            "PUN Index GME fasce"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "OCF",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 168.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.014872958257713249,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread commerciale lordo perdite",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.01639
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "SDD obbligatorio",
+            "bolletta elettronica obbligatoria",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "commercialFamily": "ELE_VAR_DOMESTICO_LOW_0426",
+      "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXLOWXAGEX0426"
+    },
+    {
+      "providerKey": "forini",
+      "providerLabel": "FORINI SPA",
+      "fornitore": "FORINI SPA",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "ELE_VAR_DOMESTICO_SMART_0426",
+      "codice": "028620ENVFL01XXEDOMXSMAXAGEX0426",
+      "pivaVenditore": "00148360548",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.25873003,
+      "quotaFissaAnnua": 108.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FORINI",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "ELE_VAR_DOM_SMART_0426.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "sourceDocument": "ELE_VAR_DOM_SMART_0426.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "forini",
+        "partnerKeys": [
+          "forini"
+        ],
+        "partners": [
+          {
+            "partnerKey": "forini",
+            "partnerLabel": "FORINI"
+          }
+        ],
+        "commercialFamily": "ELE_VAR_DOMESTICO_SMART_0426",
+        "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXSMAXAGEX0426",
+        "sourceFile": "ELE_VAR_DOM_SMART_0426.pdf",
+        "sourceHash": "f318607d1b874dcc6088e9bba5ca241422d71393a926b8c8a6da8948fb06621e",
+        "economics": {
+          "annualFixedFee": 108.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "sono indicati al lordo delle perdite di rete, pari al 10% dell’energia prelevata in Bassa Tensione"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "valori dei corrispettivi definiti dal venditore indicati al lordo delle perdite di rete, pari al 10% dell’energia prelevata in Bassa Tensione"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "pari per il mese di settembre 2026 a 0,015067 €/kWh"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "corrispettivo di dispacciamento CDISPD pari a 0,015067 €/kWh per il mese di settembre 2026"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "si applicano le tariffe a carico del venditore in relazione ai servizi di trasmissione, distribuzione e misura dell’energia elettrica come definite nella Tabella 1 dell’Allegato A alla Delibera 315/2024/R/com"
+                },
+                {
+                  "page": 1,
+                  "quote": "afferenti alla voce “Spesa per la tariffa per l’uso della rete elettrica”"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "tariffe a carico del venditore per trasmissione, distribuzione e misura secondo Tabella 1 Allegato A Delibera 315/2024/R/com, afferenti alla voce “Spesa per la tariffa per l’uso della rete elettrica”"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Sono altresì applicati i corrispettivi a carico del venditore in relazione agli oneri generali di sistema applicati come definiti nella Tabella 1 dell’Allegato A alla Delibera 315/2024/R/com e aggiornati da ARERA, ivi compresa la componente ASOS."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "oneri generali di sistema applicati come definiti nella Tabella 1 dell’Allegato A alla Delibera 315/2024/R/com, ivi compresa la componente ASOS"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 2,
+                  "quote": "Bollette solo in formato elettronico spedite tramite email."
+                },
+                {
+                  "page": 2,
+                  "quote": "Pagamento tramite Addebito Diretto Sepa (SDD)."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "pagamento tramite Addebito Diretto Sepa (SDD) e bollette solo in formato elettronico spedite tramite email"
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "108.00",
+            "basis": "lordo perdite 10%",
+            "duration": 12,
+            "evidence": [
+              "corrispettivi definiti dal venditore ocf 108,00 €/pod/anno corrispettivo dipendente dal consumo f1: pun index gme (fasce) + 0,01089 €/kwh f2: pun index gme (fasce) + 0,01089 €/kwh f3: pun index gme (fasce) + 0,01089 €/kwh i valori dei corrispettivi definiti dal venditore hanno una validità di 12 mesi",
+              "sarà applicato il prezzo variabile “corrispettivo dipendente dal consumo” composto in f1: pun index gme (fasce) + 0,01089 €/kwh; f2: pun index gme (fasce) + 0,01089 €/kwh; f3: pun index gme (fasce) + 0,01089 €/kwh; inoltre, sarà prevista la componente “ocf”, ovvero: “oneri commercializzazione fissi”, valorizzata in 108,00 €/pod/anno",
+              "offerta valida dal 01/04/2026 al 10/01/2027",
+              "cod. fisc. e p. iva 00148360548 - www.actonenergia.forini.com"
+            ],
+            "fixed": [
+              [
+                "OCF",
+                "108.00"
+              ]
+            ],
+            "from": "2026-04-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN Index GME fasce"
+            ],
+            "profile": "lab_table_prose_indexed_luce",
+            "regulated": "CDISPD secondo regolazione; importo storico non è fisso",
+            "spread": "0.01089",
+            "to": "2027-01-10",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread commerciale lordo perdite",
+                "0.01089"
+              ]
+            ],
+            "vat": "00148360548"
+          },
+          "documentaryOriginalIndex": [
+            "PUN Index GME fasce"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "OCF",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 108.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.009882032667876588,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread commerciale lordo perdite",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.01089
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "SDD obbligatorio",
+            "bolletta elettronica obbligatoria",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "forini",
+      "partnerKeys": [
+        "forini"
+      ],
+      "commercialFamily": "ELE_VAR_DOMESTICO_SMART_0426",
+      "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXSMAXAGEX0426"
+    },
+    {
+      "providerKey": "free-energia",
+      "providerLabel": "Free Energia S.p.A.",
+      "fornitore": "Free Energia S.p.A.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "CASA BASE GAS",
+      "codice": "015840GNVML01XXGASBASECASA010402",
+      "pivaVenditore": "02924550920",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-02",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": null,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.116319,
+      "quotaFissaAnnua": 132.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FREE_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "1791296916152_CASA BASE GAS.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "sourceDocument": "1791296916152_CASA BASE GAS.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "free-energia",
+            "partnerLabel": "FREE_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA BASE GAS",
+        "canonicalKey": "02924550920|gas|015840GNVML01XXGASBASECASA010402",
+        "sourceFile": "1791296916152_CASA BASE GAS.pdf",
+        "sourceHash": "6efbd7f3c7d406e1e39ef0292024d0313e0c2c072b1096458c33728e8baa914e",
+        "economics": {
+          "annualFixedFee": 132.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Potere Calorifico Superiore (PCS) pari a 0,03852 GJ/Smc"
+                },
+                {
+                  "page": 1,
+                  "quote": "Tali valori saranno adeguati in funzione del valore del PCS convenzionale"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "I corrispettivi fanno riferimento al Potere Calorifico Superiore (PCS) pari a 0,03852 GJ/Smc; adeguamento in funzione del PCS convenzionale da utilizzare ai fini dell’emissione della bolletta."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "verranno adeguati mediante l'applicazione del coefficiente correttivo “C”"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "I volumi prelevati presso un PdR senza apparecchiatura di correzione vengono adeguati mediante il coefficiente correttivo C."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "132.00",
+            "duration": null,
+            "evidence": [
+              "corrispettivo di commercializzazione e vendita (ccv) 132,00 €/pdr/anno",
+              "0.152",
+              "psv + 0,152 €/smc"
+            ],
+            "extras": [],
+            "from": "2026-04-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV Day Ahead Heren Mid"
+            ],
+            "profile": "lab_documentary_table_free_v1",
+            "regulated": "QTt e PCS secondo CTE",
+            "spread": "0.152",
+            "to": "2027-01-02",
+            "unit": "EUR/Smc",
+            "vat": "02924550920"
+          },
+          "documentaryOriginalIndex": [
+            "PSV Day Ahead Heren Mid"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 132.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.152,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PSV Day Ahead Heren Mid",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.152
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "free-energia",
+      "partnerKeys": [
+        "free-energia"
+      ],
+      "commercialFamily": "CASA BASE GAS",
+      "canonicalKey": "02924550920|gas|015840GNVML01XXGASBASECASA010402"
+    },
+    {
+      "providerKey": "free-energia",
+      "providerLabel": "Free Energia S.p.A.",
+      "fornitore": "Free Energia S.p.A.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "CASA TOP GAS",
+      "codice": "015840GNVML01XXGASTOPCASA0104002",
+      "pivaVenditore": "02924550920",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-02",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": null,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.146319,
+      "quotaFissaAnnua": 144.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FREE_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "1791296932087_CASA TOP GAS.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "sourceDocument": "1791296932087_CASA TOP GAS.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "free-energia",
+            "partnerLabel": "FREE_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TOP GAS",
+        "canonicalKey": "02924550920|gas|015840GNVML01XXGASTOPCASA0104002",
+        "sourceFile": "1791296932087_CASA TOP GAS.pdf",
+        "sourceHash": "4f469c8f00beb34c318f5efa9f2af6525ca6b9e0f82f9043f0549f3701fc2346",
+        "economics": {
+          "annualFixedFee": 144.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I valori dei corrispettivi sopra indicati, fanno riferimento al Potere Calorifico Superiore (PCS) pari a 0,03852 GJ/Smc."
+                },
+                {
+                  "page": 1,
+                  "quote": "I volumi prelevati ... verranno adeguati mediante l’applicazione del coefficiente correttivo “C”"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "PCS pari a 0,03852 GJ/Smc; adeguamento in funzione del PCS convenzionale e coefficiente correttivo C per i volumi espressi in Smc."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Sono a carico del Cliente i corrispettivi per i servizi di rete dovuti in riferimento a: servizi di distribuzione, misura e commercializzazione"
+                },
+                {
+                  "page": 1,
+                  "quote": "Saranno altresì applicate le tariffe a carico del venditore in relazione agli oneri generali di sistema"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Servizi di rete e oneri generali di sistema applicati secondo tariffe ARERA/RTDG/TIVG; eventuali aggiornamenti recepiti in bolletta."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "144.00",
+            "duration": null,
+            "evidence": [
+              "corrispettivo di commercializzazione e vendita (ccv) 144,00 €/pdr/anno",
+              "0.182",
+              "psv + 0,182 €/smc"
+            ],
+            "extras": [],
+            "from": "2026-04-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV Day Ahead Heren Mid"
+            ],
+            "profile": "lab_documentary_table_free_v1",
+            "regulated": "QTt e PCS secondo CTE",
+            "spread": "0.182",
+            "to": "2027-01-02",
+            "unit": "EUR/Smc",
+            "vat": "02924550920"
+          },
+          "documentaryOriginalIndex": [
+            "PSV Day Ahead Heren Mid"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 144.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.182,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PSV Day Ahead Heren Mid",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.182
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "free-energia",
+      "partnerKeys": [
+        "free-energia"
+      ],
+      "commercialFamily": "CASA TOP GAS",
+      "canonicalKey": "02924550920|gas|015840GNVML01XXGASTOPCASA0104002"
+    },
+    {
+      "providerKey": "free-energia",
+      "providerLabel": "Free Energia S.p.A.",
+      "fornitore": "Free Energia S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "CASA BASE LUCE",
+      "codice": "015840ENVOL01XXBASE0104000002940",
+      "pivaVenditore": "02924550920",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-02",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": null,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.282848,
+      "quotaFissaAnnua": 132.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FREE_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "1791296923248_CASA BASE LUCE.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "sourceDocument": "1791296923248_CASA BASE LUCE.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "free-energia",
+            "partnerLabel": "FREE_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA BASE LUCE",
+        "canonicalKey": "02924550920|luce|015840ENVOL01XXBASE0104000002940",
+        "sourceFile": "1791296923248_CASA BASE LUCE.pdf",
+        "sourceHash": "d8ca8484f372f1bffa4b59d6c2c96977ab76b874712c722fcfd0446ffa8b9be7",
+        "economics": {
+          "annualFixedFee": 132.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Corrispettivo dispacciamento (CDISPD) ... il valore deliberato per il aprile 2026 è pari a 0,014119 €/kWh (al netto delle perdite di rete);"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Corrispettivo dispacciamento CDISPD aggiornato mensilmente da ARERA; valore aprile 2026 pari a 0,014119 €/kWh al netto delle perdite di rete."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I prezzi sopra esposti sono al netto delle perdite di rete pari al 10,00% nel caso di forniture in bassa tensione"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Prezzi al netto delle perdite di rete pari al 10,00% per forniture in bassa tensione."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Questa offerta prevede la fornitura di energia 100% verde, proveniente da fonti rinnovabili."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "100% energia verde da fonti rinnovabili."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Le presenti CTE sono riservate a Clienti finali domestici che:"
+                },
+                {
+                  "page": 1,
+                  "quote": "scelgano quale modalità di pagamento: Pago PA, Addebito su conto corrente (SDD);"
+                }
+              ],
+              "kind": "eligibility",
+              "quote_verified": false,
+              "text": "Riservata a clienti domestici con modalità di pagamento Pago PA o SDD."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "132.00",
+            "duration": null,
+            "evidence": [
+              "corrispettivo di commercializzazione e vendita (ccv) 132,00 €/pod/anno",
+              "0.034",
+              "[('1', '0,034'), ('2', '0,034'), ('3', '0,034')]"
+            ],
+            "extras": [],
+            "from": "2026-04-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN ORARIO"
+            ],
+            "profile": "lab_documentary_table_free_v1",
+            "regulated": "CDISPD e perdite secondo CTE",
+            "spread": "0.034",
+            "to": "2027-01-02",
+            "unit": "EUR/kWh",
+            "vat": "02924550920"
+          },
+          "documentaryOriginalIndex": [
+            "PUN ORARIO"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 132.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.034,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PUN ORARIO",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.034
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "free-energia",
+      "partnerKeys": [
+        "free-energia"
+      ],
+      "commercialFamily": "CASA BASE LUCE",
+      "canonicalKey": "02924550920|luce|015840ENVOL01XXBASE0104000002940"
+    },
+    {
+      "providerKey": "free-energia",
+      "providerLabel": "Free Energia S.p.A.",
+      "fornitore": "Free Energia S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "CASA TOP LUCE",
+      "codice": "015840ENVOL01XXTOP01040000002940",
+      "pivaVenditore": "02924550920",
+      "dataInizio": "2026-04-01",
+      "dataFine": "2027-01-02",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": null,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.293848,
+      "quotaFissaAnnua": 144.0,
+      "url": "#",
+      "fonte": "CTE partner diretta FREE_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "1791296945791_CASA TOP LUCE.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "sourceDocument": "1791296945791_CASA TOP LUCE.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "free-energia",
+        "partnerKeys": [
+          "free-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "free-energia",
+            "partnerLabel": "FREE_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TOP LUCE",
+        "canonicalKey": "02924550920|luce|015840ENVOL01XXTOP01040000002940",
+        "sourceFile": "1791296945791_CASA TOP LUCE.pdf",
+        "sourceHash": "20a53d695f0447b236b8c5a1e17ebbd18fe11933d964ce29c85b8fa8c7b15b9f",
+        "economics": {
+          "annualFixedFee": 144.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Corrispettivo dispacciamento (CDISPD) ... il valore deliberato per il aprile 2026 è pari a 0,014119 €/kWh (al netto delle perdite di rete);"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "Corrispettivo dispacciamento (CDISPD) valorizzato mensilmente da ARERA; per aprile 2026 pari a 0,014119 €/kWh al netto delle perdite di rete."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I prezzi sopra esposti sono al netto delle perdite di rete pari al 10,00% nel caso di forniture in bassa tensione"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Prezzi al netto delle perdite di rete pari al 10,00% in bassa tensione."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "100% ENERGIA VERDE"
+                },
+                {
+                  "page": 1,
+                  "quote": "Questa offerta prevede la fornitura di energia 100% verde, proveniente da fonti rinnovabili."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Energia 100% verde proveniente da fonti rinnovabili."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "144.00",
+            "duration": null,
+            "evidence": [
+              "corrispettivo di commercializzazione e vendita (ccv) 144,00 €/pod/anno",
+              "0.045",
+              "[('1', '0,045'), ('2', '0,045'), ('3', '0,045')]"
+            ],
+            "extras": [],
+            "from": "2026-04-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN ORARIO"
+            ],
+            "profile": "lab_documentary_table_free_v1",
+            "regulated": "CDISPD e perdite secondo CTE",
+            "spread": "0.045",
+            "to": "2027-01-02",
+            "unit": "EUR/kWh",
+            "vat": "02924550920"
+          },
+          "documentaryOriginalIndex": [
+            "PUN ORARIO"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Quota commerciale annua CTE",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 144.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.045,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread CTE — PUN ORARIO",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.045
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "free-energia",
+      "partnerKeys": [
+        "free-energia"
+      ],
+      "commercialFamily": "CASA TOP LUCE",
+      "canonicalKey": "02924550920|luce|015840ENVOL01XXTOP01040000002940"
+    },
     {
       "providerKey": "greenius",
       "providerLabel": "Greenius",
@@ -1305,6 +3223,544 @@
       "canonicalKey": "04362490403|luce|027184ESVOL01XXX2609DOE01PORRESJ"
     },
     {
+      "providerKey": "gritti-energia",
+      "providerLabel": "Gritti Energia S.r.l.",
+      "fornitore": "Gritti Energia S.r.l.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "CASA TREND GAS ULTRA",
+      "codice": "000704GNVML01XXGRANJA12I111261RS",
+      "pivaVenditore": "12039890152",
+      "dataInizio": "",
+      "dataFine": "2026-12-16",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.123819,
+      "quotaFissaAnnua": 168.0,
+      "url": "#",
+      "fonte": "CTE partner diretta GRITTI_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "CTE-CASA-TREND-GAS-ULTRA_.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "sourceDocument": "CTE-CASA-TREND-GAS-ULTRA_.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "gritti-energia",
+            "partnerLabel": "GRITTI_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TREND GAS ULTRA",
+        "canonicalKey": "12039890152|gas|000704GNVML01XXGRANJA12I111261RS",
+        "sourceFile": "CTE-CASA-TREND-GAS-ULTRA_.pdf",
+        "sourceHash": "0f30bf1c2c5bcdef63604883a33b4e1e3607431c801c10dba292325171ac84de",
+        "economics": {
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "fixedPrice": null,
+          "spread": 0.1595,
+          "annualFixedFee": 168,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "variableComponents": [
+            {
+              "name": "Spread CTE",
+              "value": 0.1595,
+              "unit": "EUR/Smc",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 168,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "12039890152",
+            "annual": "168",
+            "from": null,
+            "to": "2026-12-16",
+            "duration": 12,
+            "index": "PSV",
+            "unit": "EUR/Smc",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "CONDIZIONI TECNICO ECONOMICHE FORNITURA GAS                                                                             Codice offerta: 000704GNVML01XXGRANJA12I111261RS",
+              "Offerta di MERCATO LIBERO - Riservata a clienti DOMESTICI                                                                                        Offerta valida fino al 16/12/2026",
+              "Offerta a prezzo variabile                                                                                                                Decorrenza fornitura entro il 01/01/2027",
+              "Corrispettivo di commercializzazione 168,00 €/PDR/anno                attivazione della fornitura.",
+              "Prezzo materia gas                        PSVda + 0,1595 €/Smc        L’Offerta prevede che il Cliente debba corrispondere a Gritti Energia, con riferimento ai volumi di gas"
+            ],
+            "xmlFile": "Offerte_Triton_GAS_7-12-26.xml",
+            "xmlFileHash": "433195d49e77e1890e18eeac9d676bf69b97b01654d08e5cde7d40744a2f5b19",
+            "xmlReportedPrice": "0.1595",
+            "rankingPrice": "0.1595"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": [
+            "Confronto annuale standard OL: PSV mensile a PCS 0,03852 GJ/Smc, C=1; non certifica indice giornaliero e PCS locale",
+            "Sottoscrizione entro 16/12/2026; decorrenza fornitura entro 01/01/2027. DATA_INIZIO XML non utilizzata perché rappresenta la decorrenza, non la validità commerciale."
+          ]
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "gritti-energia",
+      "partnerKeys": [
+        "gritti-energia"
+      ],
+      "commercialFamily": "CASA TREND GAS ULTRA",
+      "canonicalKey": "12039890152|gas|000704GNVML01XXGRANJA12I111261RS"
+    },
+    {
+      "providerKey": "gritti-energia",
+      "providerLabel": "Gritti Energia S.r.l.",
+      "fornitore": "Gritti Energia S.r.l.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "CASA TREND GAS PLUS",
+      "codice": "000704GNVML01XXGRANQA12I111261RS",
+      "pivaVenditore": "12039890152",
+      "dataInizio": "",
+      "dataFine": "2026-12-16",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.094319,
+      "quotaFissaAnnua": 150.0,
+      "url": "#",
+      "fonte": "CTE partner diretta GRITTI_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "CTE-CASA-TREND-GAS-PLUS_.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "sourceDocument": "CTE-CASA-TREND-GAS-PLUS_.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "gritti-energia",
+            "partnerLabel": "GRITTI_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TREND GAS PLUS",
+        "canonicalKey": "12039890152|gas|000704GNVML01XXGRANQA12I111261RS",
+        "sourceFile": "CTE-CASA-TREND-GAS-PLUS_.pdf",
+        "sourceHash": "a89f51328c4cb4416e87da0cdd1c9802818d857cec1352cacad622cce709b0eb",
+        "economics": {
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "fixedPrice": null,
+          "spread": 0.13,
+          "annualFixedFee": 150,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "variableComponents": [
+            {
+              "name": "Spread CTE",
+              "value": 0.13,
+              "unit": "EUR/Smc",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 150,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "12039890152",
+            "annual": "150",
+            "from": null,
+            "to": "2026-12-16",
+            "duration": 12,
+            "index": "PSV",
+            "unit": "EUR/Smc",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "CONDIZIONI TECNICO ECONOMICHE FORNITURA GAS                                                                            Codice offerta: 000704GNVML01XXGRANQA12I111261RS",
+              "Offerta di MERCATO LIBERO - Riservata a clienti DOMESTICI                                                                                        Offerta valida fino al 16/12/2026",
+              "Offerta a prezzo variabile                                                                                                                Decorrenza fornitura entro il 01/01/2027",
+              "Corrispettivo di commercializzazione 150,00 €/PDR/anno                attivazione della fornitura.",
+              "Prezzo materia gas                        PSVda + 0,13 €/Smc          L’Offerta prevede che il Cliente debba corrispondere a Gritti Energia, con riferimento ai volumi di gas"
+            ],
+            "xmlFile": "Offerte_Triton_GAS_7-12-26.xml",
+            "xmlFileHash": "433195d49e77e1890e18eeac9d676bf69b97b01654d08e5cde7d40744a2f5b19",
+            "xmlReportedPrice": "0.13",
+            "rankingPrice": "0.13"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": [
+            "Confronto annuale standard OL: PSV mensile a PCS 0,03852 GJ/Smc, C=1; non certifica indice giornaliero e PCS locale",
+            "Sottoscrizione entro 16/12/2026; decorrenza fornitura entro 01/01/2027. DATA_INIZIO XML non utilizzata perché rappresenta la decorrenza, non la validità commerciale."
+          ]
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "gritti-energia",
+      "partnerKeys": [
+        "gritti-energia"
+      ],
+      "commercialFamily": "CASA TREND GAS PLUS",
+      "canonicalKey": "12039890152|gas|000704GNVML01XXGRANQA12I111261RS"
+    },
+    {
+      "providerKey": "gritti-energia",
+      "providerLabel": "Gritti Energia S.r.l.",
+      "fornitore": "Gritti Energia S.r.l.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "CASA TREND LUCE ULTRA",
+      "codice": "000704ENVFL01XXERAGJA12I311261RS",
+      "pivaVenditore": "12039890152",
+      "dataInizio": "",
+      "dataFine": "2026-12-16",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.278848,
+      "quotaFissaAnnua": 171.0,
+      "url": "#",
+      "fonte": "CTE partner diretta GRITTI_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "CTE-CASA-TREND-LUCE-ULTRA_.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "sourceDocument": "CTE-CASA-TREND-LUCE-ULTRA_.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "gritti-energia",
+            "partnerLabel": "GRITTI_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TREND LUCE ULTRA",
+        "canonicalKey": "12039890152|luce|000704ENVFL01XXERAGJA12I311261RS",
+        "sourceFile": "CTE-CASA-TREND-LUCE-ULTRA_.pdf",
+        "sourceHash": "c9f71a99bf644b25bfb284519638f6bd902d917d18a63abddd5c8e972573e147",
+        "economics": {
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "fixedPrice": null,
+          "spread": 0.03,
+          "annualFixedFee": 171,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "variableComponents": [
+            {
+              "name": "Spread CTE",
+              "value": 0.033,
+              "unit": "EUR/kWh",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 171,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "12039890152",
+            "annual": "171",
+            "from": null,
+            "to": "2026-12-16",
+            "duration": 12,
+            "index": "PUN",
+            "unit": "EUR/kWh",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "CONDIZIONI TECNICO ECONOMICHE FORNITURA ENERGIA ELETTRICA                                                                                                  Codice offerta: 000704ENVFL01XXERAGJA12I311261RS",
+              "Offerta di MERCATO LIBERO - Riservata a clienti DOMESTICI                                                                                                                       Offerta valida fino al 16/12/2026",
+              "Offerta a prezzo variabile                                                                                                                                               Decorrenza fornitura entro il 01/01/2027",
+              "Corrispettivo di commercializzazione        171,00 €/POD/anno                                             All’energia effettivamente prelevata verrà applicato il corrispettivo energia",
+              "Prezzo materia luce (*)                     PUNindexGME + 0,0330 €/kWh incluse perdite di rete            attiva (Prezzo materia luce) aggiornato mensilmente in base alla variazione",
+              "(0,0300 €/kWh al netto delle perdite di rete)                 delle quotazioni dell’indice PUN secondo la seguente formula: Prezzo"
+            ],
+            "xmlFile": "Offerte_Triton_LUCE_7-12-26.xml",
+            "xmlFileHash": "763a82a886f1cdfb632b17bb1edb2d7f1238620dc74fbac45f1118a1a9fca022",
+            "xmlReportedPrice": "0.033",
+            "rankingPrice": "0.03"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": [
+            "Confronto annuale standard OL: PUN mensile monorario, non certifica il profilo orario/per fasce",
+            "Sottoscrizione entro 16/12/2026; decorrenza fornitura entro 01/01/2027. DATA_INIZIO XML non utilizzata perché rappresenta la decorrenza, non la validità commerciale."
+          ]
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "gritti-energia",
+      "partnerKeys": [
+        "gritti-energia"
+      ],
+      "commercialFamily": "CASA TREND LUCE ULTRA",
+      "canonicalKey": "12039890152|luce|000704ENVFL01XXERAGJA12I311261RS"
+    },
+    {
+      "providerKey": "gritti-energia",
+      "providerLabel": "Gritti Energia S.r.l.",
+      "fornitore": "Gritti Energia S.r.l.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "CASA TREND LUCE PLUS",
+      "codice": "000704ENVFL01XXERAGQA12I311261RS",
+      "pivaVenditore": "12039890152",
+      "dataInizio": "",
+      "dataFine": "2026-12-16",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.275848,
+      "quotaFissaAnnua": 153.0,
+      "url": "#",
+      "fonte": "CTE partner diretta GRITTI_ENERGIA",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "CTE-CASA-TREND-LUCE-PLUS_.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "sourceDocument": "CTE-CASA-TREND-LUCE-PLUS_.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "gritti-energia",
+        "partnerKeys": [
+          "gritti-energia"
+        ],
+        "partners": [
+          {
+            "partnerKey": "gritti-energia",
+            "partnerLabel": "GRITTI_ENERGIA"
+          }
+        ],
+        "commercialFamily": "CASA TREND LUCE PLUS",
+        "canonicalKey": "12039890152|luce|000704ENVFL01XXERAGQA12I311261RS",
+        "sourceFile": "CTE-CASA-TREND-LUCE-PLUS_.pdf",
+        "sourceHash": "c0f1fe957b5ab22c5a0d7ed1cff8751d04e4d9451b348303a74ff35223511be4",
+        "economics": {
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "fixedPrice": null,
+          "spread": 0.027,
+          "annualFixedFee": 153,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "variableComponents": [
+            {
+              "name": "Spread CTE",
+              "value": 0.0297,
+              "unit": "EUR/kWh",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 153,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "12039890152",
+            "annual": "153",
+            "from": null,
+            "to": "2026-12-16",
+            "duration": 12,
+            "index": "PUN",
+            "unit": "EUR/kWh",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "CONDIZIONI TECNICO ECONOMICHE FORNITURA ENERGIA ELETTRICA                                                                                                 Codice offerta: 000704ENVFL01XXERAGQA12I311261RS",
+              "Offerta di MERCATO LIBERO - Riservata a clienti DOMESTICI                                                                                                                       Offerta valida fino al 16/12/2026",
+              "Offerta a prezzo variabile                                                                                                                                              Decorrenza fornitura entro il 01/01/2027",
+              "Corrispettivo di commercializzazione        153,00 €/POD/anno                                             All’energia effettivamente prelevata verrà applicato il corrispettivo energia",
+              "Prezzo materia luce (*)                     PUNindexGME + 0,0297 €/kWh incluse perdite di rete            attiva (Prezzo materia luce) aggiornato mensilmente in base alla variazione",
+              "(0,0270 €/kWh al netto delle perdite di rete)                 delle quotazioni dell’indice PUN secondo la seguente formula: Prezzo"
+            ],
+            "xmlFile": "Offerte_Triton_LUCE_7-12-26.xml",
+            "xmlFileHash": "763a82a886f1cdfb632b17bb1edb2d7f1238620dc74fbac45f1118a1a9fca022",
+            "xmlReportedPrice": "0.0297",
+            "rankingPrice": "0.027"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": [
+            "Confronto annuale standard OL: PUN mensile monorario, non certifica il profilo orario/per fasce",
+            "Sottoscrizione entro 16/12/2026; decorrenza fornitura entro 01/01/2027. DATA_INIZIO XML non utilizzata perché rappresenta la decorrenza, non la validità commerciale."
+          ]
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "gritti-energia",
+      "partnerKeys": [
+        "gritti-energia"
+      ],
+      "commercialFamily": "CASA TREND LUCE PLUS",
+      "canonicalKey": "12039890152|luce|000704ENVFL01XXERAGQA12I311261RS"
+    },
+    {
       "providerKey": "liongreen",
       "providerLabel": "Lion Green",
       "fornitore": "Lion Green",
@@ -1519,6 +3975,286 @@
       ],
       "commercialFamily": "family force 2026b",
       "canonicalKey": "04569010616|luce|039840ETVFL26XXFORCTPUN042026DOM"
+    },
+    {
+      "providerKey": "nuovenergie",
+      "providerLabel": "NUOVENERGIE SPA",
+      "fornitore": "NUOVENERGIE SPA",
+      "commodity": "gas",
+      "tipo": "fisso",
+      "nome": "PROTETTA GAS",
+      "codice": "000535GSFML06XXPROTETTAGA2026041",
+      "pivaVenditore": "03757680966",
+      "dataInizio": "2026-11-17",
+      "dataFine": "2026-12-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "",
+      "prezzo": 0.9,
+      "quotaFissaAnnua": 135.0,
+      "url": "#",
+      "fonte": "CTE partner diretta NUOVENERGIE",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "projectionRule": "prezzo fisso CTE",
+        "sourceDocument": "GAS_PROTETTA GAS_000535GSFML06XXPROTETTAGA2026041_202612031719.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "sourceDocument": "GAS_PROTETTA GAS_000535GSFML06XXPROTETTAGA2026041_202612031719.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "partners": [
+          {
+            "partnerKey": "nuovenergie",
+            "partnerLabel": "NUOVENERGIE"
+          }
+        ],
+        "commercialFamily": "PROTETTA GAS",
+        "canonicalKey": "03757680966|gas|000535GSFML06XXPROTETTAGA2026041",
+        "sourceFile": "GAS_PROTETTA GAS_000535GSFML06XXPROTETTAGA2026041_202612031719.pdf",
+        "sourceHash": "7692e0acf1efd662358c90715fcae3aade4909817ca6583516a4cc14083ade5f",
+        "economics": {
+          "indexName": null,
+          "indexValueAtProjection": null,
+          "fixedPrice": 0.9,
+          "spread": null,
+          "annualFixedFee": 135,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "variableComponents": [
+            {
+              "name": "Prezzo fisso CTE",
+              "value": 0.9,
+              "unit": "EUR/Smc",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 135,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [
+            {
+              "amount": "5.4",
+              "unit": "EUR/anno",
+              "condition": "Domiciliazione bancaria e fattura elettronica",
+              "applied": false
+            }
+          ],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "03757680966",
+            "annual": "135",
+            "from": "2026-11-17",
+            "to": "2026-12-10",
+            "duration": 12,
+            "index": null,
+            "unit": "EUR/Smc",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "Offerta valida dal 17/11/2026 al 10/12/2026",
+              "Codice Offerta: 000535GSFML06XXPROTETTAGA2026041",
+              "Corrispettivi di commercializzazione e vendita                                                135,00 €/PdR/anno",
+              "di commercializzazione e vendita”, ovvero: “Corrispettivi di commercializzazione e vendita”, valorizzata in 135,00 €/PdR/anno.",
+              "Corrispettivo gas                                                                   0,90 €/Smc",
+              "Sarà applicato il prezzo FISSO “Corrispettivo gas”, ovvero: “Corrispettivo gas”, valorizzato in 0,90 €/Smc; inoltre, sarà prevista la componente “Corrispettivi"
+            ],
+            "xmlFile": "Offerte_Triton_GAS_7-12-26.xml",
+            "xmlFileHash": "433195d49e77e1890e18eeac9d676bf69b97b01654d08e5cde7d40744a2f5b19",
+            "xmlReportedPrice": "0.9",
+            "rankingPrice": "0.9"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": [
+            "PCS standard 0,03852 GJ/Smc, C=1"
+          ]
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "nuovenergie",
+      "partnerKeys": [
+        "nuovenergie"
+      ],
+      "commercialFamily": "PROTETTA GAS",
+      "canonicalKey": "03757680966|gas|000535GSFML06XXPROTETTAGA2026041"
+    },
+    {
+      "providerKey": "nuovenergie",
+      "providerLabel": "NUOVENERGIE SPA",
+      "fornitore": "NUOVENERGIE SPA",
+      "commodity": "luce",
+      "tipo": "fisso",
+      "nome": "PROTETTA LUCE",
+      "codice": "000535ESFFL06XXPROTETTAEE2026051",
+      "pivaVenditore": "03757680966",
+      "dataInizio": "2026-11-17",
+      "dataFine": "2026-12-10",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "",
+      "prezzo": 0.21,
+      "quotaFissaAnnua": 135.0,
+      "url": "#",
+      "fonte": "CTE partner diretta NUOVENERGIE",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "projectionRule": "prezzo fisso CTE comprensivo perdite",
+        "sourceDocument": "EE_PROTETTA LUCE_000535ESFFL06XXPROTETTAEE2026051_202612040908.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "sourceDocument": "EE_PROTETTA LUCE_000535ESFFL06XXPROTETTAEE2026051_202612040908.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "nuovenergie",
+        "partnerKeys": [
+          "nuovenergie"
+        ],
+        "partners": [
+          {
+            "partnerKey": "nuovenergie",
+            "partnerLabel": "NUOVENERGIE"
+          }
+        ],
+        "commercialFamily": "PROTETTA LUCE",
+        "canonicalKey": "03757680966|luce|000535ESFFL06XXPROTETTAEE2026051",
+        "sourceFile": "EE_PROTETTA LUCE_000535ESFFL06XXPROTETTAEE2026051_202612040908.pdf",
+        "sourceHash": "6ec4f750d13888dd1c4779d93513be3c1271ebec9882a7c6d9299c2263c10f34",
+        "economics": {
+          "indexName": null,
+          "indexValueAtProjection": null,
+          "fixedPrice": 0.21,
+          "spread": null,
+          "annualFixedFee": 135,
+          "economicCompleteness": "complete",
+          "knownPartialVariableAdder": null,
+          "unpricedComponents": [],
+          "networkLosses": {
+            "rankingPriceConvention": "included"
+          },
+          "variableComponents": [
+            {
+              "name": "Prezzo fisso CTE",
+              "value": 0.21,
+              "unit": "EUR/kWh",
+              "rankingTreatment": "detail_only"
+            }
+          ],
+          "fixedComponents": [
+            {
+              "name": "Commercializzazione annua",
+              "value": 135,
+              "unit": "EUR/anno",
+              "rankingTreatment": "annual_fixed_fee"
+            }
+          ],
+          "cap": {
+            "enabled": false,
+            "value": null,
+            "unit": null,
+            "validForMonths": null,
+            "rule": null
+          },
+          "discounts": [
+            {
+              "amount": "6",
+              "unit": "EUR/anno",
+              "condition": "Domiciliazione bancaria e fattura elettronica",
+              "applied": false
+            }
+          ],
+          "documentaryExtras": [],
+          "documentaryNormalization": {
+            "vat": "03757680966",
+            "annual": "135",
+            "from": "2026-11-17",
+            "to": "2026-12-10",
+            "duration": 12,
+            "index": null,
+            "unit": "EUR/kWh",
+            "profile": "triton_20261207_annual_standard_v001",
+            "evidence": [
+              "Offerta valida dal 17/11/2026 al 10/12/2026",
+              "Codice Offerta: 000535ESFFL06XXPROTETTAEE2026051",
+              "Corrispettivi di commercializzazione e vendita                                                135,00 €/POD/anno",
+              "Corrispettivi di commercializzazione e            135,00 €/POD/anno",
+              "F1: 0,21 €/kWh",
+              "Corrispettivo luce                                                                F2: 0,21 €/kWh"
+            ],
+            "xmlFile": "Offerte_Triton_LUCE_7-12-26.xml",
+            "xmlFileHash": "763a82a886f1cdfb632b17bb1edb2d7f1238620dc74fbac45f1118a1a9fca022",
+            "xmlReportedPrice": "0.21",
+            "rankingPrice": "0.21"
+          }
+        },
+        "requirements": {
+          "sdd": null,
+          "digitalInvoice": null,
+          "powerConstraints": null,
+          "geographicConstraints": null,
+          "other": []
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "nuovenergie",
+      "partnerKeys": [
+        "nuovenergie"
+      ],
+      "commercialFamily": "PROTETTA LUCE",
+      "canonicalKey": "03757680966|luce|000535ESFFL06XXPROTETTAEE2026051"
     },
     {
       "providerKey": "ondapiu",
@@ -1747,6 +4483,1419 @@
       ],
       "commercialFamily": "domestici flex",
       "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYPSVDFLEX12026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "PSV Domestici Plus",
+      "codice": "021889GNVML07XXYYYYPSVDOM1PL2026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.184319,
+      "quotaFissaAnnua": 120.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYPSVDOM1PL2026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYPSVDOM1PL2026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PSV Domestici Plus",
+        "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYPSVDOM1PL2026",
+        "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYPSVDOM1PL2026.pdf",
+        "sourceHash": "53054cec72446d75b66c23f1684cda9714142d984381a757c57f06d57133362f",
+        "economics": {
+          "annualFixedFee": 120.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "per te 60 € di sconto in bolletta"
+                },
+                {
+                  "page": 1,
+                  "quote": "uno sconto in bolletta pari a 24 €"
+                }
+              ],
+              "kind": "discount",
+              "quote_verified": false,
+              "text": "Sconto in bolletta di 60 € per chi porta un amico; l'amico beneficia di 24 €."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "PSV: calcolato come media aritmetica espressa in €/MWh, e convertita in €/Smc usando un PCS pari a 0,03852 GJ/Smc"
+                },
+                {
+                  "page": 1,
+                  "quote": "Il Corrispettivo Gas fa riferimento ad un PCS pari a 0,03852 GJ/Smc e ad un coefficiente C."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Il prezzo del consumo è indicizzato al PSV, calcolato come media aritmetica mensile dei prezzi Bid e Offer del 'PSV Price Assessment - Day Ahead' e convertito in €/Smc con PCS 0,03852 GJ/Smc e coefficiente C."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "con riferimento al PCS convenzionale"
+                },
+                {
+                  "page": 1,
+                  "quote": "applicazione del coefficiente di correzione dei volumi misurati per il gas “C”"
+                }
+              ],
+              "kind": "pcs",
+              "quote_verified": false,
+              "text": "Applicazione del PCS convenzionale e del coefficiente di correzione C per la fatturazione."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "120.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 120,00 €/pdr/anno corrispettivo per il consumo psv + 0,22 €/smc corrispettivo per il consumo dal 13 mese psv + 0,26 €/smc",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 10,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "120.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.22",
+            "to": "2026-12-31",
+            "unit": "EUR/Smc",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.22"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.26"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PSV"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 120.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.22,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.22
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.26
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PSV Domestici Plus",
+      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYPSVDOM1PL2026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy SpA",
+      "fornitore": "OV Energy SpA",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "PSV Domestici S",
+      "codice": "021889GNVML07XXYYYYYPSVSDOM12026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.174319,
+      "quotaFissaAnnua": 84.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVSDOM12026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVSDOM12026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PSV Domestici S",
+        "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVSDOM12026",
+        "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVSDOM12026.pdf",
+        "sourceHash": "9e6dd39b319d7b89a33c173efa559f1aab0a980e0f339ee3d6fee1257a08e5b4",
+        "economics": {
+          "annualFixedFee": 84.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "con riferimento al PCS convenzionale relativo all’impianto di distribuzione"
+                },
+                {
+                  "page": 1,
+                  "quote": "I volumi misurati ai contatori gas non dotati di correttore saranno adeguati mediante l’applicazione del coefficiente di correzione dei volumi misurati per il gas “C”"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "Applicazione del PCS convenzionale relativo all’impianto di distribuzione e del coefficiente di correzione dei volumi misurati per il gas “C” secondo TIVG."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "PSV: calcolato come media aritmetica espressa in €/MWh, e convertita in €/Smc usando un PCS pari a 0,03852 GJ/Smc"
+                },
+                {
+                  "page": 1,
+                  "quote": "Spread: contributo a copertura dei costi di approvvigionamento della materia prima non coperti dall'indice."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "PSV calcolato come media aritmetica espressa in €/MWh e convertita in €/Smc usando PCS pari a 0,03852 GJ/Smc; spread definito come contributo a copertura dei costi di approvvigionamento non coperti dall'indice."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "al netto dell’IVA, delle accise, addizionale regionale"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Tutti i corrispettivi sono al netto di IVA, accise e addizionale regionale."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "84.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 84,00 €/pdr/anno corrispettivo per il consumo psv + 0,21 €/smc corrispettivo per il consumo dal 13 mese psv + 0,25 €/smc",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 7,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "84.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.21",
+            "to": "2026-12-31",
+            "unit": "EUR/Smc",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.21"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.25"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PSV"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 84.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.21,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.21
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.25
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PSV Domestici S",
+      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVSDOM12026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "gas",
+      "tipo": "variabile",
+      "nome": "PSV Domestici T",
+      "codice": "021889GNVML07XXYYYYYPSVTDOM12026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "psv",
+      "prezzo": 1.174319,
+      "quotaFissaAnnua": 144.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread",
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVTDOM12026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVTDOM12026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PSV Domestici T",
+        "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVTDOM12026",
+        "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVTDOM12026.pdf",
+        "sourceHash": "90003dfe3b5aec0cd3bd518c0f7e14c193e8fdd81e6214332bc9e09747c652d9",
+        "economics": {
+          "annualFixedFee": 144.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "con riferimento al PCS convenzionale relativo all’impianto di distribuzione"
+                },
+                {
+                  "page": 1,
+                  "quote": "I volumi misurati ai contatori gas non dotati di correttore saranno adeguati mediante l’applicazione del coefficiente di correzione dei volumi misurati per il gas “C”"
+                }
+              ],
+              "kind": "losses",
+              "quote_verified": false,
+              "text": "I corrispettivi per il servizio di vendita e i Corrispettivi aggiuntivi sono applicati ai volumi con riferimento al PCS convenzionale e ai volumi misurati senza correttore tramite coefficiente C."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "PSV: calcolato come media aritmetica espressa in €/MWh, e convertita in €/Smc usando un PCS pari a 0,03852 GJ/Smc"
+                },
+                {
+                  "page": 1,
+                  "quote": "Il Corrispettivo Gas fa riferimento ad un PCS pari a 0,03852 GJ/Smc e ad un coefficiente C."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "PSV calcolato come media aritmetica in €/MWh e convertita in €/Smc usando PCS 0,03852 GJ/Smc; il corrispettivo gas fa riferimento a un coefficiente C."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "144.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 144,00 €/pdr/anno corrispettivo per il consumo psv + 0,21 €/smc corrispettivo per il consumo dal 13 mese psv + 0,25 €/smc",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 12,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "144.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PSV",
+            "index_original": [
+              "PSV"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.21",
+            "to": "2026-12-31",
+            "unit": "EUR/Smc",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.21"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.25"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PSV"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 144.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PSV",
+          "indexValueAtProjection": 0.964319,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": null
+          },
+          "spread": 0.21,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.21
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/Smc",
+              "value": 0.25
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Confronto con PSV mensile OL al PCS standard 0,03852 GJ/Smc; equivalenza giornaliera/PCS locale non certificata"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PSV Domestici T",
+      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVTDOM12026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "PUN Domestici Plus",
+      "codice": "021889ENVFL07XXYYYYPUNDOM1PL2026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.28514564,
+      "quotaFissaAnnua": 132.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYPUNDOM1PL2026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYPUNDOM1PL2026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PUN Domestici Plus",
+        "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYPUNDOM1PL2026",
+        "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYPUNDOM1PL2026.pdf",
+        "sourceHash": "68c917be9f03423ff3c87477c94965552174d1e1d7c4dc132a33a0bb80f445e3",
+        "economics": {
+          "annualFixedFee": 132.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "per te 60 € di sconto in bolletta"
+                },
+                {
+                  "page": 1,
+                  "quote": "sconto in bolletta pari a 24 €"
+                }
+              ],
+              "kind": "discount",
+              "quote_verified": false,
+              "text": "Sconto in bolletta 60 € per chi porta un amico; 24 € per l'amico."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Si intendono inoltre a carico del Cliente tutte le componenti passanti"
+                },
+                {
+                  "page": 1,
+                  "quote": "Tariffa per l’uso della rete elettrica"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Componenti passanti per tariffa rete elettrica a carico del Cliente."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Oneri Generali di Sistema"
+                },
+                {
+                  "page": 1,
+                  "quote": "rientra tra le componenti passanti anche la componente tariffaria Asos"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Componenti passanti per oneri generali di sistema, inclusa componente Asos, a carico del Cliente."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "132.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 132,00 €/pod/anno corrispettivo per il consumo pun index gme + 0,04 €/kwh corrispettivo per il consumo dal 13 mese pun index gme + 0,045 €/kwh",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 11,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "132.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN INDEX GME"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.04",
+            "to": "2026-12-31",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.04"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.045"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PUN INDEX GME"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 132.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.036297640653357534,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.04
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.045
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta",
+            "Bonus condizionato Porta un amico escluso dalla simulazione"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PUN Domestici Plus",
+      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYPUNDOM1PL2026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "PUN Domestici S",
+      "codice": "021889ENVFL07XXYYYYYDOM1SPUN2026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.26699682,
+      "quotaFissaAnnua": 96.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1SPUN2026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1SPUN2026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PUN Domestici S",
+        "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1SPUN2026",
+        "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1SPUN2026.pdf",
+        "sourceHash": "1eace724ddf0af772b92ae25deb46b5700bbed4fe3d8a4e30246327325f979d4",
+        "economics": {
+          "annualFixedFee": 96.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "tutte le componenti passanti"
+                },
+                {
+                  "page": 1,
+                  "quote": "rientra tra le componenti passanti anche la componente tariffaria Asos"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "componenti passanti per rete elettrica, distribuzione, misura, trasmissione e oneri di sistema, inclusa Asos, a carico del Cliente; valori aggiornati consultabili su ARERA"
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I valori dei corrispettivi sono indicati al lordo delle perdite di rete e al netto di IVA e imposte."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": true,
+              "text": "I corrispettivi sono indicati al lordo delle perdite di rete e al netto di IVA e imposte."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "a copertura dei costi del servizio di dispacciamento e del mercato della capacità"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Il CDISPD è a copertura dei costi del servizio di dispacciamento e del mercato della capacità."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "96.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 96,00 €/pod/anno corrispettivo per il consumo pun index gme + 0,020 €/kwh corrispettivo per il consumo dal 13 mese pun index gme + 0,025 €/kwh",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 8,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "96.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN INDEX GME"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.020",
+            "to": "2026-12-31",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.020"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.025"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PUN INDEX GME"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 96.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.018148820326678767,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.02
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.025
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PUN Domestici S",
+      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1SPUN2026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "PUN Domestici T",
+      "codice": "021889ENVFL07XXYYYYYDOM1TPUN2026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.27607123,
+      "quotaFissaAnnua": 156.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1TPUN2026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1TPUN2026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PUN Domestici T",
+        "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1TPUN2026",
+        "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1TPUN2026.pdf",
+        "sourceHash": "e8aae8bd27b29c992e8a42e29af6195de2d8ce587063e0d2cda37edff3288bab",
+        "economics": {
+          "annualFixedFee": 156.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "Corrispettivo per il consumo dal 13 mese"
+                }
+              ],
+              "kind": "transition",
+              "quote_verified": false,
+              "text": "Dal 13 mese il corrispettivo energia passa a PUN Index GME + 0,035 €/kWh."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "fatturato in quote mensili pari a 13,00 €/mese."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Corrispettivo annuo fisso fatturato in quote mensili pari a 13,00 €/mese."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "156.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 156,00 €/pod/anno corrispettivo per il consumo pun index gme + 0,03 €/kwh corrispettivo per il consumo dal 13 mese pun index gme + 0,035 €/kwh",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 13,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "156.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN INDEX GME"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.03",
+            "to": "2026-12-31",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.03"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.035"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PUN INDEX GME"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 156.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.02722323049001815,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.03
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.035
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PUN Domestici T",
+      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1TPUN2026"
+    },
+    {
+      "providerKey": "ovenergy",
+      "providerLabel": "OV Energy S.p.A.",
+      "fornitore": "OV Energy S.p.A.",
+      "commodity": "luce",
+      "tipo": "variabile",
+      "nome": "PUN Domestici R",
+      "codice": "021889ENVFL07XXYYYYYPUNDOM1R2026",
+      "pivaVenditore": "12952081003",
+      "dataInizio": "2026-07-01",
+      "dataFine": "2026-12-31",
+      "customerType": "domestico",
+      "tipoClienteCodice": "PARTNER_DIRECT",
+      "tipoOffertaCodice": "PARTNER_DIRECT",
+      "durataMesi": 12,
+      "indiceRiferimento": "pun",
+      "prezzo": 0.27607123,
+      "quotaFissaAnnua": 144.0,
+      "url": "#",
+      "fonte": "CTE partner diretta OVenergy",
+      "score": 900,
+      "qualitaPrezzo": "partner_cte_validata",
+      "provenienzaPrezzo": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "projectionRule": "indice corrente + spread netto perdite",
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYPUNDOM1R2026.pdf"
+      },
+      "provenienzaQuotaFissa": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "sourceDocument": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYPUNDOM1R2026.pdf"
+      },
+      "sconti": [],
+      "dettagliTecnici": {
+        "sourceType": "partner_direct",
+        "partnerKey": "ovenergy",
+        "partnerKeys": [
+          "ovenergy"
+        ],
+        "partners": [
+          {
+            "partnerKey": "ovenergy",
+            "partnerLabel": "OVenergy"
+          }
+        ],
+        "commercialFamily": "PUN Domestici R",
+        "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYPUNDOM1R2026",
+        "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYPUNDOM1R2026.pdf",
+        "sourceHash": "4ae8b4ba7021bbe96fcb5a14400308079b8117459b57361f49bc46b8a068fe74",
+        "economics": {
+          "annualFixedFee": 144.0,
+          "cap": {
+            "enabled": false,
+            "rule": null,
+            "unit": null,
+            "validForMonths": null,
+            "value": null
+          },
+          "discounts": [],
+          "documentaryExtras": [
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "ulteriore corrispettivo CDISPD a copertura dei costi del servizio di dispacciamento e del mercato della capacità"
+                },
+                {
+                  "page": 1,
+                  "quote": "pari al valore 0,0234"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "Corrispettivo CDISPD a copertura dei costi del servizio di dispacciamento e del mercato della capacità, espresso in €/kWh, pari al valore 0,0234, così come determinato e aggiornato dall’Autorità, in base all’articolo 48 del TIV."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "tutte le componenti passanti"
+                },
+                {
+                  "page": 1,
+                  "quote": "servizi di distribuzione e misura dell’energia elettrica"
+                },
+                {
+                  "page": 1,
+                  "quote": "servizio di trasmissione dell’energia elettrica"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "Componenti passanti per tariffa per l’uso della rete elettrica, inclusi distribuzione, misura e trasmissione, secondo Delibere ARERA."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "tutte le componenti passanti"
+                },
+                {
+                  "page": 1,
+                  "quote": "componente tariffaria Asos"
+                }
+              ],
+              "kind": "extra_cost",
+              "quote_verified": false,
+              "text": "Componenti passanti per oneri generali di sistema, inclusa componente tariffaria Asos."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "I valori dei corrispettivi sono indicati al lordo delle perdite di rete e al netto di IVA e imposte."
+                }
+              ],
+              "kind": "other",
+              "quote_verified": true,
+              "text": "I corrispettivi sono indicati al lordo delle perdite di rete e al netto di IVA e imposte."
+            },
+            {
+              "evidence": [
+                {
+                  "page": 1,
+                  "quote": "al netto dell’IVA, delle accise, addizionale regionale"
+                }
+              ],
+              "kind": "other",
+              "quote_verified": false,
+              "text": "Sono escluse dal prezzo IVA, accise, addizionale regionale e altre componenti eventualmente introdotte dall’ARERA dopo la stipula."
+            }
+          ],
+          "documentaryNormalization": {
+            "annual": "144.00",
+            "duration": 12,
+            "evidence": [
+              "onere di programmazione 144,00 €/pod/anno corrispettivo per il consumo pun index gme + 0,03 €/kwh corrispettivo per il consumo dal 13 mese pun index gme + 0,035 €/kwh",
+              "corrispettivo annuo fisso per 12 mesi decorrenti dalla data di attivazione della presente offerta, fatturato in quote mensili pari a 12,00 €/mese",
+              "offerta sottoscrivibile dal 01/07/2026 al 31/12/2026",
+              "p. iva 12952081003 |"
+            ],
+            "fixed": [
+              [
+                "Onere di programmazione, primi 12 mesi",
+                "144.00"
+              ]
+            ],
+            "from": "2026-07-01",
+            "index": "PUN",
+            "index_original": [
+              "PUN INDEX GME"
+            ],
+            "profile": "lab_periods_multifee",
+            "spread": "0.03",
+            "to": "2026-12-31",
+            "unit": "EUR/kWh",
+            "variable": [
+              [
+                "Spread primi 12 mesi",
+                "0.03"
+              ],
+              [
+                "Spread riportato dal 13° mese (condizioni CTE)",
+                "0.035"
+              ]
+            ],
+            "vat": "12952081003"
+          },
+          "documentaryOriginalIndex": [
+            "PUN INDEX GME"
+          ],
+          "economicCompleteness": "complete",
+          "fixedComponents": [
+            {
+              "name": "Onere di programmazione, primi 12 mesi",
+              "rankingTreatment": "annual_fixed_fee",
+              "unit": "EUR/anno",
+              "value": 144.0
+            }
+          ],
+          "fixedPrice": null,
+          "indexName": "PUN",
+          "indexValueAtProjection": 0.248848,
+          "knownPartialVariableAdder": null,
+          "networkLosses": {
+            "rankingPriceConvention": "net"
+          },
+          "spread": 0.02722323049001815,
+          "unpricedComponents": [],
+          "variableComponents": [
+            {
+              "name": "Spread primi 12 mesi",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.03
+            },
+            {
+              "name": "Spread riportato dal 13° mese (condizioni CTE)",
+              "rankingTreatment": "detail_only",
+              "unit": "EUR/kWh",
+              "value": 0.035
+            }
+          ]
+        },
+        "requirements": {
+          "digitalInvoice": null,
+          "geographicConstraints": null,
+          "other": [
+            "Condizioni economiche e accesso secondo CTE originale",
+            "Scenario con riferimento PUN mensile monorario OL; non certifica fasce/orario contrattuali",
+            "CDISPD escluso dallo spread e calcolato da OL",
+            "Fattore perdite OL 1.102; eventuale differenza dalla convenzione CTE non risolta"
+          ],
+          "powerConstraints": null,
+          "sdd": null
+        }
+      },
+      "sourceType": "partner_direct",
+      "partnerKey": "ovenergy",
+      "partnerKeys": [
+        "ovenergy"
+      ],
+      "commercialFamily": "PUN Domestici R",
+      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYPUNDOM1R2026"
     },
     {
       "providerKey": "ovenergy",
@@ -4958,129 +9107,6 @@
       "sourceHash": "bd0edf1665c56c1bf344a84d66fda44dd49cde622242adf6378ac27b8a41a922"
     },
     {
-      "providerKey": "audax",
-      "providerLabel": "AUDAX Energia S.r.l.",
-      "fornitore": "AUDAX Energia S.r.l.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "SEMPRE VERDE CASA SPREAD MONORARIO",
-      "codice": "003332ESVML01XXEDSIDAXAM26101SRX",
-      "codiciAlternativi": [],
-      "pivaVenditore": "10027190015",
-      "dataInizio": "2026-10-01",
-      "dataFine": "2027-01-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 154.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "CDISPD secondo CTE"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread netto perdite",
-          "value": 0.03,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread lordo, alternativa non additiva",
-          "value": 0.033,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 154.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "audax",
-      "partnerKeys": [
-        "audax"
-      ],
-      "partners": [
-        {
-          "partnerKey": "audax",
-          "partnerLabel": "AUDAX"
-        }
-      ],
-      "commercialFamily": "SEMPRE VERDE CASA SPREAD MONORARIO",
-      "canonicalKey": "10027190015|luce|003332ESVML01XXEDSIDAXAM26101SRX",
-      "sourceFile": "1790948321764_SEMPRE VERDE CASA SPREAD MONO_EDSIDAXAM26101SRX_AU.pdf",
-      "sourceHash": "9f0ac665d41bb6ee4eaa222d96d8b584f27bb2ae6bbd2eac945417b2fb6556e1"
-    },
-    {
-      "providerKey": "dolomiti-energia",
-      "providerLabel": "Dolomiti Energia Mercato S.p.A.",
-      "fornitore": "Dolomiti Energia Mercato S.p.A.",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "DOLOMITI FLEX GAS EXTRA",
-      "codice": "000139GNVML01XXW78785WR000000000",
-      "codiciAlternativi": [],
-      "pivaVenditore": "01812630224",
-      "dataInizio": "2026-11-20",
-      "dataFine": "2026-12-17",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 136.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PSVDA",
-          "value": 0.09,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 136.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "dolomiti-energia",
-      "partnerKeys": [
-        "dolomiti-energia"
-      ],
-      "partners": [
-        {
-          "partnerKey": "dolomiti-energia",
-          "partnerLabel": "DOLOMITI_ENERGIA"
-        }
-      ],
-      "commercialFamily": "DOLOMITI FLEX GAS EXTRA",
-      "canonicalKey": "01812630224|gas|000139GNVML01XXW78785WR000000000",
-      "sourceFile": "78785_2026_GAS_DOLOMITI_FLEX_GAS_EXTRA_RET_47_CE.pdf",
-      "sourceHash": "76cbd661dcb6389b1e7bcef49110ef277d06d029b55846e864b23d023d749cf3"
-    },
-    {
       "providerKey": "duferco",
       "providerLabel": "Duferco Energia S.p.A.",
       "fornitore": "Duferco Energia S.p.A.",
@@ -6167,121 +10193,6 @@
       "fornitore": "FORINI SPA",
       "commodity": "gas",
       "tipo": "variabile",
-      "nome": "GAS_VAR_DOMESTICO_LOW_0426",
-      "codice": "028620GNVML01XXGDOMXLOWXAGEX0426",
-      "codiciAlternativi": [],
-      "pivaVenditore": "00148360548",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-10",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 168.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PSV",
-          "value": 0.149,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 168.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "forini",
-      "partnerKeys": [
-        "forini"
-      ],
-      "partners": [
-        {
-          "partnerKey": "forini",
-          "partnerLabel": "FORINI"
-        }
-      ],
-      "commercialFamily": "GAS_VAR_DOMESTICO_LOW_0426",
-      "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXLOWXAGEX0426",
-      "sourceFile": "GAS_VAR_DOM_LOW_0426.pdf",
-      "sourceHash": "b47bc14d51f863bd39b9d24d129087a3c8bb6b52725439859293ff4623747351"
-    },
-    {
-      "providerKey": "forini",
-      "providerLabel": "FORINI SPA",
-      "fornitore": "FORINI SPA",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "GAS_VAR_DOMESTICO_SMART_0426",
-      "codice": "028620GNVML01XXGDOMXSMAXAGEX0426",
-      "codiciAlternativi": [],
-      "pivaVenditore": "00148360548",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-10",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 108.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e condizioni di applicazione non certificati"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread materia prima CTE",
-          "value": 0.099,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua lorda CTE",
-          "value": 108.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Solo condizioni commerciali documentate. Sconti, PCS e costo complessivo non modellati; esclusa dal ranking.",
-      "sourceType": "partner_direct",
-      "partnerKey": "forini",
-      "partnerKeys": [
-        "forini"
-      ],
-      "partners": [
-        {
-          "partnerKey": "forini",
-          "partnerLabel": "FORINI"
-        }
-      ],
-      "commercialFamily": "GAS_VAR_DOMESTICO_SMART_0426",
-      "canonicalKey": "00148360548|gas|028620GNVML01XXGDOMXSMAXAGEX0426",
-      "sourceFile": "GAS_VAR_DOM_SMART_0426.pdf",
-      "sourceHash": "36efece5d4b7df3c521e950d354e6f4a3bef25f2deb173b1ddfbb7cf26c7599b"
-    },
-    {
-      "providerKey": "forini",
-      "providerLabel": "FORINI SPA",
-      "fornitore": "FORINI SPA",
-      "commodity": "gas",
-      "tipo": "variabile",
       "nome": "GAS_VAR_DOMESTICO_GOLD_0426",
       "codice": "028620GSVML01XXGDOMXGOLXFORX0426",
       "codiciAlternativi": [],
@@ -6332,124 +10243,6 @@
       "canonicalKey": "00148360548|gas|028620GSVML01XXGDOMXGOLXFORX0426",
       "sourceFile": "GAS_VAR_DOM_GOLD_0426.pdf",
       "sourceHash": "c43c99f510a1e21117d35ba1dc955947034070e317061b7557b3e8098a51c4af"
-    },
-    {
-      "providerKey": "forini",
-      "providerLabel": "FORINI SPA",
-      "fornitore": "FORINI SPA",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "ELE_VAR_DOMESTICO_LOW_0426",
-      "codice": "028620ENVFL01XXEDOMXLOWXAGEX0426",
-      "codiciAlternativi": [],
-      "pivaVenditore": "00148360548",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-10",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 168.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "CDISPD secondo regolazione; importo storico non è fisso"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread commerciale lordo perdite",
-          "value": 0.01639,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "OCF",
-          "value": 168.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "forini",
-      "partnerKeys": [
-        "forini"
-      ],
-      "partners": [
-        {
-          "partnerKey": "forini",
-          "partnerLabel": "FORINI"
-        }
-      ],
-      "commercialFamily": "ELE_VAR_DOMESTICO_LOW_0426",
-      "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXLOWXAGEX0426",
-      "sourceFile": "ELE_VAR_DOM_LOW_0426.pdf",
-      "sourceHash": "b5356c9e473187ea9435eb8188c26a1f6fdc791b522d44ced5295a3e8d0f1675"
-    },
-    {
-      "providerKey": "forini",
-      "providerLabel": "FORINI SPA",
-      "fornitore": "FORINI SPA",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "ELE_VAR_DOMESTICO_SMART_0426",
-      "codice": "028620ENVFL01XXEDOMXSMAXAGEX0426",
-      "codiciAlternativi": [],
-      "pivaVenditore": "00148360548",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-10",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 108.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "CDISPD secondo regolazione; importo storico non è fisso"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread commerciale lordo perdite",
-          "value": 0.01089,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "OCF",
-          "value": 108.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "forini",
-      "partnerKeys": [
-        "forini"
-      ],
-      "partners": [
-        {
-          "partnerKey": "forini",
-          "partnerLabel": "FORINI"
-        }
-      ],
-      "commercialFamily": "ELE_VAR_DOMESTICO_SMART_0426",
-      "canonicalKey": "00148360548|luce|028620ENVFL01XXEDOMXSMAXAGEX0426",
-      "sourceFile": "ELE_VAR_DOM_SMART_0426.pdf",
-      "sourceHash": "f318607d1b874dcc6088e9bba5ca241422d71393a926b8c8a6da8948fb06621e"
     },
     {
       "providerKey": "free-energia",
@@ -6899,242 +10692,6 @@
       "canonicalKey": "02924550920|luce|015840ENVOL01XXTOPCOND0000002940",
       "sourceFile": "1791296965042_CONDOMINIO TOP LUCE.pdf",
       "sourceHash": "0d8dec7b15651038d575e52a541b7d459c2c871fc8caa069e36960e99fdca8aa"
-    },
-    {
-      "providerKey": "free-energia",
-      "providerLabel": "Free Energia S.p.A.",
-      "fornitore": "Free Energia S.p.A.",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "CASA BASE GAS",
-      "codice": "015840GNVML01XXGASBASECASA010402",
-      "codiciAlternativi": [],
-      "pivaVenditore": "02924550920",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-02",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 132.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "QTt e PCS secondo CTE"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PSV Day Ahead Heren Mid",
-          "value": 0.152,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 132.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "free-energia",
-      "partnerKeys": [
-        "free-energia"
-      ],
-      "partners": [
-        {
-          "partnerKey": "free-energia",
-          "partnerLabel": "FREE_ENERGIA"
-        }
-      ],
-      "commercialFamily": "CASA BASE GAS",
-      "canonicalKey": "02924550920|gas|015840GNVML01XXGASBASECASA010402",
-      "sourceFile": "1791296916152_CASA BASE GAS.pdf",
-      "sourceHash": "6efbd7f3c7d406e1e39ef0292024d0313e0c2c072b1096458c33728e8baa914e"
-    },
-    {
-      "providerKey": "free-energia",
-      "providerLabel": "Free Energia S.p.A.",
-      "fornitore": "Free Energia S.p.A.",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "CASA TOP GAS",
-      "codice": "015840GNVML01XXGASTOPCASA0104002",
-      "codiciAlternativi": [],
-      "pivaVenditore": "02924550920",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-02",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 144.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "QTt e PCS secondo CTE"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PSV Day Ahead Heren Mid",
-          "value": 0.182,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 144.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "free-energia",
-      "partnerKeys": [
-        "free-energia"
-      ],
-      "partners": [
-        {
-          "partnerKey": "free-energia",
-          "partnerLabel": "FREE_ENERGIA"
-        }
-      ],
-      "commercialFamily": "CASA TOP GAS",
-      "canonicalKey": "02924550920|gas|015840GNVML01XXGASTOPCASA0104002",
-      "sourceFile": "1791296932087_CASA TOP GAS.pdf",
-      "sourceHash": "4f469c8f00beb34c318f5efa9f2af6525ca6b9e0f82f9043f0549f3701fc2346"
-    },
-    {
-      "providerKey": "free-energia",
-      "providerLabel": "Free Energia S.p.A.",
-      "fornitore": "Free Energia S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "CASA BASE LUCE",
-      "codice": "015840ENVOL01XXBASE0104000002940",
-      "codiciAlternativi": [],
-      "pivaVenditore": "02924550920",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-02",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 132.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "CDISPD e perdite secondo CTE"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PUN ORARIO",
-          "value": 0.034,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 132.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "free-energia",
-      "partnerKeys": [
-        "free-energia"
-      ],
-      "partners": [
-        {
-          "partnerKey": "free-energia",
-          "partnerLabel": "FREE_ENERGIA"
-        }
-      ],
-      "commercialFamily": "CASA BASE LUCE",
-      "canonicalKey": "02924550920|luce|015840ENVOL01XXBASE0104000002940",
-      "sourceFile": "1791296923248_CASA BASE LUCE.pdf",
-      "sourceHash": "d8ca8484f372f1bffa4b59d6c2c96977ab76b874712c722fcfd0446ffa8b9be7"
-    },
-    {
-      "providerKey": "free-energia",
-      "providerLabel": "Free Energia S.p.A.",
-      "fornitore": "Free Energia S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "CASA TOP LUCE",
-      "codice": "015840ENVOL01XXTOP01040000002940",
-      "codiciAlternativi": [],
-      "pivaVenditore": "02924550920",
-      "dataInizio": "2026-04-01",
-      "dataFine": "2027-01-02",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 144.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi",
-        "CDISPD e perdite secondo CTE"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread CTE — PUN ORARIO",
-          "value": 0.045,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Quota commerciale annua CTE",
-          "value": 144.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "free-energia",
-      "partnerKeys": [
-        "free-energia"
-      ],
-      "partners": [
-        {
-          "partnerKey": "free-energia",
-          "partnerLabel": "FREE_ENERGIA"
-        }
-      ],
-      "commercialFamily": "CASA TOP LUCE",
-      "canonicalKey": "02924550920|luce|015840ENVOL01XXTOP01040000002940",
-      "sourceFile": "1791296945791_CASA TOP LUCE.pdf",
-      "sourceHash": "20a53d695f0447b236b8c5a1e17ebbd18fe11933d964ce29c85b8fa8c7b15b9f"
     },
     {
       "providerKey": "magis",
@@ -7817,461 +11374,13 @@
       "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYYYFL1PUN2026",
       "sourceFile": "PUN Business Flex.pdf",
       "sourceHash": "30f43d829c1842b7faa44fb2ec0eb51787bad935d772cd71572546064c2b0fbb"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "PSV Domestici Plus",
-      "codice": "021889GNVML07XXYYYYPSVDOM1PL2026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 120.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.22,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.26,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 120.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PSV Domestici Plus",
-      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYPSVDOM1PL2026",
-      "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYPSVDOM1PL2026.pdf",
-      "sourceHash": "53054cec72446d75b66c23f1684cda9714142d984381a757c57f06d57133362f"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy SpA",
-      "fornitore": "OV Energy SpA",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "PSV Domestici S",
-      "codice": "021889GNVML07XXYYYYYPSVSDOM12026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 84.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.21,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.25,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 84.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PSV Domestici S",
-      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVSDOM12026",
-      "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVSDOM12026.pdf",
-      "sourceHash": "9e6dd39b319d7b89a33c173efa559f1aab0a980e0f339ee3d6fee1257a08e5b4"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "gas",
-      "tipo": "variabile",
-      "nome": "PSV Domestici T",
-      "codice": "021889GNVML07XXYYYYYPSVTDOM12026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 144.0,
-      "indiceRiferimento": "psv",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.21,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.25,
-          "unit": "EUR/Smc",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 144.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PSV Domestici T",
-      "canonicalKey": "12952081003|gas|021889GNVML07XXYYYYYPSVTDOM12026",
-      "sourceFile": "01_07_2026__31_12_2026__021889GNVML07XXYYYYYPSVTDOM12026.pdf",
-      "sourceHash": "90003dfe3b5aec0cd3bd518c0f7e14c193e8fdd81e6214332bc9e09747c652d9"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "PUN Domestici Plus",
-      "codice": "021889ENVFL07XXYYYYPUNDOM1PL2026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 132.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.04,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.045,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 132.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PUN Domestici Plus",
-      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYPUNDOM1PL2026",
-      "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYPUNDOM1PL2026.pdf",
-      "sourceHash": "68c917be9f03423ff3c87477c94965552174d1e1d7c4dc132a33a0bb80f445e3"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "PUN Domestici S",
-      "codice": "021889ENVFL07XXYYYYYDOM1SPUN2026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 96.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.02,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.025,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 96.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PUN Domestici S",
-      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1SPUN2026",
-      "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1SPUN2026.pdf",
-      "sourceHash": "1eace724ddf0af772b92ae25deb46b5700bbed4fe3d8a4e30246327325f979d4"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "PUN Domestici T",
-      "codice": "021889ENVFL07XXYYYYYDOM1TPUN2026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 156.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.03,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.035,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 156.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PUN Domestici T",
-      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYDOM1TPUN2026",
-      "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYDOM1TPUN2026.pdf",
-      "sourceHash": "e8aae8bd27b29c992e8a42e29af6195de2d8ce587063e0d2cda37edff3288bab"
-    },
-    {
-      "providerKey": "ovenergy",
-      "providerLabel": "OV Energy S.p.A.",
-      "fornitore": "OV Energy S.p.A.",
-      "commodity": "luce",
-      "tipo": "variabile",
-      "nome": "PUN Domestici R",
-      "codice": "021889ENVFL07XXYYYYYPUNDOM1R2026",
-      "codiciAlternativi": [],
-      "pivaVenditore": "12952081003",
-      "dataInizio": "2026-07-01",
-      "dataFine": "2026-12-31",
-      "customerType": "domestico",
-      "eligible": false,
-      "economicCompleteness": "partial",
-      "prezzo": null,
-      "prezzoParziale": null,
-      "quotaFissaAnnua": 144.0,
-      "indiceRiferimento": "pun",
-      "maggiorazioneVariabileNota": null,
-      "componentiNonValorizzate": [
-        "Costo complessivo e altre condizioni non certificate",
-        "Condizioni, perdite, sconti e rinnovi non aggregati; le componenti note possono essere alternative o riferite a periodi diversi"
-      ],
-      "componentiVariabiliNote": [
-        {
-          "name": "Spread primi 12 mesi",
-          "value": 0.03,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        },
-        {
-          "name": "Spread riportato dal 13° mese (condizioni CTE)",
-          "value": 0.035,
-          "unit": "EUR/kWh",
-          "rankingTreatment": "detail_only"
-        }
-      ],
-      "componentiFisseNote": [
-        {
-          "name": "Onere di programmazione, primi 12 mesi",
-          "value": 144.0,
-          "unit": "EUR/anno",
-          "rankingTreatment": "annual_fixed_fee"
-        }
-      ],
-      "projectionRule": "componenti note separate; totale parziale non aggregato",
-      "exclusionReason": "Componenti commerciali documentate; prezzo complessivo non certificato.",
-      "sourceType": "partner_direct",
-      "partnerKey": "ovenergy",
-      "partnerKeys": [
-        "ovenergy"
-      ],
-      "partners": [
-        {
-          "partnerKey": "ovenergy",
-          "partnerLabel": "OVenergy"
-        }
-      ],
-      "commercialFamily": "PUN Domestici R",
-      "canonicalKey": "12952081003|luce|021889ENVFL07XXYYYYYPUNDOM1R2026",
-      "sourceFile": "01_07_2026__31_12_2026__021889ENVFL07XXYYYYYPUNDOM1R2026.pdf",
-      "sourceHash": "4ae8b4ba7021bbe96fcb5a14400308079b8117459b57361f49bc46b8a068fe74"
     }
   ],
   "statistiche": {
-    "fileAttiviLetti": 113,
-    "offertePrivateAttive": 18,
+    "fileAttiviLetti": 117,
+    "offertePrivateAttive": 41,
     "offerteBusinessAttive": 25,
-    "offerteParzialiAttive": 52,
-    "offerteScaduteEscluse": 18
+    "offerteParzialiAttive": 35,
+    "offerteScaduteEscluse": 16
   }
 }
