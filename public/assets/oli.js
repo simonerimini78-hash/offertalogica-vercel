@@ -1,4 +1,4 @@
-// OLI 2.0 · 0.10.171 — local controller; Marin default with Safari gesture recovery.
+// OLI 2.0 · 0.10.174 — local controller; Marin default with Safari gesture recovery.
 const ENABLED = true; // Global rollback: false restores the original home guide and removes OLI elsewhere.
 const CATALOG = '/offerte-luce-gas-aggiornate.html';
 const HOME = '/index.html?landing=0&from=landing';
@@ -10,6 +10,7 @@ const REPLY_SESSION = 'ol_oli_reply_v4';
 const MIC_SESSION = 'ol_oli_mic_v3';
 const GREETING_SESSION = 'ol_oli_greeting_v4';
 const GREETING_DELAY = 0;
+const LANDING_IDLE_DELAY = 30000;
 const TTL = 30 * 60 * 1000;
 const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const key = value => String(value ?? '').trim().toLowerCase() === 'tate' ? 'eni' : String(value ?? '').trim().toLowerCase();
@@ -419,7 +420,9 @@ function boot() {
   }
   const homePanel=document.getElementById('guided-assistant-panel');
   const onHome=!!homePanel;
-  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.171';document.head.append(style);
+  const onLanding=()=>onHome&&document.documentElement.classList.contains('social-entry-requested');
+  const landingEntry=onLanding();
+  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/oli.css?v=0.10.174';document.head.append(style);
   let panel=homePanel, launcher, close, opened=false;
   if(!onHome){
     launcher=button('Chiedi a Oli',e=>setGeneric(!opened,e.isTrusted!==false));launcher.className='oli-launcher';launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','oli-panel');
@@ -453,6 +456,7 @@ function boot() {
   let micTimer=null, micWatchTimer=null, speechTimer=null, busy=false, blocked=false, navigating=false, awaitingAverage=false, micFailures=0;
   let invitation=null, firstGreetingSeen=!!storage.get(GREETING_SESSION), settingsOpen=false, greetingTimer=null;
   let desiredOpen=Number(storage.get(OPEN_SESSION)||0)>Date.now()-TTL, suspended=false, speechEpoch=0, currentUtterance=null;
+  if(landingEntry){desiredOpen=false;storage.remove(OPEN_SESSION);storage.remove(MIC_SESSION);}
   let dockMode=desiredOpen, heardSpeech=false, dockTextOpen=false;
   if(!desiredOpen){micEnabled=false;micUntil=0;}
   if(!micEnabled)storage.remove(MIC_SESSION);
@@ -753,18 +757,51 @@ function boot() {
     if(invitation&&!invitation.hidden){invitation.hidden=true;if(!isOpen())stopVoice();}
   }
   function openInvitation(withMic){
-    hideInvitation();rememberOpen(true);restoreVisual();setCompact(false);
+    hideInvitation();if(speechEnabled)resumeVoiceContext(true);rememberOpen(true);restoreVisual();setCompact(false);
     show({text:welcome()},false);
     if(withMic&&micSupported){if(!micEnabled)toggleMic();else scheduleMic(0);}
     else speak(welcome());
   }
+  function cancelGreeting(){
+    if(greetingTimer!==null){clearTimeout(greetingTimer);greetingTimer=null;}
+  }
   function scheduleGreeting(delay=GREETING_DELAY){
-    if(firstGreetingSeen||desiredOpen||greetingTimer!==null)return;
-    greetingTimer=setTimeout(()=>{greetingTimer=null;maybeGreet();},delay);
+    if(firstGreetingSeen||desiredOpen||greetingTimer!==null||document.hidden)return;
+    if(landingEntry&&!onLanding())return;
+    greetingTimer=setTimeout(()=>{greetingTimer=null;maybeGreet();},onLanding()?LANDING_IDLE_DELAY:delay);
+  }
+  function resetLandingIdle(){
+    if(!onLanding()||firstGreetingSeen||desiredOpen)return;
+    cancelGreeting();scheduleGreeting();
+  }
+  if(landingEntry){
+    for(const event of ['pointerdown','keydown','input','change','scroll','wheel','touchmove']){
+      document.addEventListener(event,resetLandingIdle,{capture:true,passive:true});
+    }
   }
   function maybeGreet(){
-    if(firstGreetingSeen||desiredOpen||isOpen()||legacy)return;
-    if(document.hidden||blocked){scheduleGreeting(1500);return;}
+    if(firstGreetingSeen||desiredOpen||isOpen()||legacy||document.hidden)return;
+    if(landingEntry&&!onLanding())return;
+    if(blocked){scheduleGreeting(1500);return;}
+    if(onLanding()){
+      const anchor=document.querySelector('#social-mobile-entry .social-entry-actions');
+      if(!anchor||!visible(anchor)){scheduleGreeting();return;}
+      if(isEditing(document.activeElement)){scheduleGreeting();return;}
+      firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');
+      invitation=make('aside',null,'oli-invitation oli-landing-invitation');
+      invitation.setAttribute('aria-label','Ti serve una mano?');
+      const heading=make('strong','Ti serve una mano?','oli-landing-invitation-title');
+      const dismiss=button('×',hideInvitation);dismiss.setAttribute('aria-label','Chiudi invito di Oli');dismiss.className='oli-invitation-close';
+      const line=make('div',null,'oli-landing-invitation-line');
+      const mascot=make('img');mascot.src='/assets/oli-mascotte.webp';mascot.alt='';mascot.width=40;mascot.height=40;
+      const copy=make('p');copy.append(make('strong','Oli'),document.createTextNode(' ti guida nella ricerca dell’offerta più conveniente.'));
+      const choices=make('div',null,'oli-invitation-actions');
+      choices.append(button('Aiutami',()=>{if(onLanding()&&!blocked)openInvitation(false);}));
+      line.append(mascot,copy,choices);invitation.append(dismiss,heading,line);
+      invitation.style.order=getComputedStyle(anchor).order;
+      anchor.insertAdjacentElement('afterend',invitation);
+      return;
+    }
     firstGreetingSeen=true;storage.set(GREETING_SESSION,'1');
     invitation=make('aside',null,'oli-invitation');invitation.setAttribute('aria-label','Saluto di Oli');
     const greeting=make('p',welcome()),dismiss=button('×',()=>hideInvitation());dismiss.setAttribute('aria-label','Chiudi saluto di Oli');dismiss.className='oli-invitation-close';
@@ -1075,6 +1112,7 @@ function boot() {
     if(visible(promo)&&typeof nascondiPromptMediaLanding==='function')nascondiPromptMediaLanding(true);
   }
   function hideForModal(){
+    if(landingEntry&&!onLanding()){cancelGreeting();hideInvitation();}
     closeOptionalPrompts();
     const lead=document.getElementById('lead-modal-backdrop');
     const speakingContact=contactNarration&&visible(lead);if(contactNarration&&!speakingContact&&!navigating)contactNarration=false;
@@ -1111,7 +1149,7 @@ function boot() {
   document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!scrim.hidden){const focusable=[...panel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],summary')].filter(visible);if(focusable.length&&(!panel.contains(document.activeElement)||(e.shiftKey&&document.activeElement===focusable[0])||(!e.shiftKey&&document.activeElement===focusable.at(-1)))){e.preventDefault();(e.shiftKey?focusable.at(-1):focusable[0]).focus({preventScroll:true});}return;}if(e.key==='Escape'&&!onHome&&opened){e.preventDefault();setGeneric(false,true);}else if(e.key==='Escape'&&onHome&&panel.contains(e.target))onPanelToggle(false);});
   const resize=()=>{if(window.visualViewport){const v=window.visualViewport;panel.style.setProperty('--oli-vh',v.height+'px');panel.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');dock.style.setProperty('--oli-keyboard',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');}};
   window.visualViewport?.addEventListener('resize',resize);window.visualViewport?.addEventListener('scroll',resize);resize();
-  window.addEventListener('pagehide',()=>{navigating=true;stopVoice();stopMic();});
+  window.addEventListener('pagehide',()=>{navigating=true;cancelGreeting();stopVoice();stopMic();});
   window.addEventListener('pageshow',e=>{
     navigating=false;
     if(e.persisted){
@@ -1124,7 +1162,7 @@ function boot() {
     }
     schedule();scheduleMic();scheduleGreeting(1000);
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){hideInvitation();stopVoice();stopMic();}else{schedule();scheduleMic();scheduleGreeting(1000);}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGreeting();hideInvitation();stopVoice();stopMic();}else{schedule();scheduleMic();scheduleGreeting(1000);}});
   window.OLI2=Object.freeze({
     shouldSuppressPopup:()=>!legacy&&((desiredOpen&&(speechEnabled||micEnabled))||isOpen()||document.body.classList.contains('mobile-pdf-status-visible')||!!document.activeElement?.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable="true"]')),
     popupShown:()=>{

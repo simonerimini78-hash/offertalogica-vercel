@@ -127,3 +127,18 @@ html.social-entry-requested body.oli-expanded > #guided-assistant-toggle,html.so
 @media(max-width:560px){.oli-dock{left:max(10px,env(safe-area-inset-left));width:auto}}
 body.oli-dock-active #guided-assistant-panel.is-open,body.oli-dock-active .oli-panel {display:none!important}
 html.social-entry-requested body.oli-dock-active > #guided-assistant-panel.is-open {display:none!important}
+
+/* Landing: assistance stays in the normal flow, below the comparison CTAs. */
+.social-entry-card > .oli-landing-invitation {
+  position:relative;inset:auto;z-index:auto;width:100%;box-sizing:border-box;
+  padding:12px 14px;background:#fff;border:1px solid #bdd8c9;border-radius:16px;
+  box-shadow:0 3px 12px rgba(18,48,68,.06);text-align:left;font-family:inherit;
+}
+.oli-landing-invitation-title {display:block;padding-right:24px;color:#14532d;font-size:15px;margin-bottom:6px}
+.oli-landing-invitation-line {display:flex;align-items:center;gap:8px}
+.oli-landing-invitation-line img {flex:none;object-fit:contain}
+.oli-landing-invitation-line p {flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35}
+.oli-landing-invitation .oli-invitation-actions {flex:none}
+.oli-landing-invitation .oli-invitation-actions button {padding:8px 14px;min-height:44px}
+.oli-landing-invitation button:focus-visible {outline:2px solid #2563eb;outline-offset:2px}
+@media(max-width:360px){.oli-landing-invitation-line{flex-wrap:wrap}.oli-landing-invitation .oli-invitation-actions{width:100%}.oli-landing-invitation .oli-invitation-actions button{width:100%}}
