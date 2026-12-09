@@ -4658,14 +4658,14 @@
         <p class="social-entry-disclaimer">La cifra mostrata è un esempio calcolato su un profilo medio. Il confronto reale usa i tuoi consumi e la tua tariffa attuale.</p>
         <div class="social-entry-actions" aria-label="Scegli come procedere">
             <button type="button" class="social-entry-route social-entry-route-self" id="landing-self-service" disabled>
-                <strong class="social-entry-route-title">Confronta in autonomia</strong>
-                <span class="social-entry-route-copy"><span>Parti con una stima oppure usa una foto della bolletta.</span><b class="social-entry-route-copy-emphasis">Nessun telefono, email o registrazione.</b></span>
+                <strong class="social-entry-route-title">Confronta senza impegno</strong>
+                <span class="social-entry-route-copy"><b class="social-entry-route-copy-emphasis">Nessun telefono, email o registrazione.</b></span>
                 <span class="social-entry-route-cta">VAI ALLE OFFERTE <b aria-hidden="true">→</b></span>
             </button>
             <button type="button" class="social-entry-route social-entry-route-switcho" id="landing-assisted" disabled>
                 <span class="social-entry-route-kicker">CONTINUA CON</span>
                 <img class="social-entry-switcho-logo" src="/assets/logo-switcho.png" alt="Switcho">
-                <span class="social-entry-route-copy"><span>Crea il tuo profilo direttamente su Switcho.</span><span>Alla burocrazia ci pensano loro.</span></span>
+                <span class="social-entry-route-copy">Crea il tuo profilo e alla burocrazia ci pensano loro.</span>
                 <span class="social-entry-route-cta">CONTINUA <b aria-hidden="true">→</b></span>
             </button>
         </div>
@@ -7039,6 +7039,90 @@
   .social-entry-actions{gap:8px!important}
   .social-entry-route{padding-inline:7px!important}
   .social-entry-route-kicker{letter-spacing:0!important}
+}
+
+
+/* OL 0.10.172 — landing: gerarchia e contrasto delle due schede, solo grafica. */
+.social-entry-actions .social-entry-route{
+  border:1px solid rgba(255,255,255,.70);
+  grid-template-rows:30px 62px minmax(68px,1fr) 54px;
+  -webkit-backdrop-filter:blur(20px) saturate(136%);
+  backdrop-filter:blur(20px) saturate(136%);
+}
+.social-entry-actions .social-entry-route-self{
+  background:linear-gradient(145deg,rgba(255,255,255,.13),transparent 36%),
+    linear-gradient(180deg,#075735 0%,#08713b calc(100% - 88px),#83c437 calc(100% - 65px),#aedb42 100%);
+  box-shadow:0 12px 25px rgba(5,93,56,.23),inset 0 1px 0 rgba(255,255,255,.53),inset 0 -1px 0 rgba(7,83,48,.20);
+}
+.social-entry-actions .social-entry-route-switcho{
+  background:linear-gradient(145deg,rgba(255,255,255,.11),transparent 36%),
+    linear-gradient(180deg,#07545e 0%,#087178 calc(100% - 88px),#53b7ae calc(100% - 65px),#75c9c2 100%);
+  box-shadow:0 10px 22px rgba(7,84,94,.17),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(7,84,94,.18);
+}
+.social-entry-actions .social-entry-route:not(:disabled){opacity:1}
+.social-entry-actions .social-entry-route-title,
+.social-entry-actions .social-entry-route-kicker,
+.social-entry-actions .social-entry-route .social-entry-route-copy,
+.social-entry-actions .social-entry-route-copy-emphasis{color:#fff!important}
+.social-entry-actions .social-entry-route .social-entry-route-copy{
+  font-weight:800;
+  justify-content:center;
+  align-self:center;
+  text-shadow:0 1px 2px rgba(0,0,0,.24);
+}
+.social-entry-actions .social-entry-route-copy-emphasis{margin-top:0!important}
+.social-entry-actions .social-entry-switcho-logo{
+  box-sizing:border-box;
+  width:min(94%,180px)!important;
+  padding:3px 8px;
+  background:#fff;
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:11px;
+  box-shadow:0 2px 6px rgba(0,44,49,.20),inset 0 1px 0 #fff;
+}
+.social-entry-actions .social-entry-route .social-entry-route-cta{
+  border-radius:15px;
+  border:1px solid rgba(255,255,255,.87);
+  box-shadow:0 4px 0 rgba(0,0,0,.23),0 6px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.34);
+  color:#fff!important;
+  min-height:54px;
+  text-shadow:0 1px 1px rgba(0,0,0,.24);
+}
+.social-entry-actions .social-entry-route-self .social-entry-route-cta{
+  background:linear-gradient(165deg,#116c40,#064a2e);
+}
+.social-entry-actions .social-entry-route-switcho .social-entry-route-cta{
+  background:linear-gradient(165deg,#087178,#064d55);
+}
+.social-entry-actions .social-entry-route-cta b{flex-shrink:0}
+.social-entry-actions .social-entry-route:active:not(:disabled) .social-entry-route-cta{
+  transform:translateY(2px);
+  box-shadow:0 1px 0 rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.20);
+}
+@keyframes olLandingCtaHeartbeat172{
+  0%,100%{transform:scale(1)}
+  15%,45%{transform:scale(1.025)}
+  30%,60%{transform:scale(1)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .social-entry-actions .social-entry-route-self:not(:disabled) .social-entry-route-cta{
+    animation:olLandingCtaHeartbeat172 1.35s ease-in-out .7s 1;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .social-entry-actions .social-entry-route-cta{animation:none!important;transition:none!important}
+}
+@media (max-width:700px){
+  .social-entry-actions .social-entry-route{
+    grid-template-rows:minmax(18px,auto) 44px minmax(min-content,1fr) minmax(60px,auto)!important;
+    padding-bottom:14px!important;
+  }
+  .social-entry-actions .social-entry-route .social-entry-route-copy{
+    align-self:center!important;justify-content:center!important;
+    padding:3px 1px!important;
+  }
+  .social-entry-actions .social-entry-switcho-logo{height:44px!important}
+  .social-entry-actions .social-entry-route .social-entry-route-cta{min-height:60px!important}
 }
 
 /* V128 — Card offerte consumer mobile: CTA leggibili e info Switcho compatta.
