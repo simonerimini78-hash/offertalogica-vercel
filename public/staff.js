@@ -4153,6 +4153,40 @@
     return "warn";
   }
 
+  function renderPdfServerDiagnostics() {
+    const target = byId("pdfServerDiagnostics");
+    if (!target) return;
+    clear(target);
+    const model = cache.pdfServerDiagnostics;
+    if (!model) { target.append(node("p",{text:"Diagnostica server non ancora disponibile."})); return; }
+    const labels = {success:"Dati essenziali presenti",success_missing_data:"Dati mancanti",unreadable:"Non riconosciuta",failed:"Fallita"};
+    for (const scope of ["public","staff"]) {
+      const c = model.counts?.[scope] || {};
+      target.append(node("p",{text:`${scope === "public" ? "Sito pubblico" : "Verifica staff"}: ${c.total || 0} letture · ${c.success || 0} complete · ${c.success_missing_data || 0} incomplete · ${c.unreadable || 0} non riconosciute · ${c.failed || 0} fallite · ${c.coverageWarnings || 0} periodi anomali.`}));
+    }
+    if (!model.total) { target.append(node("p",{text:"Nessun esito server registrato nel mese selezionato. I dati precedenti alla patch non sono ricostruibili."})); return; }
+    const table = node("table",{className:"data-table analytics-compact-table"});
+    const thead = node("thead",{},[node("tr",{},["Data / origine","Esito","Dati tecnici letti","Periodo del consumo","Sessione"].map(label=>node("th",{text:label})))]);
+    const body = node("tbody");
+    const fields = {consumo_luce_kwh:"Luce annuo (kWh)",consumo_periodo_luce_kwh:"Luce periodo (kWh)",consumo_gas_smc:"Gas annuo (Smc)",consumo_periodo_gas_smc:"Gas periodo (Smc)",prezzo_luce_eur_kwh:"Luce (€/kWh)",prezzo_gas_eur_smc:"Gas (€/Smc)",quota_fissa_vendita_luce_eur_anno:"Fisso luce (€/anno)",quota_fissa_vendita_gas_eur_anno:"Fisso gas (€/anno)",total_amount_eur:"Totale (€)"};
+    const coverageLabels = {shorter_than_year:"Periodo inferiore a un anno",longer_than_year:"Periodo superiore a un anno",approximately_year:"Circa un anno",unknown:"Periodo non verificabile"};
+    for (const item of model.attempts || []) {
+      const reader = item.reader || {};
+      const values = Object.entries(fields).filter(([key])=>reader.numbers?.[key] != null).map(([key,label])=>`${label}: ${reader.numbers[key]}`);
+      const missing = (reader.missingFinal || []).flatMap(group=>group.fields.map(field=>`${group.commodity}: ${({annual_consumption:"consumo annuo",unit_price:"prezzo unitario",fixed_fee:"quota fissa"})[field] || field}`));
+      const coverage = (reader.annualCoverage || []).map(c=>`${c.field === "consumo_luce_kwh" ? "Luce" : "Gas"}: ${coverageLabels[c.status] || "Non verificabile"}${c.from ? " · "+c.from+" → "+c.to+" ("+c.days+" giorni)" : ""}`);
+      body.append(node("tr",{},[
+        node("td",{},[node("strong",{text:formatDate(item.createdAt)}),node("small",{text:item.scope === "staff" ? "Verifica staff" : "Sito pubblico"})]),
+        node("td",{},[node("strong",{text:labels[item.status] || item.status}),node("small",{text:[item.code,item.stage,reader.commodity,reader.documentKind,reader.parserVersion,reader.elapsedMs != null ? Math.round(reader.elapsedMs/1000)+" s" : ""].filter(Boolean).join(" · ")})]),
+        node("td",{},[node("span",{text:values.join(" · ") || "—"}),node("small",{text:missing.length ? "Mancanti: "+missing.join(", ") : ""})]),
+        node("td",{text:coverage.join(" · ") || "—"}),
+        node("td",{},item.sessionId ? [journeySessionButton(item.sessionId)] : [node("span",{text:"—"})])
+      ]));
+    }
+    table.append(thead,body); target.append(node("div",{className:"table-wrap"},[table]));
+    if(model.total>model.attempts.length)target.append(node("small",{text:"Mostrate le ultime "+model.attempts.length+" letture su "+model.total+"; i conteggi includono tutto il mese."}));
+  }
+
   function renderPdfJourneyAnalytics() {
     const allRows = Array.isArray(cache.journeys) ? cache.journeys : [];
     const rows = cache.pdfPage?.rows || [];
@@ -4443,6 +4477,7 @@
     renderJourneyAnalytics();
     if (byId("analyticsDiagnostics")?.open && cache.diagnosticsLoaded) {
       renderLandingTraffic();
+      renderPdfServerDiagnostics();
       if (byId("analyticsPdfDetails")?.open && cache.pdfPage) renderPdfJourneyAnalytics();
       renderPhotoJourneyAnalytics();
       renderSwitchoAnalytics();
@@ -4866,7 +4901,7 @@
       cache.journeyPage=payload.page;cache.journeys=payload.page.rows;analyticsPages.journeys=payload.page.page;
       if(changed){cache.diagnosticsLoaded=false;cache.pdfPage=null;}
       if(payload.diagnostics){
-        cache.diagnosticsLoaded=true;cache.switcho=payload.diagnostics.switcho;cache.offerRoutes=payload.diagnostics.offerRoutes;cache.photoJourneySummary=payload.diagnostics.photoJourneySummary;
+        cache.diagnosticsLoaded=true;cache.switcho=payload.diagnostics.switcho;cache.offerRoutes=payload.diagnostics.offerRoutes;cache.photoJourneySummary=payload.diagnostics.photoJourneySummary;cache.pdfServerDiagnostics=payload.diagnostics.pdfServerDiagnostics;
         cache.journeySummary.topProviders=payload.diagnostics.topProviders;cache.journeySummary.topOffers=payload.diagnostics.topOffers;
       }
       if(payload.pdfPage){cache.pdfPage=payload.pdfPage;analyticsPages.pdf=payload.pdfPage.page;}
@@ -4892,7 +4927,7 @@
     ++analyticsArchiveSequence;analyticsArchiveInFlight=false;
     cache.analytics=[];cache.archiveLoaded=false;cache.diagnosticsLoaded=false;cache.pdfPage=null;cache.funnelSnapshot="";
     cache.journeyPage=null;cache.journeys=[];cache.journeySummary={};cache.analyticsSummary={};cache.funnelTimings={};
-    cache.landingPath=null;cache.switcho={rows:[],summary:{}};cache.offerRoutes={summary:{}};cache.photoJourneySummary={};
+    cache.landingPath=null;cache.switcho={rows:[],summary:{}};cache.offerRoutes={summary:{}};cache.photoJourneySummary={};cache.pdfServerDiagnostics=null;
     clear(byId("analyticsTimingRows"));clear(byId("journeyRouteMetricsRows"));clear(byId("analyticsTrafficSources"));clear(byId("journeyEventInventoryRows"));text(byId("analyticsOliSummary"),"Caricamento dati OLI…");
     text(byId("analyticsFunnel"),"Caricamento del mese selezionato…");clear(byId("journeyRows"));clear(byId("journeyPagination"));
     Object.keys(analyticsPages).forEach(key=>{analyticsPages[key]=1;});

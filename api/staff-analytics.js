@@ -1680,7 +1680,7 @@ function analyticsFromCampaignBaseline(result) {
   const baselineMs = new Date(CAMPAIGN_BASELINE_ISO).getTime();
   const events = result.events.filter((event) => {
     const createdMs = new Date(event.createdAt || 0).getTime();
-    return Number.isFinite(createdMs) && createdMs >= baselineMs;
+    return event.eventType !== PDF_SERVER_DIAGNOSTIC_EVENT && Number.isFinite(createdMs) && createdMs >= baselineMs;
   });
   return {
     ...result,
@@ -2590,7 +2590,31 @@ function funnelTimingSummary(rows = []) {
   }));
 }
 
+const PDF_SERVER_DIAGNOSTIC_EVENT = "bill_pdf_server_diagnostic";
+
+export function summarizePdfServerDiagnostics(rows = []) {
+  const counts = {public: {total:0,success:0,success_missing_data:0,unreadable:0,failed:0,coverageWarnings:0}, staff: {total:0,success:0,success_missing_data:0,unreadable:0,failed:0,coverageWarnings:0}};
+  const attempts = [];
+  const observed = new Set();
+  for (const row of [...rows].reverse()) {
+    if (row.event_type !== PDF_SERVER_DIAGNOSTIC_EVENT) continue;
+    const p = rawAnalyticsPayload(row);
+    if (p.pdfDiagnosticVersion !== "pdf-server-v1" || !p.pdfAttemptId || observed.has(p.pdfAttemptId)) continue;
+    const scope = p.source === "staff_pdf_reader" && p.staffMode === true ? "staff" : p.source === "public_pdf_reader" && p.staffMode === false ? "public" : "";
+    const c = counts[scope];
+    if (!c || !["success","success_missing_data","unreadable","failed"].includes(p.analysisStatus)) continue;
+    observed.add(p.pdfAttemptId);
+    c.total++; c[p.analysisStatus]++;
+    const reader = p.pdfReader || {};
+    if ((Array.isArray(reader.annualCoverage) ? reader.annualCoverage : []).some(item => ["shorter_than_year","longer_than_year"].includes(item.status))) c.coverageWarnings++;
+    if (attempts.length < 100) attempts.push({createdAt:row.created_at,scope,sessionId:scope === "public" ? p.sessionId : null,status:p.analysisStatus,code:p.diagnosticCode,stage:p.analysisStage,reader});
+  }
+  return {counts, attempts, total:counts.public.total+counts.staff.total};
+}
+
 export function buildFunnelSnapshot(monthlyRows, period, landingRange) {
+  const pdfServerDiagnostics = summarizePdfServerDiagnostics(monthlyRows);
+  monthlyRows = monthlyRows.filter(row => row.event_type !== PDF_SERVER_DIAGNOSTIC_EVENT);
   const journeys = analyticsJourneyRows(monthlyRows);
   const exactSummary = analyticsJourneySummary(journeys, monthlyRows);
   const offerSelectionSummary = offerSelectionSummaryFromRows(monthlyRows);
@@ -2608,7 +2632,7 @@ export function buildFunnelSnapshot(monthlyRows, period, landingRange) {
   const landingRows = monthlyRows.filter(row => new Date(row?.created_at || 0).getTime() >= new Date(landingFrom).getTime());
   const landingPath = {ok:true, configured:customerDbConfiguredForLandingAnalytics(), range:landingRange, from:landingFrom, to:period.to, ...classifyLandingPathRows(landingRows)};
   const timings = { all:funnelTimingSummary(journeys), bySource:Object.fromEntries(exactSummary.trafficSources.map(({key})=>[key,funnelTimingSummary(journeys.filter(row=>row.source===key))])) };
-  return { period, journeys, summary, journeySummary, timings, landingPath, switcho:switchoAnalyticsFromRawRows(monthlyRows), offerRoutes, photoJourneySummary:photoJourneySummaryFromRows(monthlyRows) };
+  return { period, journeys, summary, journeySummary, timings, landingPath, switcho:switchoAnalyticsFromRawRows(monthlyRows), offerRoutes, photoJourneySummary:photoJourneySummaryFromRows(monthlyRows), pdfServerDiagnostics };
 }
 
 export function funnelPage(snapshot, { part = "journeys", page = 1, source = "", measurement = "all", behavior = "all", eventType = "", search = "" } = {}) {
@@ -2975,7 +2999,7 @@ export default async function handler(req, res) {
   if (mode === "overview") {
     try {
       const readStarted = performance.now();
-      const rows = await loadJourneySummaryRows(CAMPAIGN_BASELINE_ISO);
+      const rows = (await loadJourneySummaryRows(CAMPAIGN_BASELINE_ISO)).filter(row => row.event_type !== PDF_SERVER_DIAGNOSTIC_EVENT);
       const readMs = performance.now() - readStarted;
       const aggregateStarted = performance.now();
       const journeys = analyticsJourneyRows(rows);
@@ -3020,7 +3044,7 @@ export default async function handler(req, res) {
       return json(res,200,{ok:true,configured:true,status:"ready",snapshot:entry.id,checkedAt:new Date().toISOString(),period:snapshot.period,aggregationMode:"monthly_paged",authorizedBy,
         ...(includeSummary?{journeySummary:compactJourneySummary,timings:snapshot.timings,landingPath:snapshot.landingPath,journeyWindow:{loadedEvents:snapshot.summary.events,recentOnly:false}}:{}),
         page, ...(includePdf?{pdfPage:funnelPage(snapshot,{part:"pdf",page:url.searchParams.get("pdfPage")})}:{}),
-        ...(includeDiagnostics?{diagnostics:{switcho:snapshot.switcho,offerRoutes:snapshot.offerRoutes,photoJourneySummary:snapshot.photoJourneySummary,topProviders,topOffers}}:{})});
+        ...(includeDiagnostics?{diagnostics:{switcho:snapshot.switcho,offerRoutes:snapshot.offerRoutes,photoJourneySummary:snapshot.photoJourneySummary,pdfServerDiagnostics:snapshot.pdfServerDiagnostics,topProviders,topOffers}}:{})});
     } catch(error) { console.error("staff-funnel",error);return json(res,503,{ok:false,error:String(error?.message||error||"funnel_error"),authorizedBy}); }
   }
 
