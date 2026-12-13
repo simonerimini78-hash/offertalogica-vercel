@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="OffertaLogica Premium">
-  <meta name="offertalogica-app-version" content="APP v0.36.47">
+  <meta name="offertalogica-app-version" content="APP v0.36.48">
   <title>OffertaLogica Premium</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/logo-offertalogica-icon.png?v=19">
@@ -551,6 +551,78 @@
     .bill-photo-quick-action{margin:14px 0}
     .bill-photo-quick-action .home-premium-link{width:100%;justify-content:center;white-space:normal;text-align:center;font-size:12px;min-height:44px}
     .bill-photo-quick-action p{margin:5px 2px 0;font-size:12px;color:var(--muted);line-height:1.4}
+
+    /* Mobile UX v0.36.48: azioni leggibili, stessa superficie Liquid Glass. */
+    /* Keep decorative fixed glass reflections within the viewport. */
+    body:before{inset:0;transform:none}
+    body:after{left:0;right:0}
+    html,body{overflow-x:clip}
+    .home-action-grid{grid-template-columns:1fr;gap:9px;grid-auto-rows:1fr}
+    .home-action{display:grid;grid-template-columns:42px minmax(0,1fr) 28px;align-items:center;gap:12px;min-height:64px;padding:9px 13px;border-radius:20px;text-align:left}
+    .home-action .action-icon{width:42px;height:42px;margin:0}
+    .home-action .action-icon .icon{width:23px;height:23px}
+    .home-action strong{font-size:18px;line-height:1.25;margin:0;min-width:0;overflow-wrap:anywhere}
+    .home-action-arrow{width:28px;height:28px;min-height:0;padding:0;margin:0;display:grid;place-items:center;border-radius:50%}
+    .home-premium-strip{grid-template-columns:34px minmax(0,1fr);gap:8px 10px;padding:10px 12px;margin-bottom:12px;border-radius:20px}
+    .home-premium-icon{width:34px;height:34px;border-radius:12px}
+    .home-premium-icon .icon{width:20px;height:20px}
+    .home-premium-heading{gap:6px}
+    .home-premium-label{font-size:12px;letter-spacing:0}
+    .home-premium-title{font-size:16px;line-height:1.25}
+    .home-premium-copy p{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+    .home-premium-strip>.home-premium-link{grid-column:1/-1;justify-content:center;margin:0;min-height:48px;font-size:16px;white-space:normal;text-align:center}
+    .home-premium-strip .pill{font-size:11px;white-space:normal}
+    .home-welcome{margin:6px 0 12px}
+    .home-welcome h1{white-space:normal;font-size:clamp(21px,6vw,29px);line-height:1.15}
+    #view-profile .section-head,#view-bill .section-head{padding:4px 2px 10px}
+    #view-profile .section-head h1,#view-bill .section-head h1{margin:0;font-size:27px}
+    #view-profile .profile-card{padding:14px}
+    #view-profile .profile-card-head{gap:10px;flex-wrap:wrap}
+    #view-profile .profile-card-copy{flex:1;min-width:96px}
+    #view-profile .profile-card-copy strong{font-size:21px;overflow-wrap:anywhere}
+    #view-profile .profile-card-copy small{font-size:12px;line-height:1.3}
+    #view-profile .profile-card-head .profile-avatar{width:48px;height:48px;flex:0 0 48px}
+    #view-profile .profile-card-head .pill{font-size:11px}
+    .profile-quick-actions{gap:7px;margin:12px 0 8px}
+    .premium-ux-link,.bill-photo-quick-action .home-premium-link{font-size:16px;min-height:48px;line-height:1.25;padding:10px 12px;gap:10px}
+    .profile-settings summary{min-height:48px;padding:12px 2px;cursor:pointer;font-size:15px;font-weight:750;line-height:1.5}
+    .profile-settings #profileAccountDescription{font-size:14px;line-height:1.45}
+    .profile-avatar-controls button{min-height:48px;font-size:14px}
+    #view-bill .cloud-bill-card,#view-profile .utility-card{padding:14px;min-width:0}
+    #view-bill .section-title{gap:8px;margin:0 2px 8px;flex-wrap:wrap}
+    #view-bill .section-title h2{font-size:19px}
+    #premiumCloudBillsQuota{font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+    .cloud-bill-copy p,.bill-photo-quick-action p,.archive-note,.premium-upload-hint{font-size:14px;line-height:1.4}
+    .cloud-bill-copy p{margin:0}
+    .cloud-bill-head{gap:8px;align-items:center;flex-wrap:wrap}
+    .cloud-bill-copy{flex:1 1 150px}
+    #view-bill .cloud-bill-upload-btn{min-height:52px;font-size:16px}
+    .cloud-bill-field span,.utility-field span{font-size:14px;line-height:1.35}
+    .cloud-bill-field select,.utility-field input,.utility-field select{min-width:0;max-width:100%;min-height:48px}
+    .premium-archive-heading{font-size:19px;margin:14px 0 7px}
+    .cloud-spend-card{flex-wrap:wrap;gap:8px}
+    .cloud-spend-copy{min-width:0}
+    .cloud-spend-copy small,.cloud-spend-copy p{font-size:14px;line-height:1.4}
+    .cloud-spend-year{font-size:16px;min-height:48px;max-width:100%}
+    #view-profile .utility-card{margin-top:14px;scroll-margin-top:12px}
+    #view-profile .utility-card-copy strong{font-size:20px}
+    #premiumUtilitiesQuota{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+    .utility-toolbar{margin-top:10px;padding-top:10px}
+    #view-profile .utility-add,#view-profile .utility-save,#view-profile .utility-cancel{font-size:16px;min-height:48px;white-space:normal}
+    .utility-add{width:100%}
+    .utility-item-title small,.utility-detail-row,.utility-empty p,.utility-locked p,.cloud-bill-locked p,.cloud-bill-no-utilities p{font-size:14px;line-height:1.4}
+    .utility-mini-btn,.cloud-bill-btn{min-height:48px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+    .cloud-bill-actions,.utility-item-actions{min-width:0}
+    .nav button{font-size:12px;min-width:0}
+    @media(max-width:699px){
+      .shell{padding-left:12px;padding-right:12px}
+      .topbar{height:82px;padding-top:0;gap:8px}
+      .brand,.top-actions{transform:none}
+      .brand img{width:158px;max-width:52vw}
+      .header-greeting{font-size:11px}
+      .utility-form{grid-template-columns:minmax(0,1fr)}
+      .utility-field.wide,.utility-form-actions{grid-column:1/-1}
+    }
 </style>
 </head>
 <body>
@@ -572,11 +644,11 @@
     </section>
 
     <section id="view-home" class="view active" data-view="home">
-      <div class="welcome home-welcome"><h1>La tua energia, più semplice.</h1><p>Bollette, utenze, risparmio e offerte sempre aggiornate.</p></div>
+      <div class="welcome home-welcome"><h1>La tua energia, più semplice.</h1><p class="visually-hidden">Bollette, utenze, risparmio e offerte sempre aggiornate.</p></div>
       <section class="home-premium-strip" aria-label="Stato Area Premium">
         <div class="home-premium-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="m3 7 4 4 5-7 5 7 4-4-2 11H5L3 7Z"/><path d="M5 21h14"/></svg></div>
         <div class="home-premium-copy">
-          <div class="home-premium-heading"><span class="home-premium-label">Area Premium</span><span id="homePremiumBadge" class="pill">ACCESSO RICHIESTO</span></div>
+          <div class="home-premium-heading"><span class="home-premium-label visually-hidden">Area Premium</span><span id="homePremiumBadge" class="pill">ACCESSO RICHIESTO</span></div>
           <strong id="homePremiumTitle" class="home-premium-title">Accedi al tuo account</strong>
           <p id="homePremiumCopy">Accedi per caricare bollette e gestire le utenze.</p>
           <span class="visually-hidden"><span id="homePlanName">Premium</span> · <span id="homePlanStatus">Account da collegare</span></span>
@@ -587,41 +659,41 @@
       <section class="home-action-grid" aria-label="Cosa puoi fare nell’app">
         <button class="action home-action" type="button" data-open-tab="bill">
           <div class="action-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
-          <strong>Le tue bollette</strong><small>Carica nuove bollette e consulta l’archivio.</small>
-          <span class="home-action-meta"><b id="homeCloudBillCount">0</b> bollette</span>
-          <span class="home-action-arrow">Carica bolletta <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          <strong>Carica bolletta</strong>
+          <span class="visually-hidden"><b id="homeCloudBillCount">0</b> bollette</span>
+          <span class="home-action-arrow"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
         <button class="action home-action" type="button" data-open-tab="profile" data-scroll-target="premiumUtilitiesCard">
           <div class="action-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></div>
-          <strong>Le tue utenze</strong><small id="homeUtilitiesCopy">Consulta abitazioni e forniture luce e gas.</small>
-          <span class="home-action-arrow">Vedi utenze <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          <strong>Le tue utenze</strong><small class="visually-hidden" id="homeUtilitiesCopy">Consulta abitazioni e forniture luce e gas.</small>
+          <span class="home-action-arrow"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
         <a class="action home-action" href="/?landing=0&entry=calculator#main-content" data-app-url="/?landing=0&entry=calculator#main-content" data-app-title="Calcola il risparmio">
           <div class="action-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-8"/><path d="M22 19V3"/><path d="M2 19h22"/></svg></div>
-          <strong>Calcola il risparmio</strong><small>Analizza consumi e costi.</small>
-          <span class="home-action-arrow">Calcola ora <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          <strong>Calcola il risparmio</strong>
+          <span class="home-action-arrow"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </a>
         <a class="action home-action" href="/offerte-luce-gas-aggiornate.html" data-app-url="/offerte-luce-gas-aggiornate.html" data-app-title="Offerte aggiornate">
           <div class="action-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 11 23l-9-9V2h12l8 8-1.4 3.4Z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg></div>
-          <strong>Offerte aggiornate</strong><small>Confronta le migliori di oggi.</small>
-          <span class="home-action-arrow">Confronta offerte <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          <strong>Confronta offerte</strong>
+          <span class="home-action-arrow"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </a>
       </section>
       <section class="home-premium-strip" aria-label="Protezione OL">
         <div class="home-premium-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V7l-8-4Z"/><path d="m9 12 2 2 4-5"/></svg></div>
-        <div class="home-premium-copy"><span class="home-premium-label">Protezione OL</span><strong class="home-premium-title">Verifica i numeri dei fornitori</strong><p>Consulta il catalogo e raggiungi il servizio gratuito di Protezione OL.</p></div>
+        <div class="home-premium-copy"><strong class="home-premium-title">Protezione OL</strong></div>
         <button class="home-premium-link" type="button" data-open-tab="profile" data-scroll-target="protezioneOlPanel">Controlla un numero</button>
       </section>
     </section>
 
     <section id="view-bill" class="view" data-view="bill">
-      <div class="page-head section-head"><div class="kicker">Archivio Premium</div><h1>Le tue bollette</h1><p>Carica una bolletta in PDF o consulta quelle già salvate.</p></div>
+      <div class="page-head section-head"><h1>Bollette</h1></div>
 
 
-      <div class="section-title"><h2>Carica o consulta le bollette</h2><span id="premiumCloudBillsQuota">Non collegato</span></div>
+      <div class="section-title"><h2>Archivio</h2><span id="premiumCloudBillsQuota">Non collegato</span></div>
       <section id="premiumCloudBillsCard" class="cloud-bill-card" aria-label="Archivio bollette cloud Premium">
         <div class="cloud-bill-head">
-          <div class="cloud-bill-copy"><strong>Archivio bollette Premium</strong><p>Lo staff può accedere al PDF solo quando richiedi una verifica.</p></div>
+          <div class="cloud-bill-copy"><p>Lo staff accede al PDF solo su richiesta di verifica.</p></div>
           <span id="premiumCloudBillsStatus" class="pill">ACCESSO</span>
         </div>
 
@@ -634,16 +706,15 @@
         <div id="premiumCloudBillsEnabled" class="cloud-bill-enabled" hidden>
           <div id="premiumCloudBillsNoUtilities" class="cloud-bill-no-utilities" hidden><strong>Prima aggiungi un’utenza</strong><p>Indica la fornitura luce o gas a cui appartiene la bolletta.</p><button class="home-premium-link premium-ux-link" type="button" data-open-tab="profile" data-scroll-target="premiumUtilitiesCard">Vai alle tue utenze <span aria-hidden="true">›</span></button></div>
           <div id="premiumCloudBillUploadArea" class="cloud-bill-upload">
-            <strong>Carica una nuova bolletta</strong>
-            <label class="cloud-bill-field"><span>Seleziona l’utenza della bolletta</span><select id="premiumCloudBillUtility" aria-label="Seleziona l’utenza della bolletta"></select></label>
+            <label class="cloud-bill-field"><span>Utenza della bolletta</span><select id="premiumCloudBillUtility" aria-label="Seleziona l’utenza della bolletta"></select></label>
             <input id="premiumCloudBillFile" class="file-input" type="file" accept=".pdf,application/pdf">
             <button id="premiumCloudBillUpload" class="cloud-bill-upload-btn" type="button" aria-describedby="premiumCloudBillUploadHint"><span id="premiumCloudBillUploadLabel">Carica bolletta in PDF</span></button>
             <small id="premiumCloudBillUploadHint" class="premium-upload-hint" aria-live="polite" hidden></small>
           </div>
           <div id="premiumCloudBillMessage" class="cloud-bill-message" role="status" aria-live="polite" hidden></div>
-          <h3 id="premiumCloudBillArchive" class="premium-archive-heading">Le bollette già caricate</h3>
+          <h3 id="premiumCloudBillArchive" class="premium-archive-heading">Bollette caricate</h3>
           <div class="cloud-spend-card" aria-label="Totale importi delle bollette archiviate">
-            <div class="cloud-spend-copy"><small>Totale importi delle bollette</small><strong id="premiumCloudSpendTotal">In lettura</strong><p id="premiumCloudSpendMeta">In attesa di analisi.</p></div>
+            <div class="cloud-spend-copy"><small>Totale bollette</small><strong id="premiumCloudSpendTotal">In lettura</strong><p id="premiumCloudSpendMeta">In attesa di analisi.</p></div>
             <select id="premiumCloudSpendYear" class="cloud-spend-year" aria-label="Anno del totale delle bollette"></select>
           </div>
           <div id="premiumCloudBillEmpty" class="cloud-bill-empty"><strong>Nessuna bolletta caricata</strong></div>
@@ -656,12 +727,12 @@
         <input id="premiumBillPhotoCameraInput" type="file" accept="image/*" capture="environment" hidden>
         <button id="premiumBillPhotoCameraButton" class="home-premium-link bill-photo-quick-button" type="button" aria-label="Fotografa la bolletta per confrontare le offerte">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>Fotografa per confrontare le offerte</span>
+          <span>Fotografa e confronta</span>
         </button>
-        <p>La foto avvia il confronto delle offerte, non salva la bolletta nell’archivio Premium.</p>
+        <p>La foto non viene archiviata.</p>
       </div>
 
-      <div class="archive-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>La verifica dello staff è disponibile per anomalie rosse e analisi fallite o interrotte.</span></div>
+      <div class="archive-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Verifica staff per anomalie rosse o analisi fallite/interrotte.</span></div>
 
 
     </section>
@@ -678,7 +749,7 @@
     </section>
 
     <section id="view-profile" class="view" data-view="profile">
-      <div class="page-head section-head"><div class="kicker">Profilo</div><h1>Il tuo spazio OffertaLogica</h1></div>
+      <div class="page-head section-head"><h1>Profilo</h1></div>
 
       <section id="premiumProfileSummary" class="profile-card" aria-label="Stato del profilo Premium" hidden>
         <div class="profile-card-head">
@@ -687,10 +758,12 @@
           <span id="profileAccountBadge" class="pill">ACCESSO</span>
         </div>
         <nav class="profile-quick-actions" aria-label="Azioni rapide Premium">
-          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="bill">Carica una bolletta in PDF <span aria-hidden="true">›</span></button>
-          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="bill" data-scroll-target="premiumCloudBillArchive">Consulta le bollette già caricate <span aria-hidden="true">›</span></button>
-          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="profile" data-scroll-target="premiumUtilitiesCard">Vedi e gestisci le tue utenze <span aria-hidden="true">›</span></button>
+          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="bill">Carica bolletta in PDF <span aria-hidden="true">›</span></button>
+          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="bill" data-scroll-target="premiumCloudBillArchive">Bollette caricate <span aria-hidden="true">›</span></button>
+          <button class="home-premium-link premium-ux-link" type="button" data-open-tab="profile" data-scroll-target="premiumUtilitiesCard">Le tue utenze <span aria-hidden="true">›</span></button>
         </nav>
+        <details class="profile-settings">
+          <summary>Impostazioni account</summary>
         <div id="premiumAvatarControls" class="profile-avatar-controls" hidden>
           <button type="button" id="premiumAvatarChoose">PERSONALIZZA FOTO</button>
           <button type="button" id="premiumAvatarCamera">FOTOCAMERA</button>
@@ -709,6 +782,7 @@
         <div id="premiumAuthSignedIn" class="profile-card-session" hidden>
           <button id="premiumSignOut" class="auth-signout" type="button">ESCI DALL’ACCOUNT</button>
         </div>
+        </details>
       </section>
 
       <section id="premiumAuthCard" class="auth-card" aria-label="Accesso account Premium">
@@ -752,10 +826,9 @@
       </section>
       <div id="premiumAuthMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
 
-      <div class="section-title"><h2>Le tue utenze</h2><span id="premiumUtilitiesQuota">Non collegato</span></div>
       <section id="premiumUtilitiesCard" class="utility-card" aria-label="Gestione utenze Premium">
         <div class="utility-card-head">
-          <div class="utility-card-copy"><strong>Utenze luce e gas</strong><p>Visualizza le forniture di luce e gas e aggiungi quelle a cui collegare le bollette.</p></div>
+          <div class="utility-card-copy"><strong>Le tue utenze</strong><p id="premiumUtilitiesQuota">Non collegato</p></div>
           <span id="premiumUtilitiesStatus" class="pill">ACCESSO</span>
         </div>
 
@@ -767,7 +840,7 @@
 
         <div id="premiumUtilitiesEnabled" class="utility-enabled" hidden>
           <div class="utility-toolbar">
-            <button id="premiumUtilityAdd" class="utility-add" type="button">Aggiungi un’utenza luce o gas</button>
+            <button id="premiumUtilityAdd" class="utility-add" type="button">Aggiungi utenza</button>
           </div>
 
           <form id="premiumUtilityForm" class="utility-form" novalidate hidden>
@@ -782,7 +855,7 @@
           </form>
 
           <div id="premiumUtilityMessage" class="utility-message" role="status" aria-live="polite" hidden></div>
-          <div id="premiumUtilityEmpty" class="utility-empty"><strong>Nessuna utenza registrata</strong><p>Non ci sono ancora forniture di luce o gas da consultare.</p></div>
+          <div id="premiumUtilityEmpty" class="utility-empty"><strong>Nessuna utenza registrata</strong></div>
           <div id="premiumUtilityList" class="utility-list" aria-label="Utenze registrate" hidden></div>
         </div>
       </section>
@@ -879,7 +952,7 @@
 
       <section id="premiumSupportPanel" class="account-manage" aria-label="Richiesta assistenza" hidden></section>
 
-      <span class="version-badge">APP Premium v0.36.47</span>
+      <span class="version-badge">APP Premium v0.36.48</span>
     </section>
   </main>
 
@@ -1132,7 +1205,7 @@
       globalThis.OffertaLogicaPremiumBills?.init();
 
       if(!('serviceWorker' in navigator))return;
-      const CURRENT_RELEASE="0.36.47";
+      const CURRENT_RELEASE="0.36.48";
       let refreshing=false;let activationRequested=false;let registration=null;let pendingWorker=null;let manifestReloadPending=false;let controlledAtStart=Boolean(navigator.serviceWorker.controller);
       const boundRegistrations=new WeakSet();
       let updateCheckInFlight=null;let updateTimer=null;let retryTimer=null;let lastInteractionAt=Date.now();

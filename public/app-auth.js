@@ -478,7 +478,7 @@
     if (avatarData) image.src = avatarData; else image.removeAttribute("src");
     initials.textContent = letters;
     initials.hidden = Boolean(avatarData) || !letters;
-    icon.hidden = Boolean(avatarData) || Boolean(letters);
+    icon.toggleAttribute("hidden", Boolean(avatarData) || Boolean(letters));
     const controls = byId("premiumAvatarControls");
     if (controls) controls.hidden = !avatarUserId;
     for (const id of ["premiumAvatarChoose", "premiumAvatarCamera", "premiumAvatarRemove"]) {
@@ -1057,12 +1057,12 @@
         : (isComplimentary ? (complimentaryEnd ? `Attivo fino al ${complimentaryEnd}` : "Senza scadenza") : "Abbonamento attivo"));
       setText(state.homePremiumBadge, isBetaTrial ? "PROVA ATTIVA" : (isComplimentary ? "OMAGGIO" : "ATTIVO"));
       setText(state.homePremiumTitle, businessAccount
-        ? (isBetaTrial ? "Prova Premium Business attiva" : (isComplimentary ? "Premium Business offerto da OffertaLogica" : "Account Premium Business collegato"))
-        : (isBetaTrial ? "Prova Premium attiva" : (isComplimentary ? "Premium offerto da OffertaLogica" : "Account Premium collegato")));
+        ? (isBetaTrial ? "Prova Premium Business attiva" : (isComplimentary ? "Premium Business" : "Premium Business attivo"))
+        : (isBetaTrial ? "Prova Premium attiva" : (isComplimentary ? "Premium" : "Premium attivo")));
       setText(state.homePremiumCopy, isBetaTrial
         ? "Fino a 4 bollette complessivamente caricate e una verifica staff per un’anomalia rossa. Eliminare una bolletta non libera un nuovo caricamento. Nessuna carta e nessun addebito automatico."
         : (isComplimentary
-          ? "Tutte le funzioni Premium sono attive senza pagamento e senza rinnovo automatico."
+          ? "Nessun pagamento o rinnovo automatico."
           : "Servizio attivo. La verifica dello staff è disponibile solo per anomalie rosse."));
     } else if (archiveAvailable) {
       const archiveDate = formatDate(subscription.archive_access_until);
