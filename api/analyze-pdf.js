@@ -264,6 +264,68 @@ function publicPhotoDiagnosticPayload(normalized = null, { attemptId, inputSourc
   };
 }
 
+
+// Only explicit dates associated with the actual mapped consumption are used.
+// No date from the global billing period and no inference from coverage_months.
+function explicitConsumptionRange(field) {
+  const date = "(\\d{1,2}[./-]\\d{1,2}[./-](?:\\d{4}|\\d{2})|\\d{4}-\\d{2}-\\d{2})";
+  const match = [field?.label, field?.source_match, field?.source_snippet].map(value => {
+    const text = String(value || "");
+    return text.match(new RegExp("\\b(?:dal|da|periodo(?:\\s+di\\s+riferimento)?\\s*:?|consumo(?:\\s+annuo)?\\s*:?)\\s*" + date + "\\s*(?:al|a|[-–])\\s*" + date + "\\b", "i"));
+  }).find(Boolean);
+  if (!match) return null;
+  const parse = value => {
+    let [a,b,c] = value.split(/[./-]/).map(Number);
+    let [year,month,day] = value.match(/^\d{4}-/) ? [a,b,c] : [c < 100 ? 2000+c : c,b,a];
+    if (year < 2000 || year > 2100) return null;
+    const dt = new Date(Date.UTC(year,month-1,day));
+    return dt.getUTCFullYear() === year && dt.getUTCMonth() === month-1 && dt.getUTCDate() === day ? dt : null;
+  };
+  const from = parse(match[1]), to = parse(match[2]);
+  if (!from || !to || to < from) return null;
+  const days = Math.round((to-from)/86400000)+1;
+  return { from:from.toISOString().slice(0,10), to:to.toISOString().slice(0,10), days,
+    status: days < 350 ? "shorter_than_year" : days > 380 ? "longer_than_year" : "approximately_year" };
+}
+
+export function pdfServerDiagnosticPayload(normalized, { attemptId, staffPreview, stage, diagnosticCode, elapsedMs } = {}) {
+  const data = normalized || {};
+  const keys = [...PHOTO_TECHNICAL_NUMBERS, "prezzo_luce_f0_eur_kwh", "prezzo_luce_f1_eur_kwh", "prezzo_luce_f2_eur_kwh", "prezzo_luce_f3_eur_kwh", "prezzo_luce_f23_eur_kwh", "spread_luce_eur_kwh", "spread_gas_eur_smc", "moltiplicatore_indice_luce", "moltiplicatore_indice_gas"];
+  const numbers = Object.fromEntries(keys.map(key => [key,photoFinite(data[key])]));
+  const missing = photoMissingEssentials(data);
+  const annualCoverage = ["consumo_luce_kwh","consumo_gas_smc"].flatMap(key => {
+    if (numbers[key] === null) return [];
+    const fields = (Array.isArray(data.diagnostics) ? data.diagnostics : []).filter(d => d?.field === key && Number(d.value) === numbers[key]);
+    const commodity = key === "consumo_luce_kwh" ? "electricity" : "gas";
+    const supplies = data._reader_trace?.raw_ai?.supplies;
+    const rawFields = (Array.isArray(supplies) ? supplies : []).filter(s => s?.commodity === commodity)
+      .flatMap(s => Array.isArray(s.fields) ? s.fields : [])
+      .filter(f => f?.purpose === "annual_consumption" && photoFinite(f.value_number) === numbers[key])
+      .map(f => ({label:f.label, source_match:f.value_text, source_snippet:f.evidence}));
+    const ranges = [...fields, ...rawFields].map(explicitConsumptionRange).filter(Boolean);
+    const distinct = [...new Map(ranges.map(r => [r.from+":"+r.to,r])).values()];
+    return [{ field:key, ...(distinct.length === 1 ? distinct[0] : {status:"unknown"}) }];
+  });
+  const code = String(diagnosticCode || "");
+  return {
+    pdfDiagnosticVersion:"pdf-server-v1",
+    pdfAttemptId:attemptId,
+    staffMode:staffPreview === true,
+    analysisStatus:!normalized ? "failed" : !data.recognized ? "unreadable" : missing.length || !["luce","gas","dual","electricity"].includes(data.commodity) ? "success_missing_data" : "success",
+    analysisStage:stage,
+    diagnosticCode:/^[A-Z0-9_]{1,90}$/.test(code) ? code : "",
+    pdfReader:{
+      parserVersion:photoSlug(data.parser_version),
+      commodity:["luce","gas","dual","electricity"].includes(data.commodity) ? data.commodity : "unknown",
+      documentKind:["bolletta","scheda_offerta"].includes(data.kind) ? data.kind : "unknown",
+      priceTypeLuce:["fisso","variabile","ibrido"].includes(data.tipo_prezzo_luce) ? data.tipo_prezzo_luce : null,
+      priceTypeGas:["fisso","variabile","ibrido"].includes(data.tipo_prezzo_gas) ? data.tipo_prezzo_gas : null,
+      numbers, missingFinal:missing, annualCoverage,
+      elapsedMs:Math.min(120000,Math.max(0,Number(elapsedMs)||0)),
+    },
+  };
+}
+
 function publicError(error) {
   const message = String(error?.message || "");
   if (/bill_photo_unsupported_mime|bill_photo_empty|bill_photo_file_path_required/.test(message)) {
@@ -349,6 +411,29 @@ export default async function handler(req, res) {
   const aiUsageMeter = createSitePdfUsageMeter();
   let aiAccountingRecorded = false;
 
+  let pdfDiagnosticRecorded = false;
+  async function recordPdfDiagnostic(normalized = null, code = "") {
+    if (pdfDiagnosticRecorded || inputKind !== "pdf" || archiveContext.inputKind === "photo") return;
+    // QA requests must not become commercial or technical production observations.
+    if (/(?:^|;\s*)ol_site_qa_(?:token|run)=/.test(String(req.headers?.cookie || ""))) return;
+    const sessionId = String(archiveContext.sessionId || "");
+    if (!staffPreview && !/^[a-z0-9-]{16,90}$/i.test(sessionId)) return;
+    pdfDiagnosticRecorded = true;
+    try {
+      const result = await persistAnalyticsEvent({
+        eventType: "bill_pdf_server_diagnostic",
+        sessionId: staffPreview ? null : sessionId,
+        page: "/", customerType: archiveContext.customerType === "business" ? "business" : "privato",
+        dataOrigin: "pdf_upload", source: staffPreview ? "staff_pdf_reader" : "public_pdf_reader",
+        payload: pdfServerDiagnosticPayload(normalized, {
+          attemptId: aiAccountingEventId, staffPreview, stage: analysisStage,
+          diagnosticCode: code, elapsedMs: Date.now() - requestStartedAt,
+        }),
+      }, { signal: AbortSignal.timeout(1200) });
+      if (!result.ok || result.skipped) console.warn("pdf_server_diagnostic_not_stored");
+    } catch { console.warn("pdf_server_diagnostic_not_stored"); }
+  }
+
   async function recordAiEconomicCost({ outcome, normalized = null, error = null } = {}) {
     if (aiAccountingRecorded || aiUsageMeter.totals.calls.length === 0) return;
     aiAccountingRecorded = true;
@@ -413,7 +498,10 @@ export default async function handler(req, res) {
       const photo = Array.isArray(files.photo) ? files.photo[0] : files.photo;
       const pdf = Array.isArray(files.pdf) ? files.pdf[0] : files.pdf;
       const file = photo || pdf;
-      if (!file) return json(res, 400, { ok: false, error: "Documento mancante o formato non accettato" });
+      if (!file) {
+        await recordPdfDiagnostic(null, "DOCUMENT_MISSING");
+        return json(res, 400, { ok: false, error: "Documento mancante o formato non accettato" });
+      }
 
       temporaryFilePath = file.filepath;
       fileMetadata = {
@@ -432,6 +520,7 @@ export default async function handler(req, res) {
       analysisStage = "validate_pdf";
       pdfHeader = await normalizePdfFileHeader(temporaryFilePath);
       if (!pdfHeader.valid) {
+        await recordPdfDiagnostic(null, "PDF_INVALID");
         return json(res, 415, { ok: false, code: "PDF_INVALID", error: "Il file caricato non è un PDF valido" });
       }
       if (pdfHeader.sanitized && fileMetadata) fileMetadata.fileSize = pdfHeader.fileSize;
@@ -503,6 +592,7 @@ export default async function handler(req, res) {
       photoDiagnosticStored = Boolean(result.ok && !result.skipped);
       if (!photoDiagnosticStored) console.warn("photo_diagnostic_not_stored", String(result.reason || result.error || "unknown").slice(0,80));
     }
+    await recordPdfDiagnostic(normalized);
     // La risposta originale dell'IA contiene evidenze diagnostiche riservate allo staff.
     // Non viene esposta al browser pubblico.
     const { _reader_trace: _privateReaderTrace, ...publicNormalized } = normalized;
@@ -568,6 +658,7 @@ export default async function handler(req, res) {
         }),
       }).catch(() => {});
     }
+    if (analysisStage !== "create_signed_upload" && analysisStage !== "json_body") await recordPdfDiagnostic(null, diagnostic.diagnosticCode);
     const { status, ...payload } = mapped;
     return json(res, status, {
       ok: false,
