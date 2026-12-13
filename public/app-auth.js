@@ -125,6 +125,7 @@
     homePlanName: null,
     homePlanStatus: null,
     homePremiumBadge: null,
+    homePremiumLinkLabel: null,
     homePremiumTitle: null,
     homePremiumCopy: null,
     legalPanel: null,
@@ -290,6 +291,7 @@
 
   function showAccountPanels({ signedIn = false } = {}) {
     if (state.profileSummary) state.profileSummary.hidden = !signedIn;
+    setText(state.homePremiumLinkLabel, signedIn ? "Apri il profilo" : "Accedi o registrati");
     if (state.authCard) state.authCard.hidden = signedIn;
   }
 
@@ -588,8 +590,8 @@
     setText(state.homePlanName, "Premium");
     setText(state.homePlanStatus, "Account da collegare");
     setText(state.homePremiumBadge, "ACCESSO RICHIESTO");
-    setText(state.homePremiumTitle, "Collega il tuo account");
-    setText(state.homePremiumCopy, "Accedi dal Profilo per usare il servizio Premium.");
+    setText(state.homePremiumTitle, "Accedi al tuo account");
+    setText(state.homePremiumCopy, "Accedi per caricare bollette e gestire le utenze.");
 
     dispatchPremiumAccessChanged();
 
@@ -1524,6 +1526,7 @@
     state.homePlanName = byId("homePlanName");
     state.homePlanStatus = byId("homePlanStatus");
     state.homePremiumBadge = byId("homePremiumBadge");
+    state.homePremiumLinkLabel = byId("homePremiumLinkLabel");
     state.homePremiumTitle = byId("homePremiumTitle");
     state.homePremiumCopy = byId("homePremiumCopy");
     state.legalPanel = byId("premiumLegalPanel");

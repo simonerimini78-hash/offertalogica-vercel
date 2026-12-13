@@ -25,6 +25,7 @@
     locked: null,
     lockedTitle: null,
     lockedCopy: null,
+    loginButton: null,
     enabled: null,
     addButton: null,
     form: null,
@@ -82,7 +83,7 @@
 
   function renderSegmentCopy() {
     const business = isBusinessAccount();
-    setText(state.homeUtilitiesCopy, business ? "Organizza sedi e forniture luce e gas." : "Organizza abitazioni, luce e gas.");
+    setText(state.homeUtilitiesCopy, business ? "Consulta sedi e forniture luce e gas." : "Consulta abitazioni e forniture luce e gas.");
     setText(state.nameLabel, business ? "Nome utenza / sede" : "Nome utenza");
     setText(state.addressLabel, business ? "Indirizzo sede / fornitura" : "Indirizzo fornitura");
     if (state.nameInput) state.nameInput.placeholder = business ? "Esempio: Capannone 1" : "Esempio: Casa Rimini";
@@ -176,6 +177,7 @@
     closeForm();
     if (state.locked) state.locked.hidden = false;
     if (state.enabled) state.enabled.hidden = true;
+    if (state.loginButton) state.loginButton.hidden = badge !== "ACCESSO";
     setText(state.lockedTitle, title);
     setText(state.lockedCopy, copy);
     setText(state.statusBadge, badge);
@@ -186,6 +188,7 @@
   function renderLoading() {
     if (state.locked) state.locked.hidden = false;
     if (state.enabled) state.enabled.hidden = true;
+    if (state.loginButton) state.loginButton.hidden = true;
     setText(state.lockedTitle, "Verifica delle utenze…");
     setText(state.lockedCopy, "Controllo account, abbonamento e permessi di accesso.");
     setText(state.statusBadge, "ATTENDI");
@@ -213,7 +216,7 @@
     if (state.addButton) {
       state.addButton.disabled = !canAdd;
       state.addButton.hidden = maintenanceMode;
-      state.addButton.textContent = canAdd ? "AGGIUNGI UTENZA" : "LIMITE UTENZE RAGGIUNTO";
+      state.addButton.textContent = canAdd ? "Aggiungi un’utenza luce o gas" : "LIMITE UTENZE RAGGIUNTO";
     }
 
     renderList();
@@ -619,6 +622,7 @@
     state.locked = byId("premiumUtilitiesLocked");
     state.lockedTitle = byId("premiumUtilitiesLockedTitle");
     state.lockedCopy = byId("premiumUtilitiesLockedCopy");
+    state.loginButton = byId("premiumUtilitiesLogin");
     state.enabled = byId("premiumUtilitiesEnabled");
     state.addButton = byId("premiumUtilityAdd");
     state.form = byId("premiumUtilityForm");

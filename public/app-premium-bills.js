@@ -72,6 +72,9 @@
     enabled: null,
     noUtilities: null,
     utilitySelect: null,
+    uploadArea: null,
+    uploadHint: null,
+    loginButton: null,
     fileInput: null,
     uploadButton: null,
     uploadButtonLabel: null,
@@ -113,10 +116,17 @@
   function setBusy(value) {
     busy = Boolean(value);
     if (state.utilitySelect) state.utilitySelect.disabled = busy || maintenanceMode || !utilities.length;
-    if (state.uploadButton) state.uploadButton.disabled = busy || !canUpload();
-    if (state.fileInput) state.fileInput.disabled = busy || maintenanceMode || !utilities.length;
+    if (state.uploadButton) state.uploadButton.disabled = busy || !canUpload() || !state.utilitySelect?.value;
+    if (state.fileInput) state.fileInput.disabled = busy || !canUpload() || !state.utilitySelect?.value;
     Object.values(state.archiveToggles || {}).forEach(toggle => { if (toggle) toggle.disabled = busy; });
-    if (state.uploadButtonLabel) state.uploadButtonLabel.textContent = busy ? "OPERAZIONE…" : "SCEGLI PDF";
+    if (state.uploadButtonLabel) state.uploadButtonLabel.textContent = busy ? "Operazione in corso…" : "Carica bolletta in PDF";
+    if (state.uploadHint) {
+      const hint = !busy && !maintenanceMode && utilities.length
+        ? (periodBillCount >= planLimit() ? "Hai raggiunto il limite di caricamenti. Puoi ancora consultare le bollette salvate." : (!state.utilitySelect?.value ? "Seleziona l’utenza per abilitare il caricamento." : ""))
+        : "";
+      state.uploadHint.textContent = hint;
+      state.uploadHint.hidden = !hint;
+    }
     state.list?.querySelectorAll("button, select").forEach(control => {
       control.disabled = Boolean(busy) || control.dataset.permanentDisabled === "true";
     });
@@ -596,6 +606,7 @@
     periodBillCount = 0;
     if (state.locked) state.locked.hidden = false;
     if (state.enabled) state.enabled.hidden = true;
+    if (state.loginButton) state.loginButton.hidden = badge !== "ACCESSO";
     setText(state.lockedTitle, title);
     setText(state.lockedCopy, copy);
     setText(state.statusBadge, badge);
@@ -610,6 +621,7 @@
   function renderLoading() {
     if (state.locked) state.locked.hidden = false;
     if (state.enabled) state.enabled.hidden = true;
+    if (state.loginButton) state.loginButton.hidden = true;
     setText(state.lockedTitle, "Verifica dell’archivio cloud…");
     setText(state.lockedCopy, "Controllo account, abbonamento, utenze e bollette.");
     setText(state.statusBadge, "ATTENDI");
@@ -622,6 +634,14 @@
     if (!state.utilitySelect) return;
     const previous = state.utilitySelect.value;
     state.utilitySelect.replaceChildren();
+    if (utilities.length > 1) {
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Scegli l’utenza";
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      state.utilitySelect.append(placeholder);
+    }
 
     utilities.forEach(utility => {
       const option = document.createElement("option");
@@ -651,6 +671,7 @@
 
     renderUtilityOptions();
     if (state.noUtilities) state.noUtilities.hidden = maintenanceMode || utilities.length > 0;
+    if (state.uploadArea) state.uploadArea.hidden = maintenanceMode || utilities.length === 0;
     if (state.utilitySelect) state.utilitySelect.hidden = maintenanceMode || utilities.length === 0;
     if (state.uploadButton) state.uploadButton.hidden = maintenanceMode || utilities.length === 0;
     renderCloudSpend();
@@ -3216,7 +3237,7 @@
     periodBillCount = 0;
 
     if (!session?.user) {
-      renderLocked("Accedi per usare l’archivio cloud", "Le bollette cloud sono disponibili soltanto con account e abbonamento Premium.", "ACCESSO", "Non collegato");
+      renderLocked("Accedi per caricare e consultare le bollette", "Per usare l’archivio serve un account con servizio Premium attivo.", "ACCESSO", "Non collegato");
       return;
     }
 
@@ -3303,6 +3324,9 @@
     state.enabled = byId("premiumCloudBillsEnabled");
     state.noUtilities = byId("premiumCloudBillsNoUtilities");
     state.utilitySelect = byId("premiumCloudBillUtility");
+    state.uploadArea = byId("premiumCloudBillUploadArea");
+    state.uploadHint = byId("premiumCloudBillUploadHint");
+    state.loginButton = byId("premiumCloudBillsLogin");
     state.fileInput = byId("premiumCloudBillFile");
     state.uploadButton = byId("premiumCloudBillUpload");
     state.uploadButtonLabel = byId("premiumCloudBillUploadLabel");
@@ -3343,6 +3367,7 @@
       return;
     }
 
+    state.utilitySelect?.addEventListener("change", () => setBusy(busy));
     state.uploadButton?.addEventListener("click", () => {
       if (maintenanceMode) {
         setMessage("error", operationBlockReason === "legal"
@@ -3358,6 +3383,10 @@
         setMessage("error", isBetaTrial()
           ? "Hai già caricato le 4 bollette complessive incluse nella prova gratuita. Eliminare un documento non libera un nuovo caricamento."
           : "Hai raggiunto il limite Premium di 60 bollette nel periodo annuale. L’archivio resta consultabile.");
+        return;
+      }
+      if (!state.utilitySelect?.value) {
+        setMessage("error", "Seleziona l’utenza della bolletta prima di caricare il PDF.");
         return;
       }
       state.fileInput?.click();
