@@ -11018,7 +11018,7 @@ function sincronizzaFiltriRankingMedia() {
 }
 
 function htmlFiltriRankingMediaRisultati() {
-  return `<div class="average-ranking-filters" hidden aria-label="Filtri della Top 10 sul profilo medio">
+  return `<div class="average-ranking-filters" hidden aria-label="Filtri della Top 10">
     <div class="average-ranking-filters-title">Personalizza la Top 10</div>
     <div class="average-ranking-filters-grid">
       <div class="input-group">
@@ -13420,8 +13420,18 @@ function offertaCoerenteConFornitura(offerta, tipoFornitura) {
   return false;
 }
 
+function usaFiltroPrezzoRanking() {
+  return modalitaCalcolo === "media" || Boolean(origineDocumentoConfronto());
+}
+
+function tipiPrezzoRanking(tipoTariffa) {
+  return usaFiltroPrezzoRanking()
+    ? (TIPO_PREZZO_RANKING_MEDIA === "tutte" ? ["fisso", "variabile"] : [TIPO_PREZZO_RANKING_MEDIA])
+    : [tipoTariffa];
+}
+
 function tipoPrezzoCompatibileConRanking(offerta, tipoTariffa) {
-  if (modalitaCalcolo === "media") {
+  if (usaFiltroPrezzoRanking()) {
     return TIPO_PREZZO_RANKING_MEDIA === "tutte"
       ? ["fisso", "variabile"].includes(offerta?.tipo)
       : offerta?.tipo === TIPO_PREZZO_RANKING_MEDIA;
@@ -14563,9 +14573,7 @@ function unisciOfferteCandidati(offerteRanking, offertePartner) {
 }
 
 function costruisciOfferteRanking(attuale, tipoTariffa, tipoFornitura) {
-  const tipiRanking = modalitaCalcolo === "media"
-    ? (TIPO_PREZZO_RANKING_MEDIA === "tutte" ? ["fisso", "variabile"] : [TIPO_PREZZO_RANKING_MEDIA])
-    : [tipoTariffa];
+  const tipiRanking = tipiPrezzoRanking(tipoTariffa);
 
   const daArera = tipiRanking.flatMap(
     (tipo) => costruisciOfferteAreraRanking(attuale, tipo, tipoFornitura)
@@ -14849,7 +14857,7 @@ function aggiornaOfferteProposte(attuale, costoAttuale, tipoTariffa, tipoFornitu
   const offerteCalcolateRanking = offerteCalcolate.filter((item) => !item.soloOffertaSelezionata);
   const ordinateRanking = offerteCalcolateRanking
     .filter((item) => item.compatibileRanking)
-    .sort((a, b) => isGuidedView()
+    .sort((a, b) => (isGuidedView() || Boolean(origineDocumentoConfronto()))
       ? ((a.costo - b.costo) || (a.offerta?.id || "").localeCompare(b.offerta?.id || ""))
       : ((b.differenza - a.differenza) || (a.costo - b.costo)))
     .map((item, index) => ({ ...item, posizioneEconomica: index + 1 }));
@@ -14920,9 +14928,13 @@ function aggiornaOfferteProposte(attuale, costoAttuale, tipoTariffa, tipoFornitu
     }
   }
   const filtriMediaRisultati = gruppoRanking?.querySelector(".average-ranking-filters");
-  if (filtriMediaRisultati) filtriMediaRisultati.hidden = modalitaCalcolo !== "media";
-  if (modalitaCalcolo === "media") sincronizzaFiltriRankingMedia();
-  const contenitoreRanking = resetGruppoOfferte(gruppoRanking, hasVisibleOffers || modalitaCalcolo === "media");
+  if (filtriMediaRisultati) {
+    filtriMediaRisultati.hidden = !usaFiltroPrezzoRanking();
+    const filtroFornitura = filtriMediaRisultati.querySelector('[data-average-ranking-filter="fornitura"]');
+    if (filtroFornitura) filtroFornitura.disabled = modalitaCalcolo !== "media";
+  }
+  if (usaFiltroPrezzoRanking()) sincronizzaFiltriRankingMedia();
+  const contenitoreRanking = resetGruppoOfferte(gruppoRanking, hasVisibleOffers || usaFiltroPrezzoRanking());
 
   offerteCalcolate.forEach(({ card, offerta }) => {
     if (!idsVisibili.has(String(offerta.id))) {
@@ -14939,7 +14951,7 @@ function aggiornaOfferteProposte(attuale, costoAttuale, tipoTariffa, tipoFornitu
       `
       : `
         <strong style="display:block; margin-bottom:4px;">Nessuna offerta disponibile per questo filtro.</strong>
-        Al momento nella lista aggiornata non abbiamo offerte ${modalitaCalcolo === "media" ? `${TIPO_PREZZO_RANKING_MEDIA === "tutte" ? "a prezzo fisso o variabile" : `a prezzo ${TIPO_PREZZO_RANKING_MEDIA}`} / ${tipoFornitura === "luce" ? "solo luce" : tipoFornitura === "gas" ? "solo gas" : tipoFornitura === "separate" ? "forniture separate" : "luce e gas stesso fornitore"}` : testoFiltroOfferte(tipoTariffa, tipoFornitura)}.
+        Al momento nella lista aggiornata non abbiamo offerte ${usaFiltroPrezzoRanking() ? `${TIPO_PREZZO_RANKING_MEDIA === "tutte" ? "a prezzo fisso o variabile" : `a prezzo ${TIPO_PREZZO_RANKING_MEDIA}`} / ${tipoFornitura === "luce" ? "solo luce" : tipoFornitura === "gas" ? "solo gas" : tipoFornitura === "separate" ? "forniture separate" : "luce e gas stesso fornitore"}` : testoFiltroOfferte(tipoTariffa, tipoFornitura)}.
         Stiamo ampliando i partner e le schede certificate: prova a cambiare filtro oppure carica la bolletta per una verifica più precisa.
       `;
     if (!hasVisibleOffers) contenitoreSchede?.appendChild(emptyMessage);
@@ -21673,6 +21685,7 @@ function pulisciCampiEconomiciPdfNonVerificati(data) {
 }
 
 function applicaDatiPdfAlModulo(data) {
+  if (data?.kind !== "scheda_offerta") TIPO_PREZZO_RANKING_MEDIA = "tutte";
   if (data?.kind === "scheda_offerta") NUOVA_OFFERTA_AUTOMATICA = null;
   inizializzaSelectFornitoreGas();
   const selectedRows = arguments.length > 1 ? arguments[1] : null;
@@ -22330,11 +22343,12 @@ function collegaEventiUX() {
 
   document.addEventListener("change", (event) => {
     const filtro = event.target?.closest?.("select[data-average-ranking-filter]");
-    if (!filtro || modalitaCalcolo !== "media" || LEAD_STATE.customerType !== "privato") return;
+    if (!filtro || !usaFiltroPrezzoRanking() || LEAD_STATE.customerType !== "privato") return;
     if (filtro.dataset.averageRankingFilter === "prezzo") {
       if (!["tutte", "fisso", "variabile"].includes(filtro.value)) return;
       TIPO_PREZZO_RANKING_MEDIA = filtro.value;
     } else if (filtro.dataset.averageRankingFilter === "fornitura") {
+      if (modalitaCalcolo !== "media") return;
       if (!["dual", "separate", "luce", "gas"].includes(filtro.value)) return;
       applicaAmbitoConfronto(filtro.value);
     } else return;
