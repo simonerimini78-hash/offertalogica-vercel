@@ -3,7 +3,7 @@ import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent, estimateEditorialImageUsdCost } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.132";
+const VERSION = "0.12.133";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -44,7 +44,7 @@ const EDITORIAL_PLAN_POST_TYPES = new Set(["article_followup", "related", "everg
 const EDITORIAL_PLAN_EDITABLE_STATUSES = new Set(["draft", "approved", "cancelled"]);
 const EDITORIAL_SOCIAL_PLATFORMS = new Set(["facebook", "instagram", "linkedin"]);
 const EDITORIAL_PLAN_SOCIAL_PLATFORMS = new Set(["facebook", "instagram"]);
-const EDITORIAL_SOCIAL_RUNTIME_VERSIONS = Object.freeze({ facebook: "0.12.87", instagram: "0.12.87", linkedin: "0.12.87" });
+const EDITORIAL_SOCIAL_RUNTIME_VERSIONS = Object.freeze({ facebook: "0.12.133", instagram: "0.12.133", linkedin: "0.12.87" });
 const EDITORIAL_SOCIAL_CONTENT_VERSION = "social_content_v3";
 const EDITORIAL_SOCIAL_VISUAL_VERSION = "social_visual_v2";
 const EDITORIAL_SOCIAL_PHOTO_VERSION = "social_photo_v8";
@@ -7288,7 +7288,7 @@ const SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY = 3;
 function schedulerSlotAttemptState(runs, schedulerKey) {
   const matching = (runs || []).filter((run) => run?.details?.scheduler_key === schedulerKey);
   const failedAttempts = matching.filter((run) => String(run?.status || "") === "failed").length;
-  const consumed = matching.some((run) => String(run?.status || "") !== "failed")
+  const consumed = matching.some((run) => String(run?.status || "") !== "failed" || run?.details?.stage === "manual_social_check_required")
     || failedAttempts >= SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY;
   return { failedAttempts, consumed };
 }
@@ -7443,7 +7443,7 @@ function schedulerSocialRetryRecoverable(slot, runs, schedulerKey) {
   const matching = (runs || []).filter((run) => run?.details?.scheduler_key === schedulerKey);
   const failedAttempts = matching.filter((run) => String(run?.status || "") === "failed").length;
   if (failedAttempts >= SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY) return false;
-  if (matching.some((run) => run?.details?.publication_performed === true)) return false;
+  if (matching.some((run) => run?.details?.publication_performed === true || run?.details?.stage === "manual_social_check_required")) return false;
 
   // Recupera soltanto se l'ultimo esito non fallito dello slot è davvero un'attesa
   // tecnica. Un esito ambiguo, un blocco umano o una pubblicazione confermata non
@@ -8271,7 +8271,7 @@ async function schedulerRecoverReadyMissedSocialSlot(user, settings, runs, local
       .filter((run) => run?.details?.scheduler_key === schedulerKey)
       .sort((left, right) => String(right?.created_at || right?.started_at || "").localeCompare(String(left?.created_at || left?.started_at || "")));
     if (!matching.length) continue;
-    if (matching.some((run) => run?.details?.publication_performed === true)) continue;
+    if (matching.some((run) => run?.details?.publication_performed === true || run?.details?.stage === "manual_social_check_required")) continue;
     const failedAttempts = matching.filter((run) => String(run?.status || "") === "failed").length;
     if (failedAttempts >= SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY) continue;
 
@@ -8329,7 +8329,6 @@ async function schedulerPublishPlanItem(user, context, slotKind, enabledPlatform
     }
     return { blocked: true, reason: "no_enabled_plan_channels", item, publication_performed: false };
   }
-  await schedulerEnsureSocialRuntime(user, requested);
 
   const now = new Date().toISOString();
   const publishingRows = await serviceFetch(`editorial_social_plan_items?id=eq.${encodeURIComponent(item.id)}`, {
@@ -8341,36 +8340,28 @@ async function schedulerPublishPlanItem(user, context, slotKind, enabledPlatform
   await schedulerQueuePlanSocial(publishingItem, requested);
 
   const results = {};
+  const failures = [];
+  const waiting = [];
   let ambiguous = false;
-  try {
-    for (const platform of requested) {
-      const payload = await schedulerSocialFunction(user, platform, "process_plan_item", {
-        social_plan_item_id: publishingItem.id,
-      });
+  for (const platform of requested) {
+    try {
+      await schedulerEnsureSocialRuntime(user, [platform]);
+      const payload = await schedulerSocialFunction(user, platform, "process_plan_item", { social_plan_item_id: publishingItem.id });
       results[platform] = payload;
       const state = schedulerSocialResultState(payload);
       if (state === "ambiguous") ambiguous = true;
-      else if (state === "retry") {
-        return {
-          blocked: false,
-          retry_pending: true,
-          retry_reason: `${platform}:${payload?.result || "attesa"}`,
-          item: publishingItem,
-          social: results,
-          publication_performed: false,
-        };
-      } else if (state === "failed") throw new Error(`Autopilota: ${platform} post non pubblicato (${payload?.error || payload?.result || "errore"})`);
+      else if (state === "retry") waiting.push(platform);
+      else if (state === "failed") failures.push(platform);
+    } catch (error) {
+      results[platform] = { result: "failed", published: false, error: String(error?.message || error).slice(0, 1000) };
+      failures.push(platform);
     }
-  } catch (error) {
-    await serviceFetch(`editorial_social_plan_items?id=eq.${encodeURIComponent(publishingItem.id)}`, {
-      method: "PATCH",
-      prefer: "return=minimal",
-      body: { status: "failed", updated_at: new Date().toISOString(), updated_by: user.id },
-    }).catch(() => {});
-    throw error;
   }
-
-  const finalStatus = ambiguous ? "failed" : "published";
+  const anySocialPublished = Object.values(results).some((payload) => payload?.published === true);
+  if (waiting.length) {
+    return { blocked: false, retry_pending: true, retry_reason: waiting.join(",") + ":social_retry", item: publishingItem, social: results, publication_performed: false, any_social_published: anySocialPublished };
+  }
+  const finalStatus = ambiguous || failures.length ? "failed" : "published";
   const finalRows = await serviceFetch(`editorial_social_plan_items?id=eq.${encodeURIComponent(publishingItem.id)}`, {
     method: "PATCH",
     prefer: "return=representation",
@@ -8378,7 +8369,7 @@ async function schedulerPublishPlanItem(user, context, slotKind, enabledPlatform
   });
   const finalItem = finalRows?.[0] || { ...publishingItem, status: finalStatus };
 
-  if (!ambiguous && slotKind === "social_related") {
+  if (finalStatus === "published" && slotKind === "social_related") {
     await schedulerCompleteOpportunityCycle(user, context, finalItem, "final_post_published");
   }
 
@@ -8387,7 +8378,10 @@ async function schedulerPublishPlanItem(user, context, slotKind, enabledPlatform
     ambiguous,
     item: finalItem,
     social: results,
-    publication_performed: !ambiguous,
+    failed: failures.length > 0,
+    reason: failures.length ? `social_failed:${failures.join(",")}` : (ambiguous ? "manual_social_check_required" : null),
+    publication_performed: finalStatus === "published" && anySocialPublished,
+    any_social_published: anySocialPublished,
   };
 }
 
@@ -8514,23 +8508,26 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
           opportunity_id: context.opportunity.id,
           article_id: context.article.id,
           social_plan_item_id: result.item?.id || null,
-          details: { ...details, stage: "waiting_social_retry", publication_performed: false, reason: result.retry_reason || "social_retry", social: result.social || {} },
+          details: { ...details, stage: "waiting_social_retry", publication_performed: false, reason: result.retry_reason || "social_retry", social: result.social || {}, any_social_published: Boolean(result.any_social_published) },
         });
         return { action: `${slot.kind}_waiting_social_retry`, ...result };
       }
-      await automationRunFinish(run, "success", {
+      const manualCheck = result.ambiguous && (!result.failed || attemptState.failedAttempts + 1 >= SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY);
+      await automationRunFinish(run, result.failed || result.ambiguous ? "failed" : "success", {
+        last_error: result.failed || result.ambiguous ? (result.reason || "manual_social_check_required") : null,
         opportunity_id: context.opportunity.id,
         article_id: context.article.id,
         social_plan_item_id: result.item?.id || null,
         details: {
           ...details,
-          stage: result.blocked ? "blocked" : (result.ambiguous ? "manual_social_check_required" : "completed"),
+          stage: result.blocked ? "blocked" : (manualCheck ? "manual_social_check_required" : (result.failed ? "failed" : "completed")),
           publication_performed: Boolean(result.publication_performed),
+          any_social_published: Boolean(result.any_social_published),
           reason: result.reason || null,
           social: result.social || {},
         },
       });
-      return { action: `${slot.kind}_${result.blocked ? "blocked" : (result.ambiguous ? "check_required" : "published")}`, ...result };
+      return { action: `${slot.kind}_${result.blocked ? "blocked" : (manualCheck ? "check_required" : (result.failed ? "failed" : "published"))}`, ...result };
     }
 
     await automationRunFinish(run, "success", { details: { ...details, stage: "skipped", publication_performed: false, reason: "unsupported_slot_kind" } });

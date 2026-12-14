@@ -1,6 +1,6 @@
 const API_VERSION = "v26.0";
 const INSTAGRAM_GRAPH = "https://graph.instagram.com";
-const VERSION = "0.12.87";
+const VERSION = "0.12.133";
 const SOCIAL_CARD_TEMPLATE_VERSIONS = new Set([
   "offertalogica_manual_cover_v1",
   "offertalogica_informa_card_v2",
@@ -675,7 +675,8 @@ async function publishContainer(instagramToken: string, accountId: string, creat
     throw Object.assign(new Error("Instagram non ha pubblicato il contenitore"), {
       status: 502,
       meta: metaError(payload),
-      phase: "publish_rejected",
+      phase: "publish_ambiguous",
+      meta_http_status: response.status,
     });
   }
   return String(payload.id);
@@ -687,9 +688,9 @@ async function publishedMedia(instagramToken: string, mediaId: string) {
     encodeURIComponent(mediaId),
     "id,permalink,media_type,timestamp",
   );
-  if (!response.ok) return null;
+  if (!response.ok || !payload?.id || String(payload.id) !== String(mediaId)) return null;
   return {
-    id: String(payload?.id || mediaId),
+    id: String(payload.id),
     permalink: String(payload?.permalink || ""),
     media_type: String(payload?.media_type || ""),
     timestamp: String(payload?.timestamp || ""),
@@ -868,7 +869,7 @@ async function processAutopilotArticleIntro(
       return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", published: false });
     }
 
-    const media = await publishedMedia(instagramToken, mediaId);
+    const media = await publishedMedia(instagramToken, mediaId).catch(() => null);
     if (media?.permalink) {
       await updatePublication(ctx, publicationId, {
         external_post_url: media.permalink,
@@ -888,6 +889,10 @@ async function processAutopilotArticleIntro(
   } catch (error) {
     const err = error as any;
     const message = err?.message || "Errore Instagram";
+    if (mediaId) {
+      await updatePublication(ctx, publicationId, { status: "publishing", external_post_id: mediaId, last_error: "ESITO INCERTO: media ID ricevuto, conferma database non verificabile.", updated_at: new Date().toISOString() }).catch(() => null);
+      return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", published: false });
+    }
     await markFailed(ctx, publicationId, message).catch(() => null);
     return json(req, { ok: true, version: VERSION, result: "failed", published: false, error: message, meta: err?.meta || null });
   }
@@ -1074,6 +1079,54 @@ function composePlanCaption(socialAsset: any) {
   return caption.length <= 2200 ? caption : `${caption.slice(0, 2197).trimEnd()}…`;
 }
 
+// L'assenza del media non è prova di mancato invio: riconcilia soltanto in lettura.
+const PLAN_RECONCILE_MS = 35 * 60 * 1000;
+function needsPlanReconciliation(publication: any) {
+  const error = String(publication?.last_error || "");
+  const at = Date.parse(String(publication?.last_attempt_at || ""));
+  return (publication?.status === "publishing" && (
+    error.startsWith("ESITO INCERTO:") || (Number.isFinite(at) && Date.now() - at > PUBLISHING_STALE_MS)
+  )) || (publication?.status === "failed" && error.includes("Instagram non ha pubblicato il contenitore"));
+}
+function ambiguousDetail(err: any) {
+  return [err?.meta_http_status != null ? `HTTP ${Number(err.meta_http_status)}` : "", err?.meta?.code != null ? `Meta code ${Number(err.meta.code)}` : "", err?.meta?.subcode != null ? `subcode ${Number(err.meta.subcode)}` : ""].filter(Boolean).join("; ");
+}
+async function reconcilePlanPublication(req: Request, ctx: EditorialContext, token: string, accountId: string, itemId: string, publication: any) {
+  const attemptedAt = Date.parse(String(publication.last_attempt_at || ""));
+  const storedId = String(publication.external_post_id || "");
+  let match: any = null;
+  try {
+    if (storedId.startsWith("container:")) {
+      const container = await containerStatus(token, storedId.slice("container:".length));
+      if (container.status_code === "PUBLISHED" && Number.isFinite(attemptedAt)) {
+        const { socialAsset } = await loadPlanItemContext(ctx, itemId);
+        const caption = composePlanCaption(socialAsset);
+        if (caption) {
+          const { response, payload } = await instagramGet(token, `${encodeURIComponent(accountId)}/media?limit=25`, "id,caption,permalink,media_type,timestamp");
+          const candidates = response.ok && Array.isArray(payload?.data) ? payload.data.filter((media: any) => {
+            const at = Date.parse(String(media?.timestamp || ""));
+            return media?.id && media.media_type === "IMAGE" && String(media.caption || "").trim() === caption && at >= attemptedAt - 5000 && at <= attemptedAt + PLAN_RECONCILE_MS;
+          }) : [];
+          if (candidates.length === 1) match = candidates[0];
+        }
+      }
+    } else if (storedId && !storedId.includes(":")) {
+      match = await publishedMedia(token, storedId);
+    }
+    if (match?.id) {
+      const now = new Date().toISOString();
+      const rows = await updateRows(ctx,
+        `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=in.(publishing,failed)&attempts=eq.${Number(publication.attempts || 0)}`,
+        { status: "published", external_post_id: String(match.id), external_post_url: match.permalink || null,
+          published_at: Number.isFinite(Date.parse(match.timestamp)) ? new Date(match.timestamp).toISOString() : now,
+          last_error: null, updated_at: now });
+      if (rows[0]) return json(req, { ok: true, version: VERSION, result: "published", published: true, reconciled: true, external_post_id: String(match.id), external_post_url: match.permalink || null });
+    }
+  } catch { /* Una lettura fallita non autorizza un nuovo invio. */ }
+  const pending = Number.isFinite(attemptedAt) && Date.now() - attemptedAt < PLAN_RECONCILE_MS;
+  return json(req, { ok: true, version: VERSION, result: pending ? "in_progress" : "ambiguous_publish", published: false, error: "ESITO INCERTO: verifica del post Instagram non conclusiva; nessun nuovo invio." });
+}
+
 async function processPlanItem(
   req: Request,
   ctx: EditorialContext,
@@ -1083,6 +1136,7 @@ async function processPlanItem(
 ) {
   const channel = await loadChannel(ctx);
   const publication = await loadPlanPublication(ctx, itemId);
+  if (channel?.enabled && needsPlanReconciliation(publication)) return await reconcilePlanPublication(req, ctx, instagramToken, account.id, itemId, publication);
   const terminal = planQueueResult(req, publication, channel);
   if (terminal) return terminal;
 
@@ -1108,10 +1162,11 @@ async function processPlanItem(
       caption,
       String(socialAsset.altText || article.featured_image_alt || article.title || "").slice(0, 1000),
     );
-    await updatePlanPublication(ctx, itemId, {
+    const savedContainer = await updatePlanPublication(ctx, itemId, {
       external_post_id: `container:${creationId}`,
       updated_at: new Date().toISOString(),
     });
+    if (!savedContainer) throw new Error("Contenitore Instagram non registrato: invio annullato");
     await waitContainerReady(instagramToken, creationId, "contenitore immagine");
 
     try {
@@ -1119,12 +1174,12 @@ async function processPlanItem(
     } catch (error) {
       const err = error as any;
       if (err?.phase === "publish_ambiguous") {
-        await updatePlanPublication(ctx, itemId, {
+        await updateRows(ctx, `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(claimed.attempts || 0)}`, {
           status: "publishing",
-          last_error: `ESITO INCERTO: media_publish del post statico inviato ma risposta non verificabile. Non ritentare automaticamente. Contenitore ${creationId}.`,
+          last_error: `ESITO INCERTO: media_publish del post statico inviato ma risposta non verificabile. Non ritentare automaticamente. Contenitore ${creationId}. ${ambiguousDetail(err)}`,
           updated_at: new Date().toISOString(),
         }).catch(() => null);
-        return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", published: false });
+        return json(req, { ok: true, version: VERSION, result: "in_progress", published: false });
       }
       throw error;
     }
@@ -1138,16 +1193,16 @@ async function processPlanItem(
       updated_at: now,
     });
     if (!updated) {
-      await updatePlanPublication(ctx, itemId, {
-        status: "publishing",
+      await updateRows(ctx, `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(claimed.attempts || 0)}`, {
+          status: "publishing",
         external_post_id: mediaId,
         last_error: `ESITO INCERTO: Instagram ha restituito il media ID ${mediaId}, ma il database non ha confermato published. Non ritentare automaticamente.`,
         updated_at: new Date().toISOString(),
       }).catch(() => null);
-      return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", published: false });
+      return json(req, { ok: true, version: VERSION, result: "in_progress", published: false });
     }
 
-    const media = await publishedMedia(instagramToken, mediaId);
+    const media = await publishedMedia(instagramToken, mediaId).catch(() => null);
     if (media?.permalink) {
       await updatePlanPublication(ctx, itemId, {
         external_post_url: media.permalink,
@@ -1168,6 +1223,11 @@ async function processPlanItem(
   } catch (error) {
     const err = error as any;
     const message = err?.message || "Errore Instagram";
+    if (mediaId) {
+      await updateRows(ctx, `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(claimed.attempts || 0)}`, {
+          status: "publishing", external_post_id: mediaId, last_error: "ESITO INCERTO: media ID ricevuto, conferma database non verificabile.", updated_at: new Date().toISOString() }).catch(() => null);
+      return json(req, { ok: true, version: VERSION, result: "in_progress", published: false });
+    }
     await updatePlanPublication(ctx, itemId, {
       status: "failed",
       last_error: String(message).slice(0, 1000),
@@ -1341,7 +1401,7 @@ async function processArticleQueue(
       return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", published: false });
     }
 
-    const media = await publishedMedia(instagramToken, mediaId);
+    const media = await publishedMedia(instagramToken, mediaId).catch(() => null);
     if (media?.permalink) {
       await updatePublication(ctx, publicationId, {
         external_post_url: media.permalink,

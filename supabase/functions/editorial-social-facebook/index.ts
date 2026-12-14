@@ -264,7 +264,7 @@ function buildSocialSummary(article: any = {}, options: { maxChars?: number } = 
 
 const API_VERSION = "v26.0";
 const FACEBOOK_GRAPH = "https://graph.facebook.com";
-const VERSION = "0.12.87";
+const VERSION = "0.12.133";
 const SOCIAL_CARD_TEMPLATE_VERSIONS = new Set([
   "offertalogica_manual_cover_v1",
   "offertalogica_informa_card_v2",
@@ -779,10 +779,11 @@ async function createPagePost(pageToken, pageId, message, link) {
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const phase = response.status >= 500 ? "publish_ambiguous" : "publish_rejected";
+    const phase = response.status >= 500 || [408, 429].includes(response.status) || !payload?.error ? "publish_ambiguous" : "publish_rejected";
     throw Object.assign(new Error("Facebook non ha accettato la pubblicazione"), {
       status: 502,
       meta: metaError(payload),
+      meta_http_status: response.status,
       phase,
     });
   }
@@ -825,10 +826,11 @@ async function createPagePhotoPost(pageToken, pageId, caption, imageUrl) {
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const phase = response.status >= 500 ? "publish_ambiguous" : "publish_rejected";
+    const phase = response.status >= 500 || [408, 429].includes(response.status) || !payload?.error ? "publish_ambiguous" : "publish_rejected";
     throw Object.assign(new Error("Facebook non ha accettato la pubblicazione della foto"), {
       status: 502,
       meta: metaError(payload),
+      meta_http_status: response.status,
       phase,
     });
   }
@@ -848,9 +850,9 @@ async function publishedPost(pageToken, postId) {
     encodeURIComponent(postId),
     "id,permalink_url,created_time",
   );
-  if (!response.ok) return null;
+  if (!response.ok || !payload?.id) return null;
   return {
-    id: String(payload?.id || postId),
+    id: String(payload.id),
     permalink_url: validHttps(String(payload?.permalink_url || "")) ? String(payload.permalink_url) : "",
     created_time: String(payload?.created_time || ""),
   };
@@ -1070,9 +1072,53 @@ async function loadPlanItemContext(ctx, itemId) {
   return { item, article, socialAsset, destination: trackedPlanDestination(destination, item, PLATFORM) };
 }
 
+// Verifica la presenza tramite la Pagina; in assenza di prova non inviare una seconda foto.
+const PLAN_RECONCILE_MS = 35 * 60 * 1000;
+function needsPlanReconciliation(publication) {
+  const at = Date.parse(String(publication?.last_attempt_at || ""));
+  return publication?.status === "publishing" && (
+    String(publication.last_error || "").startsWith("ESITO INCERTO:") || (Number.isFinite(at) && Date.now() - at > PUBLISHING_STALE_MS)
+  );
+}
+function ambiguousDetail(err) {
+  return [err?.meta_http_status != null ? `HTTP ${Number(err.meta_http_status)}` : "", err?.meta?.code != null ? `Meta code ${Number(err.meta.code)}` : "", err?.meta?.subcode != null ? `subcode ${Number(err.meta.subcode)}` : "", err?.meta?.trace_id ? `trace ${String(err.meta.trace_id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100)}` : ""].filter(Boolean).join("; ");
+}
+async function reconcilePlanPublication(req, ctx, pageToken, pageId, itemId, publication) {
+  const attemptedAt = Date.parse(String(publication.last_attempt_at || ""));
+  const storedId = String(publication.external_post_id || "");
+  try {
+    let match = storedId ? await publishedPost(pageToken, storedId) : null;
+    if (!match && Number.isFinite(attemptedAt)) {
+      const { socialAsset, destination } = await loadPlanItemContext(ctx, itemId);
+      const message = socialAsset ? [socialAsset.facebookText, destination].filter(Boolean).join("\n\n").slice(0, MAX_MESSAGE_CHARS) : "";
+      if (message) {
+        const { response, payload } = await facebookGet(pageToken, `${encodeURIComponent(pageId)}/published_posts?limit=25`, "id,message,created_time,permalink_url");
+        const candidates = response.ok && Array.isArray(payload?.data) ? payload.data.filter(post => {
+          const at = Date.parse(String(post?.created_time || ""));
+          return post?.id && String(post.message || "").trim() === message.trim() && at >= attemptedAt - 5000 && at <= attemptedAt + PLAN_RECONCILE_MS;
+        }) : [];
+        if (candidates.length === 1) match = candidates[0];
+      }
+    }
+    if (match?.id) {
+      const now = new Date().toISOString();
+      const rows = await updateRows(ctx,
+        `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(publication.attempts || 0)}`,
+        { status: "published", external_post_id: String(match.id), external_post_url: match.permalink_url || null,
+          published_at: Number.isFinite(Date.parse(match.created_time)) ? new Date(match.created_time).toISOString() : now,
+          last_error: null, updated_at: now });
+      if (rows[0]) return json(req, { ok: true, version: VERSION, result: "published", status: "published", published: true, reconciled: true, external_post_id: String(match.id), external_post_url: match.permalink_url || null });
+    }
+  } catch { /* Una lettura fallita non autorizza un nuovo invio. */ }
+  const pending = Number.isFinite(attemptedAt) && Date.now() - attemptedAt < PLAN_RECONCILE_MS;
+  const result = pending ? "in_progress" : "ambiguous_publish";
+  return json(req, { ok: true, version: VERSION, result, status: result, published: false, error: "ESITO INCERTO: verifica del post Facebook non conclusiva; nessun nuovo invio." });
+}
+
 async function processPlanItem(req, ctx, pageToken, pageId, itemId) {
   const channel = await loadChannel(ctx);
   const publication = await loadPlanPublication(ctx, itemId);
+  if (channel?.enabled && needsPlanReconciliation(publication)) return await reconcilePlanPublication(req, ctx, pageToken, pageId, itemId, publication);
   const terminal = planTerminalResult(req, publication, channel);
   if (terminal) return terminal;
 
@@ -1109,13 +1155,13 @@ async function processPlanItem(req, ctx, pageToken, pageId, itemId) {
       updated_at: now,
     });
     if (!updated) {
-      await updatePlanPublication(ctx, itemId, {
-        status: "publishing",
+      await updateRows(ctx, `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(claimed.attempts || 0)}`, {
+          status: "publishing",
         external_post_id: postId,
         last_error: "ESITO INCERTO: foto creata su Facebook ma conferma database non riuscita. Non ritentare automaticamente.",
         updated_at: new Date().toISOString(),
       }).catch(() => null);
-      return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", status: "ambiguous_publish", published: false, external_post_id: postId });
+      return json(req, { ok: true, version: VERSION, result: "in_progress", status: "in_progress", published: false, external_post_id: postId });
     }
     return json(req, {
       ok: true,
@@ -1132,14 +1178,14 @@ async function processPlanItem(req, ctx, pageToken, pageId, itemId) {
   } catch (error) {
     const err = error;
     const messageText = err?.message || "Errore Facebook";
-    if (err?.phase === "publish_ambiguous") {
-      await updatePlanPublication(ctx, itemId, {
-        status: "publishing",
+    if (postId || err?.phase === "publish_ambiguous") {
+      await updateRows(ctx, `editorial_social_plan_publications?social_plan_item_id=eq.${encodeURIComponent(itemId)}&platform=eq.${PLATFORM}&status=eq.publishing&attempts=eq.${Number(claimed.attempts || 0)}`, {
+          status: "publishing",
         external_post_id: postId || null,
-        last_error: `ESITO INCERTO: ${String(messageText).slice(0, 900)} Non ritentare automaticamente.`,
+        last_error: `ESITO INCERTO: ${String(messageText).slice(0, 700)} ${ambiguousDetail(err)} Non ritentare automaticamente.`,
         updated_at: new Date().toISOString(),
       }).catch(() => null);
-      return json(req, { ok: true, version: VERSION, result: "ambiguous_publish", status: "ambiguous_publish", published: false, external_post_id: postId || null, meta: err?.meta || null });
+      return json(req, { ok: true, version: VERSION, result: "in_progress", status: "in_progress", published: false, external_post_id: postId || null, meta: err?.meta || null });
     }
     await updatePlanPublication(ctx, itemId, {
       status: "failed",
@@ -1260,7 +1306,7 @@ async function processArticleQueue(req, ctx, pageToken, pageId, articleId, optio
     });
   } catch (error) {
     const phase = String(error?.phase || "");
-    if (phase === "publish_ambiguous") {
+    if (postId || phase === "publish_ambiguous") {
       await markAmbiguous(ctx, publicationId, error?.message || "Pubblicazione Facebook non verificabile", postId || null).catch(() => null);
       return json(req, {
         ok: true,
