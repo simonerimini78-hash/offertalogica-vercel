@@ -3,7 +3,7 @@ import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent, estimateEditorialImageUsdCost } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.134";
+const VERSION = "0.12.135";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -3992,25 +3992,41 @@ async function resumeEditorialAutomaticCycle(user, payload = {}) {
   };
 }
 
+// La provenienza dello slot deve essere conservata anche dopo il PATCH background_started.
+function schedulerPrepareSlotMatchesJob(slotRun, job) {
+  if (!slotRun || slotRun.run_type !== "article_prepare" || slotRun.status !== "running"
+    || job?.source !== "scheduler" || String(job.scheduler_slot_run_id || "") !== String(slotRun.id || "")
+    || !slotRun.details?.scheduler_key || slotRun.details?.slot_kind !== "article_prepare") return false;
+  const source = slotRun.details.source;
+  if (source && source !== "scheduler") return false;
+  // I vecchi PATCH potevano perdere source/version. Accetta solo il job che identifica
+  // esattamente lo slot e lo stesso articolo/opportunità, non un job successivo.
+  if (!source && (!validUuid(slotRun.article_id) || !validUuid(slotRun.opportunity_id)
+    || String(job.article_id || "") !== String(slotRun.article_id)
+    || String(job.opportunity_id || "") !== String(slotRun.opportunity_id))) return false;
+  return true;
+}
+
 async function schedulerFinishArticlePrepareSlot(job, status, stage, errorMessage = null) {
   const slotRunId = String(job?.scheduler_slot_run_id || "");
-  if (!validUuid(slotRunId) || job?.source !== "scheduler") return;
+  if (!validUuid(slotRunId) || job?.source !== "scheduler") return false;
   const rows = await serviceFetch(`editorial_automation_runs?select=id,run_type,status,details,opportunity_id,article_id&id=eq.${encodeURIComponent(slotRunId)}&limit=1`);
   const slotRun = rows?.[0];
-  if (!slotRun || slotRun.run_type !== "article_prepare"
-    || slotRun?.details?.source !== "scheduler"
-    || !slotRun?.details?.scheduler_key
-    || !["running", "failed", "success"].includes(String(slotRun.status || ""))) return;
-  // Non modificare uno slot gia' concluso: richieste di polling concorrenti non
-  // devono sovrascrivere un esito registrato in precedenza.
-  if (slotRun.status !== "running") return;
-  await automationRunFinish(slotRun, status, {
-    opportunity_id: validUuid(String(job.opportunity_id || "")) ? job.opportunity_id : (slotRun.opportunity_id || null),
-    article_id: job.article_id || slotRun.article_id || null,
-    last_error: status === "failed" ? String(errorMessage || "Generazione non completata").slice(0, 2000) : null,
-    details: { ...slotRun.details, stage, completed_opportunity_id: job.opportunity_id || null,
-      publication_performed: false, generation_finished_at: new Date().toISOString() },
-  });
+  if (!schedulerPrepareSlotMatchesJob(slotRun, job)) return false;
+  const finishedAt = new Date().toISOString();
+  const updated = await serviceFetch(`editorial_automation_runs?id=eq.${encodeURIComponent(slotRunId)}&status=eq.running`, {
+    method: "PATCH", prefer: "return=representation",
+    body: {
+      status, finished_at: finishedAt,
+      opportunity_id: validUuid(String(job.opportunity_id || "")) ? job.opportunity_id : slotRun.opportunity_id || null,
+      article_id: job.article_id || slotRun.article_id || null,
+      last_error: status === "failed" ? String(errorMessage || "Generazione non completata").slice(0, 2000) : null,
+      details: { ...slotRun.details, version: VERSION, source: "scheduler", stage,
+        completed_opportunity_id: job.opportunity_id || slotRun.opportunity_id || null,
+        publication_performed: false, generation_finished_at: job.finished_at || finishedAt },
+    },
+  }).catch(() => null);
+  return Boolean(updated?.[0]?.id);
 }
 
 async function checkEditorialArticlePackage(user, payload = {}) {
@@ -7581,7 +7597,7 @@ async function schedulerRecoverArticleSources(user, opportunity, errorMessage) {
     // Il numero di ripartenze resta limitato per evitare loop e costi indefiniti.
     const attempts = Number(previous.retry_start_attempts || 0);
     if (attempts >= 3) {
-      await schedulerFinishArticlePrepareSlot(currentJob, "failed", "second_search_could_not_start", reason);
+      await schedulerFinishArticlePrepareSlot({ ...currentJob, opportunity_id: opportunity.id }, "failed", "second_search_could_not_start", reason);
       return { action: "article_sources_retry_start_failed",
         opportunity_id: opportunity.id, reason: "second_search_could_not_start" };
     }
@@ -7618,12 +7634,12 @@ async function schedulerRecoverArticleSources(user, opportunity, errorMessage) {
   // esclusi in precedenza, prima di creare la bozza dell'alternativa.
   const settings = await automationSchedulerSettings();
   if (!settings?.enabled) {
-    await schedulerFinishArticlePrepareSlot(currentJob, "failed", "scheduler_disabled", reason);
+    await schedulerFinishArticlePrepareSlot({ ...currentJob, opportunity_id: opportunity.id }, "failed", "scheduler_disabled", reason);
     return { action: "article_sources_no_alternative_scheduler_disabled", opportunity_id: opportunity.id };
   }
   const next = await schedulerSelectOpportunity(user, settings);
   if (!next?.id || next.id === opportunity.id || next.status !== "selected" || next.opportunity_type !== "new_article") {
-    await schedulerFinishArticlePrepareSlot(currentJob, "failed", "sources_exhausted", reason);
+    await schedulerFinishArticlePrepareSlot({ ...currentJob, opportunity_id: opportunity.id }, "failed", "sources_exhausted", reason);
     return { action: "article_sources_no_eligible_alternative", opportunity_id: opportunity.id,
       reason: "all_available_topics_exhausted_or_ineligible" };
   }
@@ -7680,7 +7696,7 @@ async function schedulerResumeArticleGeneration(user) {
         return schedulerRecoverArticleSources(user, refreshed || opportunity, errorMessage);
       }
       if (job.source === "scheduler") {
-        await schedulerFinishArticlePrepareSlot(job, "failed", "generation_failed", errorMessage);
+        await schedulerFinishArticlePrepareSlot({ ...job, opportunity_id: opportunity.id }, "failed", "generation_failed", errorMessage);
       }
       return { action: "article_generation_failed", opportunity_id: opportunity.id,
         source: job.source, error: errorMessage };
@@ -8406,6 +8422,8 @@ async function schedulerProcessSlot(slot, user, settings, runs, local, recoveryO
   const attemptState = schedulerSlotAttemptState(runs, schedulerKey);
   const authSecretRecovery = schedulerArticlePublishAuthRecoverable(slot, runs, schedulerKey);
   const details = {
+    version: VERSION,
+    source: "scheduler",
     scheduler_key: schedulerKey,
     slot_id: slot.id,
     slot_kind: slot.kind,
@@ -8566,41 +8584,39 @@ async function schedulerProcessSlot(slot, user, settings, runs, local, recoveryO
 
 async function schedulerRecoverOrphanedPrepareSlot(runs) {
   const now = Date.now();
-  const orphan = (runs || []).find((run) =>
-    run.run_type === "article_prepare" && run.status === "running"
-    && run?.details?.source === "scheduler"
+  const candidates = (runs || []).filter(run => run.run_type === "article_prepare" && run.status === "running"
+    && (!run?.details?.source || run.details.source === "scheduler")
+    && run?.details?.scheduler_key && run?.details?.slot_kind === "article_prepare"
     && run?.details?.stage === "background_started"
-    && Number.isFinite(Date.parse(run.started_at || run.created_at || ""))
-    && now - Date.parse(run.started_at || run.created_at || "") > EDITORIAL_JOB_MAX_AGE_MS
-  );
-  if (!orphan) return null;
-  // Il pacchetto potrebbe essere stato salvato correttamente prima di un errore
-  // nel solo aggiornamento dello slot. Non trasformare un QA riuscito in fallimento.
-  if (validUuid(String(orphan.opportunity_id || ""))) {
-    const rows = await serviceFetch(`editorial_research_opportunities?select=id,evidence,target_article_id&` +
-      `id=eq.${encodeURIComponent(orphan.opportunity_id)}&limit=1`);
-    const opportunity = rows?.[0] || null;
-    const job = opportunity?.evidence?.article_generation_job || {};
-    const generation = opportunity?.evidence?.article_generation || {};
-    if (job.status === "completed" && generation.status === "draft_ready_for_review"
-      && validUuid(String(opportunity?.target_article_id || ""))) {
-      await schedulerFinishArticlePrepareSlot({ ...job, source: "scheduler",
-        scheduler_slot_run_id: orphan.id, opportunity_id: opportunity.id,
-        article_id: opportunity.target_article_id }, "success", "draft_ready_for_review");
-      return { action: "article_prepare_orphan_completed", opportunity_id: opportunity.id,
-        article_id: opportunity.target_article_id };
+    && Number.isFinite(Date.parse(run.started_at || run.created_at || "")));
+  for (const orphan of candidates.slice(0, 5)) {
+    if (validUuid(String(orphan.opportunity_id || ""))) {
+      const rows = await serviceFetch(`editorial_research_opportunities?select=id,evidence,target_article_id&id=eq.${encodeURIComponent(orphan.opportunity_id)}&limit=1`);
+      const opportunity = rows?.[0] || null;
+      const job = opportunity?.evidence?.article_generation_job || {};
+      const generation = opportunity?.evidence?.article_generation || {};
+      const matchedJob = { ...job, opportunity_id: opportunity?.id };
+      if (schedulerPrepareSlotMatchesJob(orphan, matchedJob) && job.status === "completed"
+        && generation.status === "draft_ready_for_review" && job.response_id && generation.response_id === job.response_id
+        && String(opportunity?.target_article_id || "") === String(job.article_id || "")
+        && validUuid(job.article_id)) {
+        const closed = await schedulerFinishArticlePrepareSlot(matchedJob, "success", "draft_ready_for_review");
+        if (closed) return { action: "article_prepare_orphan_completed", opportunity_id: opportunity.id, article_id: job.article_id };
+        continue;
+      }
     }
+    // Per gli slot legacy privi di provenienza, niente scadenze o riscritture senza prova del job.
+    if (orphan.details.source !== "scheduler" || now - Date.parse(orphan.started_at || orphan.created_at) <= EDITORIAL_JOB_MAX_AGE_MS) continue;
+    const reason = "Slot preparazione scaduto senza esito definitivo dopo 90 minuti";
+    await automationRunFinish(orphan, "failed", {
+      opportunity_id: orphan.opportunity_id || null,
+      article_id: orphan.article_id || null,
+      last_error: reason,
+      details: { ...orphan.details, stage: "expired_without_final_qa", expired_at: new Date().toISOString(), publication_performed: false },
+    });
+    return { action: "article_prepare_orphan_recovered", opportunity_id: orphan.opportunity_id || null, article_id: orphan.article_id || null, reason };
   }
-  const reason = "Slot preparazione scaduto senza esito definitivo dopo 90 minuti";
-  await automationRunFinish(orphan, "failed", {
-    opportunity_id: orphan.opportunity_id || null,
-    article_id: orphan.article_id || null,
-    last_error: reason,
-    details: { ...(orphan.details || {}), stage: "expired_without_final_qa",
-      expired_at: new Date().toISOString(), publication_performed: false },
-  });
-  return { action: "article_prepare_orphan_recovered", opportunity_id: orphan.opportunity_id || null,
-    article_id: orphan.article_id || null, reason };
+  return null;
 }
 
 // Recupero unicamente di preparazioni fallite PRIMA della generazione AI per lo slug.
@@ -8672,7 +8688,8 @@ async function editorialAutopilotTick() {
   if (generation) return { ok: true, version: VERSION, active: true, ...generation };
 
   const orphan = await schedulerRecoverOrphanedPrepareSlot(runs);
-  if (orphan) return { ok: true, version: VERSION, active: true, ...orphan };
+  if (orphan?.action === "article_prepare_orphan_completed") runs = await automationSchedulerRuns(120);
+  else if (orphan) return { ok: true, version: VERSION, active: true, ...orphan };
 
   const local = schedulerLocalParts(settings.timezone || "Europe/Rome");
   const schedule = await serviceFetch("editorial_automation_schedule?select=*&enabled=eq.true&order=sort_order.asc");
