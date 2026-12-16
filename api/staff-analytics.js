@@ -3,7 +3,7 @@ import { json, requireAllowedBrowserOrigin } from "../lib/http.js";
 import { enforceRateLimit } from "../lib/rateLimit.js";
 import { recordEditorialArticleAiEconomicEvent, recordEditorialImageAiEconomicEvent, recordEditorialSupportAiEconomicEvent, estimateEditorialImageUsdCost } from "../lib/editorialAiEconomics.js";
 
-const VERSION = "0.12.133";
+const VERSION = "0.12.134";
 const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const SEARCH_CONSOLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SEARCH_CONSOLE_API = "https://www.googleapis.com/webmasters/v3";
@@ -2249,7 +2249,8 @@ function normalizeArticleSlug(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 120);
+    .slice(0, 120)
+    .replace(/-+$/g, "");
 }
 
 async function classifyEditorialOpportunity(user, idValue, typeValue) {
@@ -2316,7 +2317,7 @@ async function prepareEditorialDraft(user, idValue) {
   if (!author?.id) throw new Error("Profilo autore attivo non disponibile per questo account");
 
   const title = String(opportunity.topic || "Bozza editoriale").trim().slice(0, 140) || "Bozza editoriale";
-  const baseSlug = normalizeArticleSlug(title).slice(0, 76) || "bozza-editoriale";
+  const baseSlug = normalizeArticleSlug(title).slice(0, 76).replace(/-+$/g, "") || "bozza-editoriale";
   const slug = `${baseSlug}-${id}`.slice(0, 120);
   const article = await editorialArticleCreate(user, {
     title,
@@ -6092,7 +6093,8 @@ async function schedulerPrepareMissingSocialAsset(user, options = {}) {
     : "";
   const selectedOnly = options?.selectedOnly === true;
   const statusFilter = selectedOnly ? "eq.selected" : "in.(selected,completed)";
-  const rows = await serviceFetch(`editorial_research_opportunities?select=${opportunitySelect()}&status=${statusFilter}&opportunity_type=eq.new_article&order=updated_at.asc&limit=80`);
+  const targetOpportunity = validUuid(String(options?.targetOpportunityId || "")) ? `&id=eq.${encodeURIComponent(options.targetOpportunityId)}` : "";
+  const rows = await serviceFetch(`editorial_research_opportunities?select=${opportunitySelect()}&status=${statusFilter}&opportunity_type=eq.new_article${targetOpportunity}&order=updated_at.asc&limit=80`);
   // Il ciclo editoriale corrente ha priorita' sulle rigenerazioni manuali di cicli gia' chiusi:
   // un vecchio post non deve mai impedire bozza/pubblicazione/follow-up del nuovo articolo.
   const orderedRows = [...(rows || [])].sort((left, right) => {
@@ -7288,7 +7290,7 @@ const SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY = 3;
 function schedulerSlotAttemptState(runs, schedulerKey) {
   const matching = (runs || []).filter((run) => run?.details?.scheduler_key === schedulerKey);
   const failedAttempts = matching.filter((run) => String(run?.status || "") === "failed").length;
-  const consumed = matching.some((run) => String(run?.status || "") !== "failed" || run?.details?.stage === "manual_social_check_required")
+  const consumed = matching.some((run) => String(run?.status || "") !== "failed" || ["manual_social_check_required", "waiting_article_preparation"].includes(run?.details?.stage))
     || failedAttempts >= SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY;
   return { failedAttempts, consumed };
 }
@@ -7427,6 +7429,7 @@ function schedulerArticlePublishAuthRecoverable(slot, runs, schedulerKey) {
 function schedulerArticlePublishHumanReviewRecoverable(slot, runs, schedulerKey) {
   if (String(slot?.kind || "") !== "article_publish") return false;
   const matching = (runs || []).filter((run) => run?.details?.scheduler_key === schedulerKey);
+  if (matching.some((run) => run?.details?.stage === "manual_social_check_required")) return false;
   if (matching.some((run) =>
     String(run?.status || "") === "success"
     && (run?.details?.publication_performed === true || String(run?.details?.stage || "") === "completed")
@@ -7807,8 +7810,17 @@ function schedulerLatestArticleCycleRun(runs) {
   ) || null;
 }
 
-async function schedulerArticleCycleContext(runs) {
-  const run = schedulerLatestArticleCycleRun(runs);
+function schedulerRunInEditorialWeek(run, local) {
+  const zone = local?.time_zone || "Europe/Rome";
+  const week = schedulerEditorialWeekStartMs(zone, new Date(`${local.date}T12:00:00Z`));
+  const when = run?.details?.local_date ? new Date(`${run.details.local_date}T12:00:00Z`) : new Date(run?.started_at || run?.created_at || "");
+  return Number.isFinite(week) && schedulerEditorialWeekStartMs(zone, when) === week;
+}
+
+async function schedulerArticleCycleContext(runs, local = null) {
+  // Lo slot articolo non deve ripescare una preparazione della settimana precedente.
+  // Follow-up e post collegato mantengono il proprio ciclo anche a cavallo della settimana.
+  const run = schedulerLatestArticleCycleRun(local ? (runs || []).filter(r => schedulerRunInEditorialWeek(r, local)) : runs);
   if (run) {
     const [articleRows, opportunityRows] = await Promise.all([
       serviceFetch(`editorial_articles?select=*&id=eq.${encodeURIComponent(run.article_id)}&limit=1`),
@@ -7817,6 +7829,7 @@ async function schedulerArticleCycleContext(runs) {
     const article = articleRows?.[0] || null;
     const opportunity = opportunityRows?.[0] || null;
     if (article?.id && opportunity?.id
+      && String(opportunity.target_article_id || "") === String(article.id)
       && String(opportunity.status || "") === "selected"
       && String(opportunity.opportunity_type || "") === "new_article") {
       return { run, article, opportunity };
@@ -7838,7 +7851,7 @@ async function schedulerArticleCycleContext(runs) {
 
     const handoff = articleAutomationHandoff(opportunity);
     if (handoff && String(handoff.status || "") === "armed" && String(handoff.article_id || "") === articleId) {
-      if (articleAutomationHandoffMatches(opportunity, article)) {
+      if (articleAutomationHandoffMatches(opportunity, article) && (!local || schedulerRunInEditorialWeek({ started_at: handoff.armed_at }, local))) {
         return { run: null, article, opportunity, handoff: true };
       }
       if (String(article.status || "") !== "published") continue;
@@ -7848,6 +7861,7 @@ async function schedulerArticleCycleContext(runs) {
     // anche se la pubblicazione e' stata completata manualmente prima dell'introduzione dell'handoff.
     // Limitiamo il fallback al ciclo selezionato, generato dall'Autopilota e con piano social collegato,
     // cosi' una vecchia opportunita' o un articolo estraneo non possono diventare il ciclo corrente.
+    if (local) continue;
     const generation = opportunity?.evidence?.article_generation;
     if (String(article.status || "") !== "published") continue;
     if (!generation || String(generation.status || "") !== "draft_ready_for_review") continue;
@@ -8108,6 +8122,7 @@ async function schedulerPublishArticleIntro(user, context, platforms) {
   }
   await schedulerEnsureSocialRuntime(user, platforms);
   let nextContext = context;
+  const articlePublishedNow = context.article.status !== "published";
   if (!schedulerGeneratedArticleIsUntouched(context) && context.article.status !== "published") {
     return {
       blocked: true,
@@ -8191,7 +8206,8 @@ async function schedulerPublishArticleIntro(user, context, platforms) {
     article: nextContext.article,
     opportunity: nextContext.opportunity,
     social: results,
-    publication_performed: true,
+    publication_performed: !ambiguous,
+    new_publication_performed: articlePublishedNow || Object.values(results).some(payload => payload?.result === "published"),
   };
 }
 
@@ -8385,7 +8401,7 @@ async function schedulerPublishPlanItem(user, context, slotKind, enabledPlatform
   };
 }
 
-async function schedulerProcessSlot(slot, user, settings, runs, local) {
+async function schedulerProcessSlot(slot, user, settings, runs, local, recoveryOpportunity = null) {
   const schedulerKey = `${local.date}:${slot.id}`;
   const attemptState = schedulerSlotAttemptState(runs, schedulerKey);
   const authSecretRecovery = schedulerArticlePublishAuthRecoverable(slot, runs, schedulerKey);
@@ -8399,8 +8415,9 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
     stage: "started",
     slot_only: true,
     attempt: attemptState.failedAttempts + 1,
-    max_attempts: authSecretRecovery ? SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY + 1 : SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY,
+    max_attempts: authSecretRecovery || recoveryOpportunity ? SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY + 1 : SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY,
     ...(authSecretRecovery ? { recovery_reason: "social_auth_secret_v0.12.50" } : {}),
+    ...(recoveryOpportunity ? { recovery_reason: "article_slug_invalid_v0.12.134" } : {}),
   };
   const run = await automationSchedulerRunStart(String(slot.kind || "research"), details);
   if (!run?.id) throw new Error("Autopilota: run schedulato non creato");
@@ -8418,7 +8435,7 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
         await automationRunFinish(run, "success", { details: { ...details, stage: "skipped", reason: "article_frequency_weeks" } });
         return { action: "article_prepare_skipped", reason: "article_frequency_weeks" };
       }
-      const opportunity = await schedulerSelectOpportunity(user, settings);
+      const opportunity = recoveryOpportunity || await schedulerSelectOpportunity(user, settings);
       if (!opportunity?.id) {
         await automationRunFinish(run, "success", { details: { ...details, stage: "completed", no_publish: true, reason: "no_opportunity" } });
         return { action: "article_prepare_no_opportunity" };
@@ -8431,6 +8448,9 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
         selection_fallback_below_threshold: Boolean(selection.fallback_below_threshold),
       };
       if (opportunity.opportunity_type === "new_article") {
+        await serviceFetch(`editorial_automation_runs?id=eq.${encodeURIComponent(run.id)}`, {
+          method: "PATCH", prefer: "return=minimal", body: { opportunity_id: opportunity.id },
+        });
         const enabledPlatforms = await editorialEnabledSocialPlatforms();
         const result = await generateEditorialArticlePackage(user, {
           id: opportunity.id, platforms: enabledPlatforms, scheduler_slot_run_id: run.id,
@@ -8457,7 +8477,11 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
       return { action: `${slot.kind}_waiting_human_approval`, publication_performed: false };
     }
 
-    const context = await schedulerArticleCycleContext(runs);
+    const context = await schedulerArticleCycleContext(runs, slot.kind === "article_publish" ? local : null);
+    if (!context && slot.kind === "article_publish") {
+      await automationRunFinish(run, "failed", { last_error: "Nessun articolo preparato per il ciclo editoriale corrente", details: { ...details, stage: "waiting_article_preparation", publication_performed: false, reason: "no_current_article_cycle" } });
+      return { action: "article_publish_waiting_article_preparation", publication_performed: false, reason: "no_current_article_cycle" };
+    }
     if (!context) {
       await automationRunFinish(run, "success", { details: { ...details, stage: "skipped", publication_performed: false, reason: "no_article_cycle" } });
       return { action: `${slot.kind}_skipped`, reason: "no_article_cycle", publication_performed: false };
@@ -8485,17 +8509,19 @@ async function schedulerProcessSlot(slot, user, settings, runs, local) {
         });
         return { action: "article_publish_waiting_social_retry", ...result };
       }
-      await automationRunFinish(run, "success", {
+      await automationRunFinish(run, result.ambiguous ? "failed" : "success", {
+        last_error: result.ambiguous ? "Esito social incerto: controllo manuale richiesto" : null,
         opportunity_id: context.opportunity.id,
         article_id: context.article.id,
         details: {
           ...details,
-          stage: result.ambiguous ? "manual_social_check_required" : "completed",
-          publication_performed: true,
+          stage: result.ambiguous ? "manual_social_check_required" : (result.new_publication_performed ? "completed" : "already_published"),
+          publication_performed: Boolean(result.publication_performed),
+          new_publication_performed: Boolean(result.new_publication_performed),
           social: result.social,
         },
       });
-      return { action: result.ambiguous ? "article_published_social_check_required" : "article_published", ...result };
+      return { action: result.ambiguous ? "article_published_social_check_required" : (result.new_publication_performed ? "article_published" : "article_already_published"), ...result };
     }
 
     if (slot.kind === "social_followup" || slot.kind === "social_related") {
@@ -8577,6 +8603,62 @@ async function schedulerRecoverOrphanedPrepareSlot(runs) {
     article_id: orphan.article_id || null, reason };
 }
 
+// Recupero unicamente di preparazioni fallite PRIMA della generazione AI per lo slug.
+function schedulerPublishRelevantRuns(slot, runs, local) {
+  if (slot?.kind !== "article_publish") return runs;
+  const current = schedulerLatestArticleCycleRun((runs || []).filter(r => schedulerRunInEditorialWeek(r, local)));
+  if (!current) return runs;
+  const key = `${local.date}:${slot.id}`;
+  return (runs || []).filter(run => {
+    if (run?.details?.scheduler_key !== key) return true;
+    if (run?.details?.stage === "waiting_article_preparation") {
+      const completed = Date.parse(current.finished_at || current.started_at || "");
+      const waiting = Date.parse(run.finished_at || run.started_at || "");
+      return !(Number.isFinite(completed) && Number.isFinite(waiting) && completed > waiting);
+    }
+    const social = Object.values(run?.details?.social || {});
+    // Il falso successo legacy è ignorato solo quando un'altra bozza della settimana è pronta.
+    return !(run.status === "success" && validUuid(run.article_id) && run.article_id !== current.article_id
+      && run?.details?.stage === "completed" && social.length > 0
+      && social.every(payload => payload?.result === "already_published"));
+  });
+}
+
+async function schedulerRecoverSlugPreparation(user, settings, runs, local, schedule) {
+  if (String(settings?.execution_mode || "") !== "automatic" || Number(settings?.max_articles_per_cycle) <= 0) return null;
+  const publishSlot = (schedule || []).find(slot => slot.kind === "article_publish" && Number(slot.weekday) === local.weekday && schedulerSlotMinutes(slot.time_local) !== null && local.minutes >= schedulerSlotMinutes(slot.time_local));
+  if (!publishSlot || !schedulerArticleFrequencyAllows(settings, runs)) return null;
+  const weekRuns = (runs || []).filter(r => r?.run_type === "article_prepare" && schedulerRunInEditorialWeek(r, local));
+  if (weekRuns.some(r => r.status === "running" || (r.status === "success" && validUuid(r.article_id)))) return null;
+  const prepSlot = (schedule || []).find(slot => slot.kind === "article_prepare" && Number(slot.weekday) < local.weekday);
+  if (!prepSlot) return null;
+  const failed = weekRuns.filter(r => r?.details?.slot_id === prepSlot.id && r?.details?.scheduler_key);
+  if (failed.length !== SCHEDULER_SLOT_MAX_ATTEMPTS_PER_DAY || !failed.every(r => r.status === "failed" && r.last_error === "article_slug_invalid" && !r.article_id)) return null;
+  const key = failed[0].details.scheduler_key;
+  const prepDate = String(failed[0].details.local_date || "");
+  if (!prepDate || !failed.every(r => r.details.scheduler_key === key)) return null;
+  const ids = [...new Set(failed.map(r => r.opportunity_id).filter(validUuid))];
+  if (ids.length > 1) return null;
+  const rows = await serviceFetch(`editorial_research_opportunities?select=${opportunitySelect()}&status=eq.selected&opportunity_type=eq.new_article&target_article_id=is.null&order=updated_at.desc&limit=20`);
+  const candidates = (rows || []).filter(o => {
+    const selection = o?.evidence?.selection;
+    const selected = new Date(selection?.selected_at || "");
+    return validUuid(o?.id) && (!ids.length || o.id === ids[0]) && selection?.origin === "scheduler"
+      && Number.isFinite(selected.getTime()) && schedulerLocalParts(local.time_zone, selected).date === prepDate
+      && !o?.evidence?.article_generation_job && !o?.evidence?.article_generation && !o?.evidence?.slug_recovery_claim;
+  });
+  if (candidates.length !== 1) return null;
+  const opportunity = candidates[0];
+  // Claim atomico sulla riga esistente, prima di qualsiasi chiamata AI. Un heartbeat concorrente non può acquisirla.
+  const now = new Date().toISOString();
+  const claimed = await serviceFetch(`editorial_research_opportunities?id=eq.${encodeURIComponent(opportunity.id)}&status=eq.selected&target_article_id=is.null&updated_at=eq.${encodeURIComponent(opportunity.updated_at)}`, {
+    method: "PATCH", prefer: "return=representation",
+    body: { evidence: { ...opportunity.evidence, slug_recovery_claim: { scheduler_key: key, claimed_at: now, version: VERSION } }, updated_at: now },
+  });
+  if (!claimed?.[0]?.id) return null;
+  return schedulerProcessSlot(prepSlot, user, settings, runs, { ...local, date: prepDate }, claimed[0]);
+}
+
 async function editorialAutopilotTick() {
   const settings = await automationSchedulerSettings();
   if (!settings?.enabled) return { ok: true, version: VERSION, active: false, action: "disabled" };
@@ -8592,23 +8674,26 @@ async function editorialAutopilotTick() {
   const orphan = await schedulerRecoverOrphanedPrepareSlot(runs);
   if (orphan) return { ok: true, version: VERSION, active: true, ...orphan };
 
-  const image = await schedulerPrepareMissingImage(user);
-  if (image) return { ok: true, version: VERSION, active: true, ...image };
-
   const local = schedulerLocalParts(settings.timezone || "Europe/Rome");
   const schedule = await serviceFetch("editorial_automation_schedule?select=*&enabled=eq.true&order=sort_order.asc");
   runs = runs.length ? runs : await automationSchedulerRuns(120);
+  const recoveredPrepare = await schedulerRecoverSlugPreparation(user, settings, runs, local, schedule);
+  if (recoveredPrepare) return { ok: true, version: VERSION, active: true, ...recoveredPrepare, local };
+
+  const image = await schedulerPrepareMissingImage(user);
+  if (image) return { ok: true, version: VERSION, active: true, ...image };
   const due = (schedule || []).filter((slot) => {
     if (Number(slot.weekday) !== local.weekday) return false;
     const minutes = schedulerSlotMinutes(slot.time_local);
     if (minutes === null || local.minutes < minutes) return false;
     const key = `${local.date}:${slot.id}`;
-    const attemptState = schedulerSlotAttemptState(runs, key);
+    const slotRuns = schedulerPublishRelevantRuns(slot, runs, local);
+    const attemptState = schedulerSlotAttemptState(slotRuns, key);
     if (!attemptState.consumed) return true;
-    return schedulerArticlePrepareRecoverable(slot, settings, runs, key)
-      || schedulerArticlePublishAuthRecoverable(slot, runs, key)
-      || schedulerArticlePublishHumanReviewRecoverable(slot, runs, key)
-      || schedulerSocialRetryRecoverable(slot, runs, key);
+    return schedulerArticlePrepareRecoverable(slot, settings, slotRuns, key)
+      || schedulerArticlePublishAuthRecoverable(slot, slotRuns, key)
+      || schedulerArticlePublishHumanReviewRecoverable(slot, slotRuns, key)
+      || schedulerSocialRetryRecoverable(slot, slotRuns, key);
   })[0] || null;
 
   // Ricerca e preparazione del nuovo articolo non dipendono dagli asset social di cicli precedenti.
@@ -8625,9 +8710,10 @@ async function editorialAutopilotTick() {
   try {
     // Quando uno slot e' gia' dovuto, prepariamo soltanto l'asset necessario a QUELLO slot.
     // Un'immagine del venerdi o del lunedi non puo' quindi ritardare la pubblicazione del mercoledi.
-    const socialAsset = dueAssetType
-      ? await schedulerPrepareMissingSocialAsset(user, { selectedOnly: true, targetPostType: dueAssetType, targetPlatforms: duePlatforms })
-      : await schedulerPrepareMissingSocialAsset(user);
+    const publishContext = dueKind === "article_publish" ? await schedulerArticleCycleContext(runs, local) : null;
+    const socialAsset = dueKind === "article_publish" && !publishContext ? null : (dueAssetType
+      ? await schedulerPrepareMissingSocialAsset(user, { selectedOnly: true, targetPostType: dueAssetType, targetPlatforms: duePlatforms, targetOpportunityId: publishContext?.opportunity?.id })
+      : await schedulerPrepareMissingSocialAsset(user));
     if (socialAsset) return { ok: true, version: VERSION, active: true, ...socialAsset };
   } catch (error) {
     socialAssetError = String(error?.message || error).slice(0, 1200);
