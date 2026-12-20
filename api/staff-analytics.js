@@ -1870,7 +1870,7 @@ async function fetchAnalyticsScanPage(from, to, select, cursor) {
   }
 }
 
-async function scanAnalyticsRows(from, to, select, project = row => row) {
+async function scanAnalyticsRows(from, to, select, project = row => row, concurrency = ANALYTICS_SCAN_CONCURRENCY) {
   if (!customerDbConfiguredForLandingAnalytics()) return [];
   const start = Date.parse(from), end = Date.parse(to);
   if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error("Periodo analytics non valido");
@@ -1900,16 +1900,25 @@ async function scanAnalyticsRows(from, to, select, project = row => row) {
       cursor = { id, created_at: timestamp };
     }
   };
-  const rows = [];
-  for (let index = 0; index < windows.length; index += ANALYTICS_SCAN_CONCURRENCY) {
-    const pages = await Promise.allSettled(windows.slice(index, index + ANALYTICS_SCAN_CONCURRENCY).map(readWindow));
-    for (const result of pages) {
-      if (result.status === "rejected") throw result.reason;
-      rows.push(...result.value);
-      if (rows.length > ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
+  // A bounded worker pool avoids waiting for the slowest window before the
+  // next one starts. Read recent (typically larger) windows first, but merge
+  // by original window index to keep chronological order and identical KPIs.
+  const chunks = new Array(windows.length);
+  let nextIndex = windows.length - 1, total = 0, failure = null;
+  const worker = async () => {
+    while (!failure && nextIndex >= 0) {
+      const index = nextIndex--;
+      try {
+        const rows = await readWindow(windows[index]);
+        total += rows.length;
+        if (total > ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
+        chunks[index] = rows;
+      } catch (error) { failure ||= error; }
     }
-  }
-  return rows;
+  };
+  await Promise.all(Array.from({length:Math.min(concurrency, windows.length)}, worker));
+  if (failure) throw failure;
+  return chunks.flat();
 }
 
 export async function loadFunnelRows(from, to) {
@@ -1928,11 +1937,13 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
   "missingFields","diagnosticCode","diagnosticCodes","analysisStage","analysisStages","documentKinds","commodities","mixedDocuments","mergeBlocked","pdfUploadOfferId","pdfUploadOfferName","pdfUploadProvider","reviewFieldCount","ocrReviewCount","fieldCount","skippedCount","engagementActiveSeconds","engagementLandingSeconds","engagementCalculatorSeconds","engagementOffersSeconds","engagementOtpSeconds","engagementFirstActionSeconds","engagementOffersReachedSeconds"
 ]);
 async function loadJourneySummaryRows(from = CAMPAIGN_BASELINE_ISO, to = new Date().toISOString()) {
-  const select = ["id", "lead_id", "event_type", "created_at", ...JOURNEY_SUMMARY_FIELDS.map(key => `j_${key}:payload->${key}`)].join(",");
-  return scanAnalyticsRows(from, to, select, ({id,lead_id,event_type,created_at,...fields}) => ({
+  // Select the JSONB once; extracting dozens of aliases in Postgres repeatedly
+  // detoasts each payload. Project the same exact keys in the API, never expose
+  // unprojected events in the overview response.
+  return scanAnalyticsRows(from, to, "id,lead_id,event_type,created_at,payload", ({id,lead_id,event_type,created_at,payload}) => ({
     id, lead_id, event_type, created_at,
-    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => fields[`j_${key}`] != null).map(key => [key,fields[`j_${key}`]])),
-  }));
+    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => payload?.[key] != null).map(key => [key,payload[key]])),
+  }), 5);
 }
 
 function rawAnalyticsPayload(row = {}) {
