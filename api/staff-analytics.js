@@ -1861,6 +1861,8 @@ async function fetchAnalyticsScanPage(from, to, select, cursor) {
     } catch (error) {
       // Only retry transient network/timeout failures, not malformed responses.
       if (attempt || !["TypeError", "TimeoutError", "AbortError"].includes(error?.name)) throw error;
+      if (response?.body) await response.body.cancel().catch(() => {});
+      response = undefined;
     }
     if (response && (attempt || (response.status !== 429 && response.status < 500))) {
       throw new Error(`Customer DB analytics scan error ${response.status}`);
@@ -1937,12 +1939,10 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
   "missingFields","diagnosticCode","diagnosticCodes","analysisStage","analysisStages","documentKinds","commodities","mixedDocuments","mergeBlocked","pdfUploadOfferId","pdfUploadOfferName","pdfUploadProvider","reviewFieldCount","ocrReviewCount","fieldCount","skippedCount","engagementActiveSeconds","engagementLandingSeconds","engagementCalculatorSeconds","engagementOffersSeconds","engagementOtpSeconds","engagementFirstActionSeconds","engagementOffersReachedSeconds"
 ]);
 async function loadJourneySummaryRows(from = CAMPAIGN_BASELINE_ISO, to = new Date().toISOString()) {
-  // Select the JSONB once; extracting dozens of aliases in Postgres repeatedly
-  // detoasts each payload. Project the same exact keys in the API, never expose
-  // unprojected events in the overview response.
-  return scanAnalyticsRows(from, to, "id,lead_id,event_type,created_at,payload", ({id,lead_id,event_type,created_at,payload}) => ({
+  const select = ["id", "lead_id", "event_type", "created_at", ...JOURNEY_SUMMARY_FIELDS.map(key => `j_${key}:payload->${key}`)].join(",");
+  return scanAnalyticsRows(from, to, select, ({id,lead_id,event_type,created_at,...fields}) => ({
     id, lead_id, event_type, created_at,
-    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => payload?.[key] != null).map(key => [key,payload[key]])),
+    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => fields[`j_${key}`] != null).map(key => [key,fields[`j_${key}`]])),
   }), 5);
 }
 

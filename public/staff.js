@@ -30,6 +30,7 @@
   let auditLoaded = false;
   let analyticsLoadSequence = 0;
   let analyticsSummarySequence = 0;
+  let overviewAnalyticsState = "idle";
   let analyticsSessionRows = [];
   let analyticsSessionSequence = 0;
   let selectedSupplierKey = "";
@@ -4939,12 +4940,34 @@
     return refreshed;
   }
 
+  function renderOverviewAnalytics() {
+    const target = byId("overviewFunnel");
+    if (overviewAnalyticsState === "ready") {
+      renderSessionFunnel(target, cache.overviewAnalyticsSummary.sessionFunnel || {});
+    } else {
+      text(target, overviewAnalyticsState === "loading" ? "Caricamento riepilogo storico…" :
+        overviewAnalyticsState === "error" ? "Riepilogo storico non aggiornato. Premi Aggiorna per riprovare." : "Riepilogo storico da caricare.");
+    }
+  }
+
   async function loadAnalyticsSummary() {
     const sequence = ++analyticsSummarySequence;
-    const payload = await staffFetch("/api/staff-analytics?mode=overview&limit=2000");
-    if (sequence !== analyticsSummarySequence) return;
-    cache.overviewAnalyticsSummary=payload.summary||{};
-    renderSessionFunnel(byId("overviewFunnel"), cache.overviewAnalyticsSummary.sessionFunnel || {});
+    overviewAnalyticsState = "loading";
+    renderOverviewAnalytics();
+    try {
+      const payload = await staffFetch("/api/staff-analytics?mode=overview&limit=2000");
+      if (sequence !== analyticsSummarySequence) return;
+      if (!payload.summary || typeof payload.summary !== "object") throw new Error("Riepilogo analytics non valido");
+      cache.overviewAnalyticsSummary = payload.summary;
+      overviewAnalyticsState = "ready";
+      renderOverviewAnalytics();
+    } catch (error) {
+      if (sequence === analyticsSummarySequence) {
+        overviewAnalyticsState = "error";
+        renderOverviewAnalytics();
+      }
+      throw error;
+    }
   }
 
   // Use the same authenticated client as every other Staff operation. A blocked
@@ -7099,7 +7122,7 @@
       callbackTask.addEventListener("click", () => setTab("callbacks")); list.append(callbackTask);
     }
     target.append(list);
-    renderSessionFunnel(byId("overviewFunnel"), cache.overviewAnalyticsSummary.sessionFunnel || {});
+    renderOverviewAnalytics();
   }
 
   async function loadOverview({ silent = false, includeAnalytics = true } = {}) {
