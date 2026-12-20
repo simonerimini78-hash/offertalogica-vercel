@@ -4915,12 +4915,15 @@
       cache.funnelLoading=false;
       renderAnalytics();
       if(!silent)setMessage("success","Analytics aggiornati.");
+      return true;
     } catch(error){if(sequence===analyticsLoadSequence){
       cache.funnelLoading=false;setMessage("error",friendlyError(error));
       const body=byId("journeyRows");if(body){clear(body);body.append(node("tr",{},[node("td",{text:"Dati non disponibili. Premi Aggiorna per riprovare.",attrs:{colspan:"7"}})]));}
       text(byId("analyticsFunnel"),"Dati non aggiornati. Premi Aggiorna per riprovare.");
       text(byId("analyticsOliSummary"),"Dati OLI non aggiornati."); clear(byId("journeyEventInventoryRows"));
-    }}
+    }
+      return false;
+    }
   }
 
   async function loadAnalytics({ silent = false } = {}) {
@@ -4931,8 +4934,9 @@
     clear(byId("analyticsTimingRows"));clear(byId("journeyRouteMetricsRows"));clear(byId("analyticsTrafficSources"));clear(byId("journeyEventInventoryRows"));text(byId("analyticsOliSummary"),"Caricamento dati OLI…");
     text(byId("analyticsFunnel"),"Caricamento del mese selezionato…");clear(byId("journeyRows"));clear(byId("journeyPagination"));
     Object.keys(analyticsPages).forEach(key=>{analyticsPages[key]=1;});
-    await requestFunnelPage({refresh:true,silent});
-    if(byId("analyticsArchiveDetails")?.open)await loadAnalyticsArchive();
+    const refreshed = await requestFunnelPage({refresh:true,silent});
+    if(refreshed !== false && byId("analyticsArchiveDetails")?.open)await loadAnalyticsArchive();
+    return refreshed;
   }
 
   async function loadAnalyticsSummary() {
@@ -7098,10 +7102,12 @@
     renderSessionFunnel(byId("overviewFunnel"), cache.overviewAnalyticsSummary.sessionFunnel || {});
   }
 
-  async function loadOverview({ silent = false } = {}) {
+  async function loadOverview({ silent = false, includeAnalytics = true } = {}) {
     if (!silent) setMessage("info", "Aggiornamento riepilogo…");
-    const tasks = [loadChecks({ silent: true }), loadCustomers({ silent: true }), loadAnalyticsSummary(), loadCosts({ silent: true }), loadSupportRequests({ silent: true })];
-    const taskNames = ["bollette e verifiche", "clienti e utenze", "funnel e traffico", "costi e tempi", "richieste di supporto"];
+    const tasks = [loadChecks({ silent: true }), loadCustomers({ silent: true }), loadCosts({ silent: true }), loadSupportRequests({ silent: true })];
+    const taskNames = ["bollette e verifiche", "clienti e utenze", "costi e tempi", "richieste di supporto"];
+    // The historical funnel is only needed by the overview, not other tabs.
+    if (includeAnalytics) { tasks.push(loadAnalyticsSummary()); taskNames.push("funnel e traffico"); }
     if (isAdmin()) {
       tasks.push(loadProtection({ silent: true }));
       taskNames.push("Protezione OL");
@@ -7266,11 +7272,11 @@
 
       if (refreshOverview && (contextChanged || !appAlreadyVisible)) {
         try {
-          await loadOverview({ silent: true });
+          await loadOverview({ silent: true, includeAnalytics: activeTab === "overview" });
           renderOverview();
           if (activeTab !== "overview") {
-            await refreshTab(activeTab, { silent: true });
-            setMessage("", "");
+            const refreshed = await refreshTab(activeTab, { silent: true });
+            if (refreshed !== false) setMessage("", "");
           }
         } catch (error) {
           setMessage("error", friendlyError(error));

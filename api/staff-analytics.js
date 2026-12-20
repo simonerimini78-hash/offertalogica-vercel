@@ -1832,26 +1832,88 @@ async function loadAnalyticsExportRows(from, to = "") {
   return rows;
 }
 
-// The monthly funnel keeps the full payload and the same ordering/cutoff as CSV.
-// Bounded parallel reads reduce sequential network waits without projecting away
-// fields or changing the existing CSV reader. Consume pages strictly in order.
-const FUNNEL_READ_CONCURRENCY = 3;
-export async function loadFunnelRows(from, to) {
+// Read bounded time windows in ascending order, using a stable (created_at,id)
+// cursor instead of repeatedly projecting and discarding all preceding rows.
+// The half-open windows and cutoff preserve the same event set as the CSV.
+const ANALYTICS_SCAN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const ANALYTICS_SCAN_CONCURRENCY = 3;
+const ANALYTICS_SCAN_TIMEOUT_MS = 15000;
+
+async function fetchAnalyticsScanPage(from, to, select, cursor) {
+  const query = new URLSearchParams({
+    select, order: "created_at.asc,id.asc", limit: String(ANALYTICS_EXPORT_PAGE_SIZE),
+  });
+  query.append("created_at", `gte.${cursor?.created_at || from}`);
+  query.append("created_at", `lt.${to}`);
+  if (cursor) {
+    query.set("or", `(created_at.gt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id}))`);
+  }
+  const url = `${customerDbBaseUrl()}/rest/v1/${CUSTOMER_DB_EVENTS_TABLE}?${query}`;
+  for (let attempt = 0; ; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, { method: "GET", headers: customerDbReadHeaders(), signal: AbortSignal.timeout(ANALYTICS_SCAN_TIMEOUT_MS) });
+      if (response.ok) {
+        const page = await response.json();
+        if (!Array.isArray(page)) throw new Error("Risposta analytics non valida");
+        return page;
+      }
+    } catch (error) {
+      // Only retry transient network/timeout failures, not malformed responses.
+      if (attempt || !["TypeError", "TimeoutError", "AbortError"].includes(error?.name)) throw error;
+    }
+    if (response && (attempt || (response.status !== 429 && response.status < 500))) {
+      throw new Error(`Customer DB analytics scan error ${response.status}`);
+    }
+    if (response?.body) await response.body.cancel().catch(() => {});
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+}
+
+async function scanAnalyticsRows(from, to, select, project = row => row) {
   if (!customerDbConfiguredForLandingAnalytics()) return [];
+  const start = Date.parse(from), end = Date.parse(to);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error("Periodo analytics non valido");
+  if (end <= start) return [];
+  const windows = [];
+  for (let at = start; at < end; at += ANALYTICS_SCAN_WINDOW_MS) {
+    windows.push([new Date(at).toISOString(), new Date(Math.min(at + ANALYTICS_SCAN_WINDOW_MS, end)).toISOString()]);
+  }
+  const readWindow = async ([windowFrom, windowTo]) => {
+    let cursor = null;
+    const rows = [];
+    for (;;) {
+      const page = await fetchAnalyticsScanPage(windowFrom, windowTo, select, cursor);
+      if (page.length > ANALYTICS_EXPORT_PAGE_SIZE) throw new Error("Pagina analytics non valida");
+      rows.push(...page.map(project));
+      if (rows.length > ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
+      if (page.length < ANALYTICS_EXPORT_PAGE_SIZE) return rows;
+      const last = page[page.length - 1];
+      // Keep the original timestamp (including microseconds); do not round it.
+      const id = String(last?.id ?? "");
+      const timestamp = String(last?.created_at ?? "");
+      if (!/^\d+$/.test(id) || (typeof last.id === "number" && !Number.isSafeInteger(last.id)) ||
+          !/^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(timestamp) ||
+          !Number.isFinite(Date.parse(timestamp)) || (cursor?.id === id && cursor?.created_at === timestamp)) {
+        throw new Error("Cursore analytics non valido");
+      }
+      cursor = { id, created_at: timestamp };
+    }
+  };
   const rows = [];
-  for (let offset = 0; offset < ANALYTICS_EXPORT_MAX_ROWS; offset += FUNNEL_READ_CONCURRENCY * ANALYTICS_EXPORT_PAGE_SIZE) {
-    const offsets = Array.from({length:FUNNEL_READ_CONCURRENCY}, (_, i) => offset + i * ANALYTICS_EXPORT_PAGE_SIZE)
-      .filter(value => value < ANALYTICS_EXPORT_MAX_ROWS);
-    const pages = await Promise.allSettled(offsets.map(value => fetchAnalyticsExportPage(from, to, value, ANALYTICS_EXPORT_PAGE_SIZE, {strict:true})));
-    for (const page of pages) {
-      if (page.status === "rejected") throw page.reason;
-      rows.push(...page.value);
-      if (page.value.length < ANALYTICS_EXPORT_PAGE_SIZE) return rows;
+  for (let index = 0; index < windows.length; index += ANALYTICS_SCAN_CONCURRENCY) {
+    const pages = await Promise.allSettled(windows.slice(index, index + ANALYTICS_SCAN_CONCURRENCY).map(readWindow));
+    for (const result of pages) {
+      if (result.status === "rejected") throw result.reason;
+      rows.push(...result.value);
+      if (rows.length > ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
     }
   }
-  const overflow = await fetchAnalyticsExportPage(from, to, ANALYTICS_EXPORT_MAX_ROWS, 1, {strict:true});
-  if (overflow.length) throw new Error("Export analytics oltre il limite di lettura sicura: nessun CSV parziale generato");
   return rows;
+}
+
+export async function loadFunnelRows(from, to) {
+  return scanAnalyticsRows(from, to, "id,lead_id,event_type,created_at,payload");
 }
 
 // A full, stable scan for funnel KPIs. Do not mix the old SQL RPC's counters
@@ -1866,26 +1928,11 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
   "missingFields","diagnosticCode","diagnosticCodes","analysisStage","analysisStages","documentKinds","commodities","mixedDocuments","mergeBlocked","pdfUploadOfferId","pdfUploadOfferName","pdfUploadProvider","reviewFieldCount","ocrReviewCount","fieldCount","skippedCount","engagementActiveSeconds","engagementLandingSeconds","engagementCalculatorSeconds","engagementOffersSeconds","engagementOtpSeconds","engagementFirstActionSeconds","engagementOffersReachedSeconds"
 ]);
 async function loadJourneySummaryRows(from = CAMPAIGN_BASELINE_ISO, to = new Date().toISOString()) {
-  if (!customerDbConfiguredForLandingAnalytics()) return [];
-  const rows = [];
   const select = ["id", "lead_id", "event_type", "created_at", ...JOURNEY_SUMMARY_FIELDS.map(key => `j_${key}:payload->${key}`)].join(",");
-  const fetchPage = async (offset, limit = ANALYTICS_EXPORT_PAGE_SIZE) => {
-    const query = new URLSearchParams({select, order:"created_at.asc,id.asc",limit:String(limit),offset:String(offset)});
-    if (from) query.append("created_at", `gte.${from}`);
-    if (to) query.append("created_at", `lt.${to}`);
-    const response = await fetch(`${customerDbBaseUrl()}/rest/v1/${CUSTOMER_DB_EVENTS_TABLE}?${query}`,{method:"GET",headers:customerDbReadHeaders()});
-    if (!response.ok) throw new Error(`Customer DB journey summary error ${response.status}`);
-    const page = await response.json();
-    if (!Array.isArray(page)) throw new Error("Risposta analytics non valida");
-    return page.map(({id,lead_id,event_type,created_at,...fields}) => ({id,lead_id,event_type,created_at,payload:Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => fields[`j_${key}`] != null).map(key => [key,fields[`j_${key}`]]))}));
-  };
-  for(let offset=0;offset<ANALYTICS_EXPORT_MAX_ROWS;offset+=4*ANALYTICS_EXPORT_PAGE_SIZE){
-    const offsets=Array.from({length:4},(_,i)=>offset+i*ANALYTICS_EXPORT_PAGE_SIZE).filter(n=>n<ANALYTICS_EXPORT_MAX_ROWS);
-    const pages=await Promise.all(offsets.map(n=>fetchPage(n)));
-    for(const page of pages){rows.push(...page);if(page.length<ANALYTICS_EXPORT_PAGE_SIZE)return rows;}
-  }
-  if((await fetchPage(ANALYTICS_EXPORT_MAX_ROWS,1)).length)throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
-  return rows;
+  return scanAnalyticsRows(from, to, select, ({id,lead_id,event_type,created_at,...fields}) => ({
+    id, lead_id, event_type, created_at,
+    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => fields[`j_${key}`] != null).map(key => [key,fields[`j_${key}`]])),
+  }));
 }
 
 function rawAnalyticsPayload(row = {}) {
