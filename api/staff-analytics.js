@@ -1949,7 +1949,7 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
 export const FUNNEL_FACT_FIELDS = Object.freeze([...JOURNEY_SUMMARY_FIELDS,
   "trafficReason","displayGroup","pdfDiagnosticVersion","pdfAttemptId","pdfReader"
 ]);
-const FACT_RPC = "staff_analytics_facts_packed_v03777";
+const FACT_RPC = "staff_analytics_facts_compressed_v03778";
 const factRequests = new Map();
 let factRpcMissingUntil = 0;
 
@@ -1994,9 +1994,10 @@ async function fetchFactWindow(from, to, deadline) {
   const key = from;
   if (factRequests.has(key)) return factRequests.get(key);
   const request = (async () => {
+    const transport=crypto.randomBytes(24).toString("hex");
     const response = await fetch(`${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`, {
       method: "POST", headers: {...customerDbReadHeaders(), "Content-Type":"application/json"},
-      body: JSON.stringify({p_from:from,p_to:to}), signal:analyticsScanSignal(deadline,15000),
+      body: JSON.stringify({p_from:from,p_to:to,p_transport:transport}), signal:analyticsScanSignal(deadline,15000),
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -2004,7 +2005,13 @@ async function fetchFactWindow(from, to, deadline) {
       if (response.status === 404 && ["PGRST202","42883"].includes(error.code)) return null;
       throw new Error(`Customer DB analytics facts error ${response.status}`);
     }
-    const packed = await response.json();
+    const encoded = await response.json();
+    if(typeof encoded!=="string"||encoded.length>16_000_000)throw new Error("Risposta analytics compressa non valida");
+    const {readMessage,decrypt}=await import("openpgp");
+    const message=await readMessage({binaryMessage:Buffer.from(encoded,"base64")});
+    const {data}=await decrypt({message,passwords:[transport],format:"utf8"});
+    if(typeof data!=="string"||data.length>80_000_000)throw new Error("Archivio analytics decompresso non valido");
+    const packed=JSON.parse(data);
     const result = {...packed,rows:unpackAnalyticsFacts(packed)};
     if (!result || !Array.isArray(result.rows) || !Number.isSafeInteger(result.count) ||
         result.count !== result.rows.length || result.count > ANALYTICS_EXPORT_MAX_ROWS ||
