@@ -1838,11 +1838,11 @@ async function loadAnalyticsExportRows(from, to = "") {
 const ANALYTICS_SCAN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const ANALYTICS_SCAN_CONCURRENCY = 3;
 const ANALYTICS_SCAN_TIMEOUT_MS = 8000;
-const ANALYTICS_SCAN_BUDGET_MS = 22000;
-function analyticsScanSignal(deadline) {
+const ANALYTICS_SCAN_BUDGET_MS = 24000;
+function analyticsScanSignal(deadline, requestLimit=ANALYTICS_SCAN_TIMEOUT_MS) {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("Tempo di lettura analytics esaurito: riprovare");
-  return AbortSignal.timeout(Math.min(remaining, ANALYTICS_SCAN_TIMEOUT_MS));
+  return AbortSignal.timeout(Math.min(remaining, requestLimit));
 }
 
 async function fetchAnalyticsScanPage(from, to, select, cursor, deadline) {
@@ -1949,7 +1949,7 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
 export const FUNNEL_FACT_FIELDS = Object.freeze([...JOURNEY_SUMMARY_FIELDS,
   "trafficReason","displayGroup","pdfDiagnosticVersion","pdfAttemptId","pdfReader"
 ]);
-const FACT_RPC = "staff_analytics_facts_v03776";
+const FACT_RPC = "staff_analytics_facts_packed_v03777";
 const factRequests = new Map();
 let factRpcMissingUntil = 0;
 
@@ -1964,13 +1964,39 @@ export function analyticsFactWindows(from, to) {
   return windows;
 }
 
+// Lossless per-session delta encoding. Ordinals restore the exact database order.
+export function unpackAnalyticsFacts(result) {
+  if (!result || !Array.isArray(result.groups) || !Number.isSafeInteger(result.count) ||
+      result.count<0 || result.count>ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Archivio analytics compatto non valido");
+  const rows=new Array(result.count);
+  const indexKey=k=>Number.isSafeInteger(Number(k)) && String(Number(k))===String(k) && Number(k)>=0 && Number(k)<FUNNEL_FACT_FIELDS.length;
+  const object=v=>v && typeof v==="object" && !Array.isArray(v);
+  for(const group of result.groups){
+    if(!Array.isArray(group)||group.length!==4||!object(group[0])||!Array.isArray(group[1])||!Array.isArray(group[2])||!Array.isArray(group[3]))throw new Error("Gruppo analytics compatto non valido");
+    const base={...group[0]};
+    for(const [keys,value] of [[group[1],null],[group[2],""]]){
+      for(const k of keys){if(!indexKey(k)||Object.hasOwn(base,k))throw new Error("Indice analytics non valido");base[k]=value;}
+    }
+    if(Object.keys(base).some(k=>!indexKey(k)))throw new Error("Campi analytics non validi");
+    for(const item of group[3]){
+      if(!Array.isArray(item)||item.length!==7||!Number.isSafeInteger(item[0])||item[0]<1||item[0]>rows.length||rows[item[0]-1]||
+         !object(item[5])||!Array.isArray(item[6])||Object.keys(item[5]).some(k=>!indexKey(k)))throw new Error("Riga analytics compatta non valida");
+      const payload={...base,...item[5]};
+      for(const k of item[6]){if(!indexKey(k)||!Object.hasOwn(base,k)||Object.hasOwn(item[5],k))throw new Error("Campo analytics rimosso non valido");delete payload[k];}
+      rows[item[0]-1]={id:item[1],lead_id:item[2],event_type:item[3],created_at:item[4],payload};
+    }
+  }
+  if(rows.includes(undefined))throw new Error("Archivio analytics incompleto: nessun KPI parziale");
+  return rows;
+}
+
 async function fetchFactWindow(from, to, deadline) {
   const key = from;
   if (factRequests.has(key)) return factRequests.get(key);
   const request = (async () => {
     const response = await fetch(`${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`, {
       method: "POST", headers: {...customerDbReadHeaders(), "Content-Type":"application/json"},
-      body: JSON.stringify({p_from:from,p_to:to}), signal:analyticsScanSignal(deadline),
+      body: JSON.stringify({p_from:from,p_to:to}), signal:analyticsScanSignal(deadline,15000),
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -1978,7 +2004,8 @@ async function fetchFactWindow(from, to, deadline) {
       if (response.status === 404 && ["PGRST202","42883"].includes(error.code)) return null;
       throw new Error(`Customer DB analytics facts error ${response.status}`);
     }
-    const result = await response.json();
+    const packed = await response.json();
+    const result = {...packed,rows:unpackAnalyticsFacts(packed)};
     if (!result || !Array.isArray(result.rows) || !Number.isSafeInteger(result.count) ||
         result.count !== result.rows.length || result.count > ANALYTICS_EXPORT_MAX_ROWS ||
         result.rows.some(row => !row || !Number.isSafeInteger(row.id) || !Number.isFinite(Date.parse(row.created_at)) ||
