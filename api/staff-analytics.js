@@ -1837,9 +1837,15 @@ async function loadAnalyticsExportRows(from, to = "") {
 // The half-open windows and cutoff preserve the same event set as the CSV.
 const ANALYTICS_SCAN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const ANALYTICS_SCAN_CONCURRENCY = 3;
-const ANALYTICS_SCAN_TIMEOUT_MS = 15000;
+const ANALYTICS_SCAN_TIMEOUT_MS = 8000;
+const ANALYTICS_SCAN_BUDGET_MS = 22000;
+function analyticsScanSignal(deadline) {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new Error("Tempo di lettura analytics esaurito: riprovare");
+  return AbortSignal.timeout(Math.min(remaining, ANALYTICS_SCAN_TIMEOUT_MS));
+}
 
-async function fetchAnalyticsScanPage(from, to, select, cursor) {
+async function fetchAnalyticsScanPage(from, to, select, cursor, deadline) {
   const query = new URLSearchParams({
     select, order: "created_at.asc,id.asc", limit: String(ANALYTICS_EXPORT_PAGE_SIZE),
   });
@@ -1852,7 +1858,7 @@ async function fetchAnalyticsScanPage(from, to, select, cursor) {
   for (let attempt = 0; ; attempt++) {
     let response;
     try {
-      response = await fetch(url, { method: "GET", headers: customerDbReadHeaders(), signal: AbortSignal.timeout(ANALYTICS_SCAN_TIMEOUT_MS) });
+      response = await fetch(url, { method: "GET", headers: customerDbReadHeaders(), signal: analyticsScanSignal(deadline) });
       if (response.ok) {
         const page = await response.json();
         if (!Array.isArray(page)) throw new Error("Risposta analytics non valida");
@@ -1872,7 +1878,7 @@ async function fetchAnalyticsScanPage(from, to, select, cursor) {
   }
 }
 
-async function scanAnalyticsRows(from, to, select, project = row => row, concurrency = ANALYTICS_SCAN_CONCURRENCY) {
+async function scanAnalyticsRows(from, to, select, project = row => row, concurrency = ANALYTICS_SCAN_CONCURRENCY, deadline = Date.now() + ANALYTICS_SCAN_BUDGET_MS) {
   if (!customerDbConfiguredForLandingAnalytics()) return [];
   const start = Date.parse(from), end = Date.parse(to);
   if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error("Periodo analytics non valido");
@@ -1885,7 +1891,7 @@ async function scanAnalyticsRows(from, to, select, project = row => row, concurr
     let cursor = null;
     const rows = [];
     for (;;) {
-      const page = await fetchAnalyticsScanPage(windowFrom, windowTo, select, cursor);
+      const page = await fetchAnalyticsScanPage(windowFrom, windowTo, select, cursor, deadline);
       if (page.length > ANALYTICS_EXPORT_PAGE_SIZE) throw new Error("Pagina analytics non valida");
       rows.push(...page.map(project));
       if (rows.length > ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
@@ -1938,12 +1944,102 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
   "successCount","unrecognizedCount","errorCount","fileCount","selectedCount","acceptedCount","duplicateCount","bestSaving","annualDelta","annualCost","economyRank","displayRank",
   "missingFields","diagnosticCode","diagnosticCodes","analysisStage","analysisStages","documentKinds","commodities","mixedDocuments","mergeBlocked","pdfUploadOfferId","pdfUploadOfferName","pdfUploadProvider","reviewFieldCount","ocrReviewCount","fieldCount","skippedCount","engagementActiveSeconds","engagementLandingSeconds","engagementCalculatorSeconds","engagementOffersSeconds","engagementOtpSeconds","engagementFirstActionSeconds","engagementOffersReachedSeconds"
 ]);
+// The database RPC only stores compact facts used by these read-side reducers.
+// Full events, session detail and CSV always keep their original read paths.
+export const FUNNEL_FACT_FIELDS = Object.freeze([...JOURNEY_SUMMARY_FIELDS,
+  "trafficReason","displayGroup","pdfDiagnosticVersion","pdfAttemptId","pdfReader"
+]);
+const FACT_RPC = "staff_analytics_facts_v03776";
+const factRequests = new Map();
+let factRpcMissingUntil = 0;
+
+export function analyticsFactWindows(from, to) {
+  const start = Date.parse(from), end = Date.parse(to);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error("Periodo analytics non valido");
+  const windows = [];
+  if (end <= start) return windows;
+  for (let at = Math.floor(start / ANALYTICS_SCAN_WINDOW_MS) * ANALYTICS_SCAN_WINDOW_MS; at < end; at += ANALYTICS_SCAN_WINDOW_MS) {
+    windows.push([new Date(at).toISOString(), new Date(at + ANALYTICS_SCAN_WINDOW_MS).toISOString()]);
+  }
+  return windows;
+}
+
+async function fetchFactWindow(from, to, deadline) {
+  const key = from;
+  if (factRequests.has(key)) return factRequests.get(key);
+  const request = (async () => {
+    const response = await fetch(`${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`, {
+      method: "POST", headers: {...customerDbReadHeaders(), "Content-Type":"application/json"},
+      body: JSON.stringify({p_from:from,p_to:to}), signal:analyticsScanSignal(deadline),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      // Missing optional migration only. Never hide a permission/query failure.
+      if (response.status === 404 && ["PGRST202","42883"].includes(error.code)) return null;
+      throw new Error(`Customer DB analytics facts error ${response.status}`);
+    }
+    const result = await response.json();
+    if (!result || !Array.isArray(result.rows) || !Number.isSafeInteger(result.count) ||
+        result.count !== result.rows.length || result.count > ANALYTICS_EXPORT_MAX_ROWS ||
+        result.rows.some(row => !row || !Number.isSafeInteger(row.id) || !Number.isFinite(Date.parse(row.created_at)) ||
+          Date.parse(row.created_at) < Date.parse(from) || Date.parse(row.created_at) >= Date.parse(to))) {
+      throw new Error("Archivio analytics compatto non valido: nessun KPI parziale");
+    }
+    return result.rows.map(row=>{
+      if(!row.payload || typeof row.payload!=="object" || Array.isArray(row.payload))throw new Error("Payload analytics compatto non valido");
+      const entries=Object.entries(row.payload).map(([index,value])=>{
+        if(!/^\d+$/.test(index) || !FUNNEL_FACT_FIELDS[Number(index)])throw new Error("Versione cache analytics incompatibile");
+        return [FUNNEL_FACT_FIELDS[Number(index)],value];
+      });
+      return {...row,payload:Object.fromEntries(entries)};
+    });
+  })();
+  factRequests.set(key,request);
+  try { return await request; } finally { if (factRequests.get(key)===request) factRequests.delete(key); }
+}
+
+export async function loadAnalyticsFactRows(from, to, fallback, concurrency = 4) {
+  if (!customerDbConfiguredForLandingAnalytics()) return [];
+  const deadline = Date.now() + ANALYTICS_SCAN_BUDGET_MS;
+  if (CUSTOMER_DB_EVENTS_TABLE !== "lead_events" || Date.now() < factRpcMissingUntil) return fallback(deadline);
+  const windows = analyticsFactWindows(from,to);
+  if (!windows.length) return [];
+  if (windows.length > 200) throw new Error("Periodo analytics oltre il limite sicuro");
+  const chunks = new Array(windows.length);
+  // Probe once, then use a worker pool; no repeated failed RPCs on unmigrated DBs.
+  const first = await fetchFactWindow(...windows[windows.length-1],deadline);
+  if (first === null) {
+    factRpcMissingUntil = Date.now()+60000;
+    return fallback(deadline);
+  }
+  chunks[windows.length-1] = first;
+  let next = windows.length-2, total = first.length, failure;
+  await Promise.all(Array.from({length:Math.min(concurrency, next+1)},async()=>{
+    while (!failure && next>=0) {
+      const index=next--;
+      try {
+        const rows=await fetchFactWindow(...windows[index],deadline);
+        if (!rows) throw new Error("Cache analytics non disponibile durante la lettura");
+        total+=rows.length;
+        if(total>ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
+        chunks[index]=rows;
+      } catch(error) { failure ||= error; }
+    }
+  }));
+  if(failure) throw failure;
+  const start=Date.parse(from), end=Date.parse(to);
+  // Combine ALL events before session grouping; never sum daily distinct sessions.
+  return chunks.flat().filter(row=>Date.parse(row.created_at)>=start && Date.parse(row.created_at)<end);
+}
+
 async function loadJourneySummaryRows(from = CAMPAIGN_BASELINE_ISO, to = new Date().toISOString()) {
   const select = ["id", "lead_id", "event_type", "created_at", ...JOURNEY_SUMMARY_FIELDS.map(key => `j_${key}:payload->${key}`)].join(",");
-  return scanAnalyticsRows(from, to, select, ({id,lead_id,event_type,created_at,...fields}) => ({
-    id, lead_id, event_type, created_at,
-    payload: Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key => fields[`j_${key}`] != null).map(key => [key,fields[`j_${key}`]])),
-  }), 5);
+  const rows = await loadAnalyticsFactRows(from,to,deadline=>scanAnalyticsRows(from,to,select,({id,lead_id,event_type,created_at,...fields})=>({
+    id,lead_id,event_type,created_at,payload:Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key=>fields[`j_${key}`]!=null).map(key=>[key,fields[`j_${key}`]])),
+  }),5,deadline));
+  // Preserve the V0.37.75 overview's exact field set and null semantics.
+  return rows.map(({id,lead_id,event_type,created_at,payload})=>({id,lead_id,event_type,created_at,
+    payload:Object.fromEntries(JOURNEY_SUMMARY_FIELDS.filter(key=>payload?.[key]!=null).map(key=>[key,payload[key]]))}));
 }
 
 function rawAnalyticsPayload(row = {}) {
@@ -2636,6 +2732,8 @@ function analyticsJourneySummary(rows = [], rawRows = []) {
 const FUNNEL_SNAPSHOT_TTL = 120_000;
 const FUNNEL_SNAPSHOT_MAX = 2;
 const funnelSnapshots = new Map();
+const funnelSnapshotRequests = new Map();
+let funnelGeneration = 0;
 const FUNNEL_PAGE_SIZE = 10;
 const FUNNEL_MEASUREMENT_MODES = new Set(["all", "storico", "transizione", "nuovo", "misto"]);
 
@@ -2703,7 +2801,7 @@ export function funnelPage(snapshot, { part = "journeys", page = 1, source = "",
   return { rows:part==="pdf"?pageRows:pageRows.map(row=>Object.fromEntries(keys.map(key=>[key,row[key]]))), total, page:current, pageSize:FUNNEL_PAGE_SIZE };
 }
 
-async function readFunnelSnapshot(period, landingRange, owner, refresh, requestedId, requestedTo) {
+export async function readFunnelSnapshot(period, landingRange, owner, refresh, requestedId, requestedTo) {
   const now = Date.now();
   for (const [key, entry] of funnelSnapshots) if (entry.expires <= now) funnelSnapshots.delete(key);
   const key = `${owner}:${period.month}:${landingRange}`;
@@ -2714,19 +2812,28 @@ async function readFunnelSnapshot(period, landingRange, owner, refresh, requeste
   // Preserve the same time cutoff on cold instances; explicit refresh takes a new snapshot.
   const cutoff=!refresh&&requestedId&&Number.isFinite(requestedCutoff)&&requestedCutoff>=monthStart&&requestedCutoff<=monthEnd?requestedCutoff:monthEnd;
   const snapshotPeriod = {...period, to:new Date(cutoff).toISOString()};
+  const pendingKey = `${key}:${refresh || !requestedId ? "latest" : cutoff}:${funnelGeneration}`;
+  if (funnelSnapshotRequests.has(pendingKey)) return funnelSnapshotRequests.get(pendingKey);
+  const generation = funnelGeneration;
+  const pending = (async () => {
   const readStarted = performance.now();
-  const rows = await loadFunnelRows(snapshotPeriod.from,snapshotPeriod.to);
+  const rows = await loadAnalyticsFactRows(snapshotPeriod.from,snapshotPeriod.to,deadline =>
+    scanAnalyticsRows(snapshotPeriod.from,snapshotPeriod.to,"id,lead_id,event_type,created_at,payload",row=>row,3,deadline));
   const readMs = performance.now() - readStarted;
   const aggregateStarted = performance.now();
   const data = buildFunnelSnapshot(rows,snapshotPeriod,landingRange);
   const entry = {id:crypto.randomUUID(), expires:Date.now()+FUNNEL_SNAPSHOT_TTL, data,
     timing:{cacheHit:false,readMs,aggregateMs:performance.now()-aggregateStarted}};
+  if (generation !== funnelGeneration) throw new Error("Archivio modificato: aggiornare i dati");
   if (owner) {
     funnelSnapshots.delete(key);
     funnelSnapshots.set(key,entry);
     while (funnelSnapshots.size>FUNNEL_SNAPSHOT_MAX) funnelSnapshots.delete(funnelSnapshots.keys().next().value);
   }
   return entry;
+  })();
+  funnelSnapshotRequests.set(pendingKey,pending);
+  try { return await pending; } finally { if(funnelSnapshotRequests.get(pendingKey)===pending) funnelSnapshotRequests.delete(pendingKey); }
 }
 
 function sendAnalyticsCsv(res, csv, filename) {
@@ -2893,7 +3000,7 @@ export default async function handler(req, res) {
     }
 
     const result = await deleteCustomerAnalytics({ id, ids, all: resetAll });
-    if (result.ok) funnelSnapshots.clear();
+    if (result.ok) { funnelGeneration++; funnelSnapshots.clear(); factRequests.clear(); }
 
     try {
       await writeStaffAudit({
@@ -3055,6 +3162,7 @@ export default async function handler(req, res) {
   }
 
   if (mode === "overview") {
+    res.setHeader("Cache-Control", "private, no-store");
     try {
       const readStarted = performance.now();
       const rows = (await loadJourneySummaryRows(CAMPAIGN_BASELINE_ISO)).filter(row => row.event_type !== PDF_SERVER_DIAGNOSTIC_EVENT);

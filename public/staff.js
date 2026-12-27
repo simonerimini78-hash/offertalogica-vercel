@@ -57,6 +57,7 @@
     journeyPage: null,
     pdfPage: null,
     funnelSnapshot: "",
+    funnelContext: "",
     funnelLoading: false,
     funnelTimings: {},
     diagnosticsLoaded: false,
@@ -116,7 +117,9 @@
   }
 
   function analyticsSelectedMonth() {
-    return normalizeAnalyticsMonth(byId("analyticsMonth")?.value) || analyticsStoredMonth();
+    const input=byId("analyticsMonth");
+    if (input) input.max=analyticsCurrentMonthKey();
+    return normalizeAnalyticsMonth(input?.value) || analyticsStoredMonth();
   }
 
   function storeAnalyticsMonth(value) {
@@ -4875,23 +4878,32 @@
     finally { if(sequence===analyticsArchiveSequence)analyticsArchiveInFlight=false; }
   }
 
+  let funnelRequest = null;
   async function requestFunnelPage({refresh=false,silent=true} = {}) {
-    const sequence=++analyticsLoadSequence;
-    cache.funnelLoading=true;
-    const loadingBody=byId("journeyRows");
-    if(loadingBody){clear(loadingBody);loadingBody.append(node("tr",{},[node("td",{text:"Caricamento sessioni…",attrs:{colspan:"7"}})]));}
-    clear(byId("journeyPagination"));
-    if(!silent)setMessage("info","Aggiornamento analytics…");
     const month=analyticsSelectedMonth(), landingRange=String(byId("landingPathRange")?.value||"30d");
     const source=String(byId("analyticsSourceFilter")?.value||""), measurement=String(byId("journeyMeasurementFilter")?.value||"all");
     const diagnostics=Boolean(byId("analyticsDiagnostics")?.open), pdf=diagnostics&&Boolean(byId("analyticsPdfDetails")?.open);
     const query=new URLSearchParams({mode:"funnel",month,landingRange,source,measurement,behavior:byId("journeyBehaviorFilter")?.value||"all",eventType:byId("journeyEventTypeFilter")?.value||"",search:byId("journeySearch")?.value?.trim()||"",page:String(analyticsPages.journeys),pdfPage:String(analyticsPages.pdf),snapshot:cache.funnelSnapshot,snapshotTo:cache.funnelSnapshot?String(cache.analyticsPeriod?.to||""):"",refresh:refresh?"1":"0",diagnostics:diagnostics?"1":"0",pdf:pdf?"1":"0"});
+    const key=`${staffContextKey}:${query}`;
+    if (funnelRequest?.key===key) return funnelRequest.promise;
+    const sequence=++analyticsLoadSequence;
+    cache.funnelLoading=true;
+    const preserve=Boolean(cache.funnelSnapshot && cache.funnelContext===staffContextKey && cache.analyticsPeriod?.month===month);
+    if (!preserve) {
+      const loadingBody=byId("journeyRows");
+      if(loadingBody){clear(loadingBody);loadingBody.append(node("tr",{},[node("td",{text:"Caricamento sessioni…",attrs:{colspan:"7"}})]));}
+      clear(byId("journeyPagination"));
+    }
+    text(byId("analyticsJourneyScope"),"Aggiornamento in corso…");
+    if(!silent)setMessage("info","Aggiornamento analytics…");
+    const promise=(async()=>{
     try {
       const payload=await staffFetch(`/api/staff-analytics?${query}`);
-      if(sequence!==analyticsLoadSequence || month!==analyticsSelectedMonth())return;
+      if(sequence!==analyticsLoadSequence || month!==analyticsSelectedMonth() || key!==`${staffContextKey}:${query}`)return;
       if(!payload.page || !Array.isArray(payload.page.rows))throw new Error("Risposta paginata analytics non disponibile");
       const changed=cache.funnelSnapshot!==payload.snapshot;
       cache.funnelSnapshot=payload.snapshot||"";
+      cache.funnelContext=staffContextKey;
       if(payload.summary)cache.analyticsSummary=payload.summary;
       if(payload.journeySummary){cache.journeySummary=payload.journeySummary;cache.analyticsSummary=payload.journeySummary;}
       if(payload.timings)cache.funnelTimings=payload.timings;
@@ -4900,7 +4912,7 @@
       cache.analyticsAggregationMode=payload.aggregationMode;
       cache.analyticsPeriod=payload.period;
       cache.journeyPage=payload.page;cache.journeys=payload.page.rows;analyticsPages.journeys=payload.page.page;
-      if(changed){cache.diagnosticsLoaded=false;cache.pdfPage=null;}
+      if(changed){cache.diagnosticsLoaded=false;cache.pdfPage=null;if(refresh){cache.analytics=[];cache.archiveLoaded=false;}}
       if(payload.diagnostics){
         cache.diagnosticsLoaded=true;cache.switcho=payload.diagnostics.switcho;cache.offerRoutes=payload.diagnostics.offerRoutes;cache.photoJourneySummary=payload.diagnostics.photoJourneySummary;cache.pdfServerDiagnostics=payload.diagnostics.pdfServerDiagnostics;
         cache.journeySummary.topProviders=payload.diagnostics.topProviders;cache.journeySummary.topOffers=payload.diagnostics.topOffers;
@@ -4917,27 +4929,50 @@
       renderAnalytics();
       if(!silent)setMessage("success","Analytics aggiornati.");
       return true;
-    } catch(error){if(sequence===analyticsLoadSequence){
+    } catch(error){if(sequence===analyticsLoadSequence && key===`${staffContextKey}:${query}`){
       cache.funnelLoading=false;setMessage("error",friendlyError(error));
+      if(preserve){
+        const scope=byId("analyticsJourneyScope");
+        if(scope)scope.textContent="Aggiornamento non riuscito: restano visibili i dati precedenti al "+new Date(cache.analyticsPeriod?.to).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+". Premi Aggiorna per riprovare.";
+        return false;
+      }
       const body=byId("journeyRows");if(body){clear(body);body.append(node("tr",{},[node("td",{text:"Dati non disponibili. Premi Aggiorna per riprovare.",attrs:{colspan:"7"}})]));}
       text(byId("analyticsFunnel"),"Dati non aggiornati. Premi Aggiorna per riprovare.");
       text(byId("analyticsOliSummary"),"Dati OLI non aggiornati."); clear(byId("journeyEventInventoryRows"));
     }
       return false;
     }
+    })();
+    funnelRequest={key,promise};
+    try { return await promise; } finally { if(funnelRequest?.promise===promise)funnelRequest=null; }
   }
 
+  let analyticsRefreshRequest=null;
   async function loadAnalytics({ silent = false } = {}) {
+    const month=analyticsSelectedMonth(), range=String(byId("landingPathRange")?.value||"30d");
+    const key=`${staffContextKey}:${month}:${range}`;
+    if(analyticsRefreshRequest?.key===key)return analyticsRefreshRequest.promise;
+    const promise=(async()=>{
     ++analyticsArchiveSequence;analyticsArchiveInFlight=false;
+    const preserve=Boolean(cache.funnelSnapshot && cache.funnelContext===staffContextKey && cache.analyticsPeriod?.month===month && cache.landingPath?.range===range);
+    if(!preserve){
+    for(const id of ["analyticsEvents","analyticsSessions","analyticsLinkedLeads","analyticsOtpRate"])text(byId(id),"—");
     cache.analytics=[];cache.archiveLoaded=false;cache.diagnosticsLoaded=false;cache.pdfPage=null;cache.funnelSnapshot="";
     cache.journeyPage=null;cache.journeys=[];cache.journeySummary={};cache.analyticsSummary={};cache.funnelTimings={};
     cache.landingPath=null;cache.switcho={rows:[],summary:{}};cache.offerRoutes={summary:{}};cache.photoJourneySummary={};cache.pdfServerDiagnostics=null;
     clear(byId("analyticsTimingRows"));clear(byId("journeyRouteMetricsRows"));clear(byId("analyticsTrafficSources"));clear(byId("journeyEventInventoryRows"));text(byId("analyticsOliSummary"),"Caricamento dati OLI…");
     text(byId("analyticsFunnel"),"Caricamento del mese selezionato…");clear(byId("journeyRows"));clear(byId("journeyPagination"));
+    }
     Object.keys(analyticsPages).forEach(key=>{analyticsPages[key]=1;});
     const refreshed = await requestFunnelPage({refresh:true,silent});
-    if(refreshed !== false && byId("analyticsArchiveDetails")?.open)await loadAnalyticsArchive();
+    if(refreshed===true && month===analyticsSelectedMonth() && key===`${staffContextKey}:${month}:${String(byId("landingPathRange")?.value||"30d")}`){
+      cache.analytics=[];cache.archiveLoaded=false;
+      if(byId("analyticsArchiveDetails")?.open)await loadAnalyticsArchive();
+    }
     return refreshed;
+    })();
+    analyticsRefreshRequest={key,promise};
+    try{return await promise;}finally{if(analyticsRefreshRequest?.promise===promise)analyticsRefreshRequest=null;}
   }
 
   function renderOverviewAnalytics() {
@@ -4950,24 +4985,31 @@
     }
   }
 
+  let overviewAnalyticsRequest=null;
   async function loadAnalyticsSummary() {
+    const key=staffContextKey;
+    if(overviewAnalyticsRequest?.key===key)return overviewAnalyticsRequest.promise;
     const sequence = ++analyticsSummarySequence;
+    const promise=(async()=>{
     overviewAnalyticsState = "loading";
     renderOverviewAnalytics();
     try {
       const payload = await staffFetch("/api/staff-analytics?mode=overview&limit=2000");
-      if (sequence !== analyticsSummarySequence) return;
+      if (sequence !== analyticsSummarySequence || key!==staffContextKey) return;
       if (!payload.summary || typeof payload.summary !== "object") throw new Error("Riepilogo analytics non valido");
       cache.overviewAnalyticsSummary = payload.summary;
       overviewAnalyticsState = "ready";
       renderOverviewAnalytics();
     } catch (error) {
-      if (sequence === analyticsSummarySequence) {
+      if (sequence === analyticsSummarySequence && key===staffContextKey) {
         overviewAnalyticsState = "error";
         renderOverviewAnalytics();
       }
       throw error;
     }
+    })();
+    overviewAnalyticsRequest={key,promise};
+    try{return await promise;}finally{if(overviewAnalyticsRequest?.promise===promise)overviewAnalyticsRequest=null;}
   }
 
   // Use the same authenticated client as every other Staff operation. A blocked
@@ -7469,6 +7511,7 @@
     document.querySelectorAll("[data-analytics-export]").forEach(button => button.addEventListener("click", () => { void exportAnalyticsCsv(String(button.dataset.analyticsExport || "events")); }));
     byId("analyticsExportAll")?.addEventListener("click", () => { void exportAnalyticsCsv("events"); });
     byId("analyticsExportSessions")?.addEventListener("click", () => { void exportAnalyticsCsv("sessions"); });
+    byId("analyticsMonth")?.addEventListener("focus", () => { byId("analyticsMonth").max=analyticsCurrentMonthKey(); });
     byId("analyticsMonth")?.addEventListener("change", () => {
       const selected = storeAnalyticsMonth(byId("analyticsMonth")?.value);
       if (byId("analyticsMonth")) byId("analyticsMonth").value = selected;
