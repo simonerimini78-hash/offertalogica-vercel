@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import https from "node:https";
 import { analyzeJourneyEvidence, aggregateJourneyRoutes, journeyPathChoice, journeyIsExcluded, journeyIsSwitchoRedirect, journeyIsPartnerRedirect, journeyIsRequest, journeyCardClass, JOURNEY_LABELS, JOURNEY_ROUTES, JOURNEY_STAGES } from "../lib/staffJourneyEvidence.js";
 import { isIP } from "node:net";
 import { clientIp, json, method, requireAllowedOrigin } from "../lib/http.js";
@@ -1990,15 +1991,45 @@ export function unpackAnalyticsFacts(result) {
   return rows;
 }
 
+// Use a bounded native TLS stream for this RPC. No redirects, retries, or credentials in logs.
+export function requestAnalyticsRpc(url, headers, body, signal) {
+  return new Promise((resolve,reject)=>{
+    const started=Date.now();
+    let status=0, size=0, headerMs=0;
+    const req=https.request(url,{method:"POST",headers:{...headers,"Content-Type":"application/json",
+      "Content-Length":Buffer.byteLength(body),"Accept-Encoding":"identity"},signal,agent:false},res=>{
+      status=res.statusCode||0;
+      headerMs=Date.now()-started;
+      const chunks=[];
+      res.on("data",chunk=>{
+        size+=chunk.length;
+        if(size>16_100_000){req.destroy(new Error("Risposta analytics oltre il limite sicuro"));return;}
+        chunks.push(chunk);
+      });
+      res.on("error",reject);
+      res.on("aborted",()=>reject(new Error("Trasporto analytics interrotto")));
+      res.on("end",()=>{
+        if(!res.complete){reject(new Error("Risposta analytics incompleta"));return;}
+        console.info("staff-facts-transport",{status,headerMs,bodyMs:Date.now()-started-headerMs,bytes:size});
+        resolve({ok:status>=200&&status<300,status,json:async()=>JSON.parse(Buffer.concat(chunks).toString("utf8"))});
+      });
+    });
+    req.on("error",err=>{
+      console.warn("staff-facts-transport-failed",{status,headerMs,elapsedMs:Date.now()-started,bytes:size,code:err.code||err.name});
+      reject(err);
+    });
+    req.end(body);
+  });
+}
+
 async function fetchFactWindow(from, to, deadline) {
   const key = from;
   if (factRequests.has(key)) return factRequests.get(key);
   const request = (async () => {
     const transport=crypto.randomBytes(24).toString("hex");
-    const response = await fetch(`${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`, {
-      method: "POST", headers: {...customerDbReadHeaders(), "Content-Type":"application/json"},
-      body: JSON.stringify({p_from:from,p_to:to,p_transport:transport}), signal:analyticsScanSignal(deadline,15000),
-    });
+    const response = await requestAnalyticsRpc(
+      `${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`,customerDbReadHeaders(),
+      JSON.stringify({p_from:from,p_to:to,p_transport:transport}),analyticsScanSignal(deadline,15000));
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       // Missing optional migration only. Never hide a permission/query failure.
