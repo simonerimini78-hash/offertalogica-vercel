@@ -1950,7 +1950,7 @@ const JOURNEY_SUMMARY_FIELDS = Object.freeze([
 export const FUNNEL_FACT_FIELDS = Object.freeze([...JOURNEY_SUMMARY_FIELDS,
   "trafficReason","displayGroup","pdfDiagnosticVersion","pdfAttemptId","pdfReader"
 ]);
-const FACT_RPC = "staff_analytics_facts_compressed_v03778";
+const FACT_RPC = "staff_analytics_facts_batch_v03780";
 const factRequests = new Map();
 let factRpcMissingUntil = 0;
 
@@ -2023,13 +2023,13 @@ export function requestAnalyticsRpc(url, headers, body, signal) {
 }
 
 async function fetchFactWindow(from, to, deadline) {
-  const key = from;
+  const key = from+"|"+to;
   if (factRequests.has(key)) return factRequests.get(key);
   const request = (async () => {
     const transport=crypto.randomBytes(24).toString("hex");
     const response = await requestAnalyticsRpc(
       `${customerDbBaseUrl()}/rest/v1/rpc/${FACT_RPC}`,customerDbReadHeaders(),
-      JSON.stringify({p_from:from,p_to:to,p_transport:transport}),analyticsScanSignal(deadline,15000));
+      JSON.stringify({p_from:from,p_to:to,p_transport:transport}),analyticsScanSignal(deadline,24000));
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       // Missing optional migration only. Never hide a permission/query failure.
@@ -2042,8 +2042,18 @@ async function fetchFactWindow(from, to, deadline) {
     const message=await readMessage({binaryMessage:Buffer.from(encoded,"base64")});
     const {data}=await decrypt({message,passwords:[transport],format:"utf8"});
     if(typeof data!=="string"||data.length>80_000_000)throw new Error("Archivio analytics decompresso non valido");
-    const packed=JSON.parse(data);
-    const result = {...packed,rows:unpackAnalyticsFacts(packed)};
+    const batches=JSON.parse(data);
+    const windows=analyticsFactWindows(from,to);
+    if(!Array.isArray(batches)||batches.length!==windows.length)throw new Error("Archivio analytics batch incompleto");
+    const result={count:0,rows:[]};
+    for(let i=0;i<batches.length;i++){
+      const rows=unpackAnalyticsFacts(batches[i]);
+      const [a,b]=windows[i].map(Date.parse);
+      if(rows.some(row=>!Number.isFinite(Date.parse(row.created_at))||Date.parse(row.created_at)<a||Date.parse(row.created_at)>=b))throw new Error("Finestra analytics non valida");
+      result.count+=rows.length;
+      if(result.count>ANALYTICS_EXPORT_MAX_ROWS)throw new Error("Archivio analytics oltre il limite");
+      result.rows.push(...rows);
+    }
     if (!result || !Array.isArray(result.rows) || !Number.isSafeInteger(result.count) ||
         result.count !== result.rows.length || result.count > ANALYTICS_EXPORT_MAX_ROWS ||
         result.rows.some(row => !row || !Number.isSafeInteger(row.id) || !Number.isFinite(Date.parse(row.created_at)) ||
@@ -2070,28 +2080,22 @@ export async function loadAnalyticsFactRows(from, to, fallback, concurrency = 4)
   const windows = analyticsFactWindows(from,to);
   if (!windows.length) return [];
   if (windows.length > 200) throw new Error("Periodo analytics oltre il limite sicuro");
-  const chunks = new Array(windows.length);
-  // Probe once, then use a worker pool; no repeated failed RPCs on unmigrated DBs.
-  const first = await fetchFactWindow(...windows[windows.length-1],deadline);
-  if (first === null) {
-    factRpcMissingUntil = Date.now()+60000;
-    return fallback(deadline);
-  }
-  chunks[windows.length-1] = first;
-  let next = windows.length-2, total = first.length, failure;
-  await Promise.all(Array.from({length:Math.min(concurrency, next+1)},async()=>{
-    while (!failure && next>=0) {
-      const index=next--;
-      try {
-        const rows=await fetchFactWindow(...windows[index],deadline);
-        if (!rows) throw new Error("Cache analytics non disponibile durante la lettura");
-        total+=rows.length;
-        if(total>ANALYTICS_EXPORT_MAX_ROWS) throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
-        chunks[index]=rows;
-      } catch(error) { failure ||= error; }
+  const chunks=[];
+  let total=0;
+  // Each monthly snapshot uses one request, with weekly cache reuse inside Postgres.
+  // Longer intervals use bounded sequential batches, not parallel outbound connections.
+  for(let i=0;i<windows.length;i+=5){
+    const end=Math.min(i+5,windows.length);
+    const rows=await fetchFactWindow(windows[i][0],windows[end-1][1],deadline);
+    if(rows===null){
+      if(i!==0)throw new Error("Cache analytics non disponibile durante la lettura");
+      factRpcMissingUntil=Date.now()+60000;
+      return fallback(deadline);
     }
-  }));
-  if(failure) throw failure;
+    total+=rows.length;
+    if(total>ANALYTICS_EXPORT_MAX_ROWS)throw new Error("Riepilogo oltre il limite sicuro: nessun KPI parziale");
+    chunks.push(rows);
+  }
   const start=Date.parse(from), end=Date.parse(to);
   // Combine ALL events before session grouping; never sum daily distinct sessions.
   return chunks.flat().filter(row=>Date.parse(row.created_at)>=start && Date.parse(row.created_at)<end);
