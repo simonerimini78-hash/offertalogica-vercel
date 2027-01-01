@@ -13012,7 +13012,7 @@ function testoProfiloStandardOfferta(offerta) {
 // della singola offerta viene spiegato soltanto dopo il clic e non altera il ranking.
 function testoAzioneOfferta(offerta) {
   const categoria = categoriaPercorsoCommercialeOfferta(offerta);
-  if (categoria === "offertalogica") return "Continua con OffertaLogica";
+  if (categoria === "offertalogica") return modalitaCalcolo === "media" ? "Scopri se ti conviene" : "Continua con OffertaLogica";
   if (categoria === "switcho") return "Continua con Switcho";
   return "Ricevi un’alternativa simile";
 }
@@ -15763,6 +15763,8 @@ function preparaInterfacciaOtpStaff() {
   }
   if (sendBtn) sendBtn.style.display = "none";
   if (verifyBtn) verifyBtn.style.display = "inline-block";
+  const spamNotice = document.getElementById("lead-spam-notice");
+  if (spamNotice) spamNotice.hidden = !["offer_selection", "alternative_offer_request", "assistance_callback", "mandate_consulting"].includes(LEAD_STATE.leadSource);
   leadStatus(`Modalita staff: usa il codice ${STAFF_MODE_OTP}. Nessun dato viene salvato.`);
 }
 
@@ -15920,7 +15922,7 @@ window.apriLeadModal = function apriLeadModal(source = "manual") {
   const spamNotice = document.getElementById("lead-spam-notice");
   if (spamNotice) {
     copy?.after(spamNotice);
-    spamNotice.hidden = !(isMandate || isEmailOnlyOfferSelection || isAssistance);
+    spamNotice.hidden = true;
   }
   modal.style.display = "flex";
   document.body.classList.add("lead-modal-visible");
@@ -16284,8 +16286,8 @@ function configuraSecondoPercorsoOfferta(offertaLogicaSupported) {
   action.classList.toggle("is-offertalogica", offertaLogicaSupported);
   action.classList.toggle("is-switcho", !offertaLogicaSupported);
   if (offertaLogicaSupported) {
-    action.innerHTML = `<strong>FATTI SEGUIRE DA OFFERTALOGICA</strong><small>Preferisci essere accompagnato? Lasciaci i tuoi contatti e ti aiutiamo noi a proseguire.</small>`;
-    action.setAttribute("aria-label", "Richiedi assistenza a OffertaLogica");
+    action.innerHTML = `<strong>TI AIUTIAMO A SCEGLIERE</strong><small>Consulenza gratuita via email.</small>`;
+    action.setAttribute("aria-label", "Ti aiutiamo a scegliere. Consulenza gratuita via email.");
     return;
   }
   // Il percorso non-partner Switcho resta identico alla versione precedente.
@@ -23144,7 +23146,7 @@ if (document.readyState === "loading") {
         <div class="offer-path-actions">
             <button type="button" class="offer-path-option is-bill" id="offer-path-bill">
                 <strong>SCOPRI IL TUO RISPARMIO PERSONALIZZATO</strong>
-                <small>Carica la bolletta: ricalcoliamo tutte le offerte sui consumi della tua bolletta.</small>
+                <small>Carica la bolletta</small>
             </button>
             <button type="button" class="offer-path-option is-switcho" id="offer-path-switcho">
                 <span class="offer-path-switcho-head"><span>CONTINUA CON</span><img class="offer-path-switcho-logo" src="/assets/logo-switcho.png" alt="Switcho"></span>
