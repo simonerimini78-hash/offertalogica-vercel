@@ -16243,6 +16243,7 @@ async function verificaOtp() {
     return;
   }
   try {
+    const verifiedLeadSource = LEAD_STATE.leadSource;
     trackEvent("otp_verify_started", { leadSource: LEAD_STATE.leadSource });
     const response = await fetch("/api/verify-otp", {
       method: "POST",
@@ -16257,6 +16258,11 @@ async function verificaOtp() {
       ? "Email verificata. Puoi proseguire con l'offerta scelta. Controlla anche la cartella Spam o Posta indesiderata."
       : "Numero verificato. Le offerte sono ora disponibili.");
     trackEvent("otp_verified", { leadSource: LEAD_STATE.leadSource });
+    if (["mandate_consulting", "assistance_callback"].includes(verifiedLeadSource) && !staffTrackingEscluso() && typeof gtag === "function") {
+      try {
+        gtag("event", "conversion", { send_to: "AW-18424345732/teKiCIeK8tkdEITptNFE" });
+      } catch {}
+    }
     if (LEAD_STATE.leadSource !== "alternative_offer_request" && typeof gtag === "function") {
       gtag("event", "conversion", {
         send_to: "AW-18424345732/BeGYCI-o4ewcEITptNFE",
