@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "arera-history-2027-01-01",
-  "updatedAt": "2027-01-01",
-  "sourceCatalogVersion": "arera-menu-2027-01-01",
+  "version": "arera-history-2027-01-02",
+  "updatedAt": "2027-01-02",
+  "sourceCatalogVersion": "arera-menu-2027-01-02",
   "source": "Portale Offerte ARERA/Acquirente Unico Open Data. Le offerte variabili sono stimate con indice corrente del motore quando ARERA espone solo lo spread.",
   "offers": [
     {
@@ -262,7 +262,7 @@
       "offerName": "A2A Bonus 10 Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -757,7 +757,7 @@
       "offerName": "A2A Click - GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -972,7 +972,7 @@
       "offerName": "A2A Easy Gas",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -1390,7 +1390,7 @@
       "offerName": "A2A Full Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -1932,7 +1932,7 @@
       "offerName": "A2A Ready 12 Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -2381,7 +2381,7 @@
       "offerName": "A2A Start Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -2923,7 +2923,7 @@
       "offerName": "Esclusiva2a - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -3264,7 +3264,7 @@
       "offerName": "Extra2a - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -3681,7 +3681,7 @@
       "offerName": "Smart Business - Gas",
       "customerType": "business",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -3881,7 +3881,7 @@
       "offerName": "Smart Business+ Gas",
       "customerType": "business",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -4327,7 +4327,7 @@
       "offerName": "Smart Casa Gas",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -4850,7 +4850,7 @@
       "offerName": "Smart Casa+ Gas",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -5127,7 +5127,7 @@
       "offerName": "A2A Bonus 10 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -5373,7 +5373,7 @@
       "offerName": "A2A Bonus 10 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -5944,7 +5944,7 @@
       "offerName": "A2A Click Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -6159,7 +6159,7 @@
       "offerName": "A2A Easy Luce",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -6374,7 +6374,7 @@
       "offerName": "A2A Easy Luce",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -6947,7 +6947,7 @@
       "offerName": "A2A Full Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -7520,7 +7520,7 @@
       "offerName": "A2A Ready 12 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -8124,7 +8124,7 @@
       "offerName": "A2A Start Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -8759,7 +8759,7 @@
       "offerName": "Esclusiva2a Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -9486,7 +9486,7 @@
       "offerName": "Smart Business - Luce",
       "customerType": "business",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -9748,7 +9748,7 @@
       "offerName": "Smart Business - Luce",
       "customerType": "business",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -9948,7 +9948,7 @@
       "offerName": "Smart Business+ Luce",
       "customerType": "business",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -10148,7 +10148,7 @@
       "offerName": "Smart Business+ Luce",
       "customerType": "business",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -10733,7 +10733,7 @@
       "offerName": "Smart Casa Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -11318,7 +11318,7 @@
       "offerName": "Smart Casa Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -11810,7 +11810,7 @@
       "offerName": "Smart Casa+ Luce",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -12333,7 +12333,7 @@
       "offerName": "Smart Casa+ Luce",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -12461,7 +12461,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Luce e Gas 12 mesi",
       "customerType": "privato",
       "firstSeen": "2026-10-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -12560,7 +12560,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Luce e Gas 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -12857,7 +12857,7 @@
       "offerName": "Coop Accendi Fiducia Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -12973,7 +12973,7 @@
       "offerName": "Coop Accendi Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -13138,7 +13138,7 @@
       "offerName": "Coop Accendi Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -13171,7 +13171,7 @@
       "offerName": "ACCENDI AG",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -13262,7 +13262,7 @@
       "offerName": "ACCENDI AG MEDIUM",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -13553,7 +13553,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Gas 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -13784,7 +13784,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Luce e Gas 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14187,7 +14187,7 @@
       "offerName": "ACCENDI GOLD",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14278,7 +14278,7 @@
       "offerName": "ACCENDI PLUS",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14446,7 +14446,7 @@
       "offerName": "Coop Accendi Fiducia Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14554,7 +14554,7 @@
       "offerName": "Coop Accendi Fiducia Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14662,7 +14662,7 @@
       "offerName": "Coop Accendi Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -14770,7 +14770,7 @@
       "offerName": "Coop Accendi Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -15002,7 +15002,7 @@
       "offerName": "Coop Accendi Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -15110,7 +15110,7 @@
       "offerName": "Coop Accendi Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -15341,7 +15341,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Luce 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -15572,7 +15572,7 @@
       "offerName": "Accendi Casa AGILE ECOLOGICA Luce e Gas 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16052,7 +16052,7 @@
       "offerName": "Coop Accendi Fiducia Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16160,7 +16160,7 @@
       "offerName": "Coop Accendi Fiducia Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16268,7 +16268,7 @@
       "offerName": "Coop Accendi Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16376,7 +16376,7 @@
       "offerName": "Coop Accendi Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16608,7 +16608,7 @@
       "offerName": "Coop Accendi Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -16716,7 +16716,7 @@
       "offerName": "Coop Accendi Flex 12 mesi",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -17282,7 +17282,7 @@
       "offerName": "ACEA GAS SOLUZIONE SEMPLICE 02_26",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -17388,7 +17388,7 @@
       "offerName": "ACEA GAS SOLUZIONE SEMPLICE 02_26",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -17509,7 +17509,7 @@
       "offerName": "GAS SOLUZIONE SEMPLICE 02_26",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -18624,7 +18624,7 @@
       "offerName": "LUCE BUSINESS SMART",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -18715,7 +18715,7 @@
       "offerName": "LUCE CASA INTELLIGENTE",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -18821,7 +18821,7 @@
       "offerName": "LUCE COMMUNITY",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -18927,7 +18927,7 @@
       "offerName": "LUCE OVER 75 26_01",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19094,7 +19094,7 @@
       "offerName": "LUCE PROMO NATALE 26",
       "customerType": "privato",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19125,7 +19125,7 @@
       "offerName": "LUCE SECONDE CASE",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19231,7 +19231,7 @@
       "offerName": "Alperia Gas Condoindex Sciliar",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19519,7 +19519,7 @@
       "offerName": "Alperia Gas Home Digital",
       "customerType": "privato",
       "firstSeen": "2026-11-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19565,7 +19565,7 @@
       "offerName": "Alperia Gas Home Promo",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19792,7 +19792,7 @@
       "offerName": "Alperia Gas Home Pure",
       "customerType": "privato",
       "firstSeen": "2026-11-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19944,7 +19944,7 @@
       "offerName": "Alperia Gas Home Standard",
       "customerType": "privato",
       "firstSeen": "2026-11-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -19990,7 +19990,7 @@
       "offerName": "Alperia Gas Home Start",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20111,7 +20111,7 @@
       "offerName": "Alperia Gas Index Business",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20202,7 +20202,7 @@
       "offerName": "Alperia Gas Index Caldaro",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20293,7 +20293,7 @@
       "offerName": "Alperia Gas Index Carezza",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20553,7 +20553,7 @@
       "offerName": "Alperia Gas Südtirol - Alto Adige",
       "customerType": "privato",
       "firstSeen": "2026-09-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20843,7 +20843,7 @@
       "offerName": "Alperia Direct Südtirol - Alto Adige",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20874,7 +20874,7 @@
       "offerName": "Alperia Free",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -20995,7 +20995,7 @@
       "offerName": "Alperia Free Welcome",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21116,7 +21116,7 @@
       "offerName": "Alperia Home Clear",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21237,7 +21237,7 @@
       "offerName": "Alperia Home Digital",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21588,7 +21588,7 @@
       "offerName": "Alperia Home Plus Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21619,7 +21619,7 @@
       "offerName": "Alperia Home Pro",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21740,7 +21740,7 @@
       "offerName": "Alperia Home Pure",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21861,7 +21861,7 @@
       "offerName": "Alperia Home Standard",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -21982,7 +21982,7 @@
       "offerName": "Alperia Home Start",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22103,7 +22103,7 @@
       "offerName": "Alperia Power Condoindex Sciliar",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22194,7 +22194,7 @@
       "offerName": "Alperia Power Index Business",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22285,7 +22285,7 @@
       "offerName": "Alperia Power Index Caldaro",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22376,7 +22376,7 @@
       "offerName": "Alperia Power Index Carezza",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22467,7 +22467,7 @@
       "offerName": "Alperia Smile Clear",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -22852,7 +22852,7 @@
       "offerName": "Alperia Smile Easy",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -23161,7 +23161,7 @@
       "offerName": "Alperia Smile Safety",
       "customerType": "privato",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -23638,7 +23638,7 @@
       "offerName": "Alperia Smile Standard",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -23806,7 +23806,7 @@
       "offerName": "FIX STORE GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -24131,7 +24131,7 @@
       "offerName": "GAS BUSINESS FISSA WEB",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -24316,7 +24316,7 @@
       "offerName": "GAS BUSINESS FLEX WEB",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -24963,7 +24963,7 @@
       "offerName": "MOVE GAS FISSA WEB CHRISTMAS",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -25193,7 +25193,7 @@
       "offerName": "MOVE GAS FLEX WEB CHRISTMAS",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -25348,7 +25348,7 @@
       "offerName": "FLEX STORE LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -25379,7 +25379,7 @@
       "offerName": "FLEX STORE LUCE - TEST",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -25748,7 +25748,7 @@
       "offerName": "LUCE BUSINESS DINAMICO",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -25963,7 +25963,7 @@
       "offerName": "LUCE BUSINESS FLEX WEB",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -26254,7 +26254,7 @@
       "offerName": "LUCE DINAMICA VACANZE 3 FASCE",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -27254,7 +27254,7 @@
       "offerName": "MOVE LUCE FLEX WEB CHRISTMAS",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -27439,7 +27439,7 @@
       "offerName": "Axpo Condominio Gas Index",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -27624,7 +27624,7 @@
       "offerName": "Business Dinamico GAS",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -28072,7 +28072,7 @@
       "offerName": "Business Sereno Gas",
       "customerType": "business",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -28333,7 +28333,7 @@
       "offerName": "Scegli Dinamico GAS 2",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -28564,7 +28564,7 @@
       "offerName": "Scegli Dinamico GAS 2.0",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -28795,7 +28795,7 @@
       "offerName": "Scegli Dinamico Gas Light",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -29289,7 +29289,7 @@
       "offerName": "Scegli Sereno GAS 2.0",
       "customerType": "business",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -29813,7 +29813,7 @@
       "offerName": "Scegli Sereno GAS 2.0 Light",
       "customerType": "business",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -30028,7 +30028,7 @@
       "offerName": "Axpo Condominio Power Index",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -30213,7 +30213,7 @@
       "offerName": "Business Dinamico Power 3Fasce",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -30444,7 +30444,7 @@
       "offerName": "Scegli Dinamico 2.0",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -30675,7 +30675,7 @@
       "offerName": "Scegli Dinamico 3Fasce 2.0",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -30906,7 +30906,7 @@
       "offerName": "Scegli Dinamico 6",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -31137,7 +31137,7 @@
       "offerName": "Scegli Dinamico Light",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -31368,7 +31368,7 @@
       "offerName": "Scegli Dinamico Plus",
       "customerType": "business",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -32267,7 +32267,7 @@
       "offerName": "DOLOMITI FISSO GAS 12 BUSINESS",
       "customerType": "business",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -32825,7 +32825,7 @@
       "offerName": "DOLOMITI FISSO GAS 12 CORPORATE",
       "customerType": "business",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -33350,7 +33350,7 @@
       "offerName": "DOLOMITI FLEX 24 GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -33427,7 +33427,7 @@
       "offerName": "DOLOMITI FLEX GAS BUSINESS",
       "customerType": "business",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -33549,7 +33549,7 @@
       "offerName": "DOLOMITI FLEX GAS BUSINESS PERTINENZA",
       "customerType": "business",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -33671,7 +33671,7 @@
       "offerName": "DOLOMITI FLEX GAS CONDOMINI",
       "customerType": "business",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -33793,7 +33793,7 @@
       "offerName": "DOLOMITI FLEX GAS CORPORATE",
       "customerType": "business",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -34084,7 +34084,7 @@
       "offerName": "DOLOMITI SINERGIKA GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -35634,7 +35634,7 @@
       "offerName": "DOLOMITI FISSO LUCE 60 BUSINESS",
       "customerType": "business",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -36130,7 +36130,7 @@
       "offerName": "DOLOMITI FISSO LUCE 60 CORPORATE",
       "customerType": "business",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -36254,7 +36254,7 @@
       "offerName": "ENERGIA CASA PRIMIERO",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -36360,7 +36360,7 @@
       "offerName": "ENERGIA CASA TRENTINO",
       "customerType": "privato",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -78567,7 +78567,7 @@
       "offerName": "E.ON Benefit 60 Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -78691,7 +78691,7 @@
       "offerName": "E.ON ChiaraGas",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -78815,7 +78815,7 @@
       "offerName": "E.ON ChiaraGas Easy",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -79185,7 +79185,7 @@
       "offerName": "E.ON Flex Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -79586,7 +79586,7 @@
       "offerName": "E.ON Flex Gas Protetta",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -80124,7 +80124,7 @@
       "offerName": "E.ON FlexClick Gas - PROMO",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -80494,7 +80494,7 @@
       "offerName": "E.ON FreeComfort Gas Protetta",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -80788,7 +80788,7 @@
       "offerName": "E.ON Gas - Amico new",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -81498,7 +81498,7 @@
       "offerName": "E.ON Gas Click",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -81729,7 +81729,7 @@
       "offerName": "E.ON Gas Dinamica Click",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -81853,7 +81853,7 @@
       "offerName": "E.ON Gas Fedeltà Business",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -82084,7 +82084,7 @@
       "offerName": "E.ON Gas Impresa",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -82315,7 +82315,7 @@
       "offerName": "E.ON Gas Impresa Easy",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -82824,7 +82824,7 @@
       "offerName": "E.ON Gas Insieme Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -83349,7 +83349,7 @@
       "offerName": "E.ON Gas Premia",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -83674,7 +83674,7 @@
       "offerName": "E.ON Gas Protetta Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -83999,7 +83999,7 @@
       "offerName": "E.ON Gas Tua Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -84539,7 +84539,7 @@
       "offerName": "E.ON GasClick - Amico new",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -84663,7 +84663,7 @@
       "offerName": "E.ON GasClick Business",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -84926,7 +84926,7 @@
       "offerName": "E.ON GasClick Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -85251,7 +85251,7 @@
       "offerName": "E.ON GasVerde Protetta",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -85482,7 +85482,7 @@
       "offerName": "E.ON Benefit 60 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -85575,7 +85575,7 @@
       "offerName": "E.ON EnergiaChiara - ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -85668,7 +85668,7 @@
       "offerName": "E.ON EnergiaChiara 24 - ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -85761,7 +85761,7 @@
       "offerName": "E.ON EnergiaChiara Easy - ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -86162,7 +86162,7 @@
       "offerName": "E.ON Flex Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -86594,7 +86594,7 @@
       "offerName": "E.ON Flex Luce Casa",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -87026,7 +87026,7 @@
       "offerName": "E.ON Flex Luce Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -87595,7 +87595,7 @@
       "offerName": "E.ON FlexClick Luce - PROMO",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -87996,7 +87996,7 @@
       "offerName": "E.ON FreeComfort Luce Casa",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -88321,7 +88321,7 @@
       "offerName": "E.ON Luce - Amico new",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -88987,7 +88987,7 @@
       "offerName": "E.ON Luce Casa Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -89775,7 +89775,7 @@
       "offerName": "E.ON Luce Insieme Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -89837,7 +89837,7 @@
       "offerName": "E.ON Luce Libera Per 12",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -90393,7 +90393,7 @@
       "offerName": "E.ON Luce Premia",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -91136,7 +91136,7 @@
       "offerName": "E.ON Luce Tua Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -91800,7 +91800,7 @@
       "offerName": "E.ON LuceClick - Amico new",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -91955,7 +91955,7 @@
       "offerName": "E.ON LuceClick Business ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -92202,7 +92202,7 @@
       "offerName": "E.ON LuceClick Per 24",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -92742,7 +92742,7 @@
       "offerName": "E.ON LuceClickVerde",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -92942,7 +92942,7 @@
       "offerName": "E.ON LuceDinamica Click ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -93142,7 +93142,7 @@
       "offerName": "E.ON LuceDinamica Easy ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -93342,7 +93342,7 @@
       "offerName": "E.ON LuceDinamica ECO",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -93698,7 +93698,7 @@
       "offerName": "E.ON LuceVerde Casa",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -94392,7 +94392,7 @@
       "offerName": "Edison EasyFix Gas",
       "customerType": "privato",
       "firstSeen": "2026-11-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -95113,7 +95113,7 @@
       "offerName": "Edison Sweet Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -95575,7 +95575,7 @@
       "offerName": "Edison Web Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -96509,7 +96509,7 @@
       "offerName": "Edison EasyFix Luce",
       "customerType": "privato",
       "firstSeen": "2026-11-26",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -97276,7 +97276,7 @@
       "offerName": "Edison Sweet Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -97568,7 +97568,7 @@
       "offerName": "Edison Web Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98143,7 +98143,7 @@
       "offerName": "FIX BUSINESS ELIT DUAL",
       "customerType": "business",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98407,7 +98407,7 @@
       "offerName": "FIX_HOME_PLUS_DUAL",
       "customerType": "privato",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98490,7 +98490,7 @@
       "offerName": "MY HOME 4.0 DUAL",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98574,7 +98574,7 @@
       "offerName": "START_MY_HOME_DUAL",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98721,7 +98721,7 @@
       "offerName": "CONDOMINIO_GAS_ELIT",
       "customerType": "business",
       "firstSeen": "2026-09-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -98890,7 +98890,7 @@
       "offerName": "FIX BUSINESS ELIT GAS",
       "customerType": "business",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99014,7 +99014,7 @@
       "offerName": "FIX BUSINESS ELIT GAS DUAL",
       "customerType": "business",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99262,7 +99262,7 @@
       "offerName": "FIX_HOME_GAS_PLUS",
       "customerType": "privato",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99510,7 +99510,7 @@
       "offerName": "FIX_HOME_GAS_PLUS_DUAL",
       "customerType": "privato",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99633,7 +99633,7 @@
       "offerName": "GOOD LIFE 75 PLUS GAS",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99724,7 +99724,7 @@
       "offerName": "GOOD LIFE 75 PLUS GAS_DUAL",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -99891,7 +99891,7 @@
       "offerName": "MY BUSINESS GAS",
       "customerType": "business",
       "firstSeen": "2026-11-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100013,7 +100013,7 @@
       "offerName": "MY BUSINESS GAS DUAL",
       "customerType": "business",
       "firstSeen": "2026-11-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100105,7 +100105,7 @@
       "offerName": "MY HOME 4.0 GAS",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100227,7 +100227,7 @@
       "offerName": "MY HOME 4.0 GAS DUAL",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100426,7 +100426,7 @@
       "offerName": "MY HOME PLUS GAS",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100548,7 +100548,7 @@
       "offerName": "MY HOME PLUS GAS DUAL",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100624,7 +100624,7 @@
       "offerName": "START_MY_HOME_GAS",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100715,7 +100715,7 @@
       "offerName": "START_MY_HOME_GAS",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -100899,7 +100899,7 @@
       "offerName": "FIX BUSINESS ELIT LUCE",
       "customerType": "business",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -101023,7 +101023,7 @@
       "offerName": "FIX BUSINESS ELIT LUCE DUAL",
       "customerType": "business",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -101271,7 +101271,7 @@
       "offerName": "FIX_HOME_LUCE_PLUS",
       "customerType": "privato",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -101519,7 +101519,7 @@
       "offerName": "FIX_HOME_LUCE_PLUS_DUAL",
       "customerType": "privato",
       "firstSeen": "2026-12-14",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -101734,7 +101734,7 @@
       "offerName": "MY HOME 4.0 LUCE",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -101856,7 +101856,7 @@
       "offerName": "MY HOME 4.0 LUCE DUAL",
       "customerType": "privato",
       "firstSeen": "2026-09-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -102071,7 +102071,7 @@
       "offerName": "START_MY_HOME_LUCE",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -102162,7 +102162,7 @@
       "offerName": "START_MY_HOME_LUCE",
       "customerType": "privato",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -102439,7 +102439,7 @@
       "offerName": "Enel Condominio gas",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -102656,7 +102656,7 @@
       "offerName": "Enel Fix Business Gas",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -102888,7 +102888,7 @@
       "offerName": "ENEL FIX BUSINESS START GAS",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -103274,7 +103274,7 @@
       "offerName": "Enel FixWeb Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -103506,7 +103506,7 @@
       "offerName": "Enel Flash Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -103753,7 +103753,7 @@
       "offerName": "Enel Gas e Giga",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -104000,7 +104000,7 @@
       "offerName": "ENEL MOVE GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -104248,7 +104248,7 @@
       "offerName": "Enel Business Luce",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -105177,7 +105177,7 @@
       "offerName": "Enel Fix Business Luce",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -105394,7 +105394,7 @@
       "offerName": "ENEL FIX BUSINESS START LUCE",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -105626,7 +105626,7 @@
       "offerName": "Enel Fix Web Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -106057,7 +106057,7 @@
       "offerName": "ENEL FLEX BOX",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -106241,7 +106241,7 @@
       "offerName": "Enel Flex Business Luce",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -106762,7 +106762,7 @@
       "offerName": "Enel Flex Corporate",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -106793,7 +106793,7 @@
       "offerName": "Enel Flex Corporate",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -106931,7 +106931,7 @@
       "offerName": "Enel Flex Corporate Green",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107222,7 +107222,7 @@
       "offerName": "Enel Flex Impresa Pmi",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107253,7 +107253,7 @@
       "offerName": "Enel Flex Impresa Pmi",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107391,7 +107391,7 @@
       "offerName": "Enel Flex Impresa Pmi Green",
       "customerType": "business",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107577,7 +107577,7 @@
       "offerName": "Enel Luce e Giga",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107639,7 +107639,7 @@
       "offerName": "Enel Luce Pass",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -107917,7 +107917,7 @@
       "offerName": "ENEL MOVE LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -108257,7 +108257,7 @@
       "offerName": "Enel Wow Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -108919,7 +108919,7 @@
       "offerName": "ARMONIA GAS 24",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -109027,7 +109027,7 @@
       "offerName": "ARMONIA GAS 36",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -109335,7 +109335,7 @@
       "offerName": "EQUA GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -109552,7 +109552,7 @@
       "offerName": "FIX GAS BUSINESS 24",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -109614,7 +109614,7 @@
       "offerName": "FIX GAS BUSINESS 36",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -110308,7 +110308,7 @@
       "offerName": "ARMONIA LUCE 24",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -110370,7 +110370,7 @@
       "offerName": "ARMONIA LUCE 24",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -110540,7 +110540,7 @@
       "offerName": "ARMONIA LUCE 24",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -110879,7 +110879,7 @@
       "offerName": "EQUA LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -111003,7 +111003,7 @@
       "offerName": "FIX LUCE BUSINESS 24",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -111065,7 +111065,7 @@
       "offerName": "FIX LUCE BUSINESS 36",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -111096,7 +111096,7 @@
       "offerName": "FIX LUCE BUSINESS 36",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -111342,7 +111342,7 @@
       "offerName": "Benvenuto in ENGIE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -112301,7 +112301,7 @@
       "offerName": "Energia VedoChiaro",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -112748,7 +112748,7 @@
       "offerName": "Energia VedoChiaro",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -112996,7 +112996,7 @@
       "offerName": "Energia VedoChiaro SMILE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -113339,7 +113339,7 @@
       "offerName": "Benvenuto in ENGIE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -113601,7 +113601,7 @@
       "offerName": "eFlex P4",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -113740,7 +113740,7 @@
       "offerName": "Energia PuntoFisso - 12 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -115116,7 +115116,7 @@
       "offerName": "Energia VedoChiaro",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -115424,7 +115424,7 @@
       "offerName": "Energia VedoChiaro SMILE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -115778,7 +115778,7 @@
       "offerName": "Benvenuto in ENGIE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -116055,7 +116055,7 @@
       "offerName": "eFlex P4",
       "customerType": "business",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -116766,7 +116766,7 @@
       "offerName": "Energia PuntoFisso - 24 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -116843,7 +116843,7 @@
       "offerName": "Energia PuntoFisso - 24 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -117336,7 +117336,7 @@
       "offerName": "Energia VedoChiaro",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -117829,7 +117829,7 @@
       "offerName": "Energia VedoChiaro",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -118152,7 +118152,7 @@
       "offerName": "Energia VedoChiaro SMILE",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -118583,7 +118583,7 @@
       "offerName": "Taaanta Energia",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -118676,7 +118676,7 @@
       "offerName": "Fixa 12 Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -118707,7 +118707,7 @@
       "offerName": "Fixa 24 Fibra Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -118738,7 +118738,7 @@
       "offerName": "Fixa 24 Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -119803,7 +119803,7 @@
       "offerName": "Trend Casa Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -120018,7 +120018,7 @@
       "offerName": "Trend Casa NoPensieri Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -120111,7 +120111,7 @@
       "offerName": "Fixa 12 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -120142,7 +120142,7 @@
       "offerName": "Fixa 24 Fibra Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -120173,7 +120173,7 @@
       "offerName": "Fixa 24 Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -121286,7 +121286,7 @@
       "offerName": "Flexi Pertinenze",
       "customerType": "business",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -121594,7 +121594,7 @@
       "offerName": "Trend Casa Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -121809,7 +121809,7 @@
       "offerName": "Trend Casa Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -122024,7 +122024,7 @@
       "offerName": "Trend Casa Luce Plus",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -122239,7 +122239,7 @@
       "offerName": "Trend Casa Luce Plus",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -122454,7 +122454,7 @@
       "offerName": "Trend Casa NoPensieri Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -122669,7 +122669,7 @@
       "offerName": "Trend Casa NoPensieri Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-16",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -122901,7 +122901,7 @@
       "offerName": "PiuControllo Active Casa Gas_Caso A",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -123054,7 +123054,7 @@
       "offerName": "PiuControllo Active Casa Gas_Caso A",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -123146,7 +123146,7 @@
       "offerName": "PiuControllo Active Casa Gas_Caso B",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -123299,7 +123299,7 @@
       "offerName": "PiuControllo Active Casa Gas_Caso B",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -123606,7 +123606,7 @@
       "offerName": "PiuControllo Active Lavoro Gas",
       "customerType": "business",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -123744,7 +123744,7 @@
       "offerName": "PiuControllo Active Lavoro Gas",
       "customerType": "business",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -124051,7 +124051,7 @@
       "offerName": "PiuControllo Active Special Lavoro Gas",
       "customerType": "business",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -124189,7 +124189,7 @@
       "offerName": "PiuControllo Active Special Lavoro Gas",
       "customerType": "business",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -124235,7 +124235,7 @@
       "offerName": "Hera Scacciapensieri Casa Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-09",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -124281,7 +124281,7 @@
       "offerName": "Hera Scacciapensieri Lavoro Luce",
       "customerType": "business",
       "firstSeen": "2026-12-09",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -124941,7 +124941,7 @@
       "offerName": "PiuControllo Active Casa Luce_Caso A",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -125109,7 +125109,7 @@
       "offerName": "PiuControllo Active Casa Luce_Caso A",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -125277,7 +125277,7 @@
       "offerName": "PiuControllo Active Casa Luce_Caso B",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -125445,7 +125445,7 @@
       "offerName": "PiuControllo Active Casa Luce_Caso B",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -126164,7 +126164,7 @@
       "offerName": "PiuControllo FLAT Casa Luce 24",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -126409,7 +126409,7 @@
       "offerName": "PiuControllo FLAT Casa Luce 24",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -126931,7 +126931,7 @@
       "offerName": "PiuControllo Flat Dom EE_24",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -127191,7 +127191,7 @@
       "offerName": "PiuControllo Flat Dom EE_24",
       "customerType": "privato",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -127653,7 +127653,7 @@
       "offerName": "PiuControllo Flat Easy Casa EE_24",
       "customerType": "privato",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -127976,7 +127976,7 @@
       "offerName": "PiuControllo Flat Easy Casa EE_24",
       "customerType": "privato",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -128513,7 +128513,7 @@
       "offerName": "PiuControllo Flat Special Casa Luce 24",
       "customerType": "privato",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -128836,7 +128836,7 @@
       "offerName": "PiuControllo Flat Special Casa Luce 24",
       "customerType": "privato",
       "firstSeen": "2026-11-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -129183,7 +129183,7 @@
       "offerName": "A Modo Tuo Business Gas",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -129384,7 +129384,7 @@
       "offerName": "A Modo Tuo Fix Gas 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -129630,7 +129630,7 @@
       "offerName": "A Modo Tuo Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -129754,7 +129754,7 @@
       "offerName": "Caldaia A Modo Tuo Fix Gas 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -129878,7 +129878,7 @@
       "offerName": "Caldaia Gas Happy Home Fix 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -130156,7 +130156,7 @@
       "offerName": "Energia Amica Fix Gas 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -130417,7 +130417,7 @@
       "offerName": "Energia Amica Flex Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -130618,7 +130618,7 @@
       "offerName": "Energia Lunga Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -130819,7 +130819,7 @@
       "offerName": "Energia Lunga Gas Easy",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -131020,7 +131020,7 @@
       "offerName": "Energia Lunga Gas Special",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -131498,7 +131498,7 @@
       "offerName": "Gas Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -131699,7 +131699,7 @@
       "offerName": "Gas Happy Home Fix 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -131960,7 +131960,7 @@
       "offerName": "Gas Happy Home Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -131991,7 +131991,7 @@
       "offerName": "Gas Per Te Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132022,7 +132022,7 @@
       "offerName": "GAS PMI SPREAD - SPECIAL EX ILLUMIA",
       "customerType": "business",
       "firstSeen": "2026-08-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132190,7 +132190,7 @@
       "offerName": "Gas Premium Extra Flex Business_nov26",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132221,7 +132221,7 @@
       "offerName": "Gas Premium Extra Flex_nov26",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132283,7 +132283,7 @@
       "offerName": "Gas Premium Fix 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132544,7 +132544,7 @@
       "offerName": "Gas Premium Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -132744,7 +132744,7 @@
       "offerName": "Gas Premium Flex Business",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -133005,7 +133005,7 @@
       "offerName": "Gas Zero Pensieri",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -133205,7 +133205,7 @@
       "offerName": "Gas Zero Pensieri Business",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -133406,7 +133406,7 @@
       "offerName": "Gas Zero Pensieri Fix 36",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -133636,7 +133636,7 @@
       "offerName": "Illumia Sicurinsieme Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -133851,7 +133851,7 @@
       "offerName": "Illumia Smart Flex Business Gas",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -134112,7 +134112,7 @@
       "offerName": "Illumia Smart Flex Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -134313,7 +134313,7 @@
       "offerName": "Over Blindato Gas 36",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -134558,7 +134558,7 @@
       "offerName": "Over Limpido Gas",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -134759,7 +134759,7 @@
       "offerName": "Under Blindato Gas 36",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -134989,7 +134989,7 @@
       "offerName": "Under Limpido Gas",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -135189,7 +135189,7 @@
       "offerName": "A Modo Tuo Business Luce",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -135389,7 +135389,7 @@
       "offerName": "A Modo Tuo Business Luce",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -135681,7 +135681,7 @@
       "offerName": "Efficace",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -135911,7 +135911,7 @@
       "offerName": "Efficace",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136433,7 +136433,7 @@
       "offerName": "Energia Libera Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136495,7 +136495,7 @@
       "offerName": "Energia Libera Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136557,7 +136557,7 @@
       "offerName": "Energia Libera Flex Business",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136619,7 +136619,7 @@
       "offerName": "Energia Libera Flex Business",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136681,7 +136681,7 @@
       "offerName": "Energia Libera Web",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -136743,7 +136743,7 @@
       "offerName": "Energia Libera Web",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -138027,7 +138027,7 @@
       "offerName": "LUCE BUSINESS SPREAD - SPECIAL EX ILLUMIA",
       "customerType": "business",
       "firstSeen": "2026-08-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -138808,7 +138808,7 @@
       "offerName": "Luce Premium Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -139069,7 +139069,7 @@
       "offerName": "Luce Premium Flex",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -139269,7 +139269,7 @@
       "offerName": "Luce Premium Flex Business",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -141256,7 +141256,7 @@
       "offerName": "Under Tenace 12",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -141318,7 +141318,7 @@
       "offerName": "IREN 10 PER TRE GAS VARIABILE NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -141623,7 +141623,7 @@
       "offerName": "IREN GAS FACILE FLEX TOP",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -141977,7 +141977,7 @@
       "offerName": "IREN LARGE GAS VARIABILE PSV",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -142348,7 +142348,7 @@
       "offerName": "IREN NO STRESS GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -142501,7 +142501,7 @@
       "offerName": "Iren OndaGas Condominio",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -142654,7 +142654,7 @@
       "offerName": "Iren OndaGas Condominio Top",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -142824,7 +142824,7 @@
       "offerName": "IREN PLUS 60 GAS FISSA",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -143195,7 +143195,7 @@
       "offerName": "IREN PREZZO FISSO EXTRA SMALL LUMINEA GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -143566,7 +143566,7 @@
       "offerName": "IREN PREZZO FISSO ULTRA GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -143597,7 +143597,7 @@
       "offerName": "IREN PREZZO FISSO UNIVERSO GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -144494,7 +144494,7 @@
       "offerName": "IREN REVOLUTION SPESE PROTETTE GAS NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -144896,7 +144896,7 @@
       "offerName": "IREN REVOLUTION SPESE PROTETTE GAS PREZZO FISSO",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -145186,7 +145186,7 @@
       "offerName": "IREN SMALL GAS VARIABILE PSV MENSILE",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -145385,7 +145385,7 @@
       "offerName": "IREN SOTTOCASA GAS VARIABILE NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -145754,7 +145754,7 @@
       "offerName": "IREN STAY GAS PREZZO VARIABILE CONNETTIVITA'",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -146215,7 +146215,7 @@
       "offerName": "Iren Tua Azienda Gas Variabile",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -146246,7 +146246,7 @@
       "offerName": "Iren Tua Azienda Gas Variabile Top",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -146861,7 +146861,7 @@
       "offerName": "SEV IREN BONUS 100 GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -147107,7 +147107,7 @@
       "offerName": "SEV IREN GAS CONNETTIVITA",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -147353,7 +147353,7 @@
       "offerName": "SEV IREN LARGE GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -147784,7 +147784,7 @@
       "offerName": "SEV IREN REVOLUTION SPESE PROTETTE GAS VARIABILE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -148030,7 +148030,7 @@
       "offerName": "SEV IREN SMALL GAS MENSILE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -148214,7 +148214,7 @@
       "offerName": "IREN 10 PER TRE LUCE VARIABILE NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -148475,7 +148475,7 @@
       "offerName": "IREN EXTRA SMALL LUCE VARIABILE",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -148704,7 +148704,7 @@
       "offerName": "IREN LARGE LUCE VARIABILE",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -148904,7 +148904,7 @@
       "offerName": "IREN LUCE FACILE FLEX TOP",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -149057,7 +149057,7 @@
       "offerName": "Iren OndaLuce Condominio",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -149210,7 +149210,7 @@
       "offerName": "Iren OndaLuce Condominio Top",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -149643,7 +149643,7 @@
       "offerName": "IREN PREZZO FISSO EXTRA SMALL LUMINEA LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -150014,7 +150014,7 @@
       "offerName": "IREN PREZZO FISSO ULTRA LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -150045,7 +150045,7 @@
       "offerName": "IREN PREZZO FISSO UNIVERSO LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -150973,7 +150973,7 @@
       "offerName": "IREN REVOLUTION SALUTE LUCE NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -151375,7 +151375,7 @@
       "offerName": "IREN REVOLUTION SALUTE PREZZO FISSO LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -151665,7 +151665,7 @@
       "offerName": "IREN SMALL LUCE VARIABILE",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -151804,7 +151804,7 @@
       "offerName": "IREN SMART NO STRESS LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -152436,7 +152436,7 @@
       "offerName": "IREN SOTTOCASA LUCE VARIABILE NEW",
       "customerType": "privato",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -152807,7 +152807,7 @@
       "offerName": "IREN STAY LUCE PREZZO FISSO CONNETTIVITA'",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -153178,7 +153178,7 @@
       "offerName": "IREN STAY TECH LUCE PREZZO FISSO",
       "customerType": "privato",
       "firstSeen": "2026-12-29",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -153453,7 +153453,7 @@
       "offerName": "Iren Tua Azienda Luce Variabile",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -153484,7 +153484,7 @@
       "offerName": "Iren Tua Azienda Luce Variabile Top",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -153515,7 +153515,7 @@
       "offerName": "Iren Tua Azienda Luce Variabile Top VERDE",
       "customerType": "business",
       "firstSeen": "2026-12-15",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -153945,7 +153945,7 @@
       "offerName": "IREN4BUSINESS LUCE VARIABILE TOP",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -154191,7 +154191,7 @@
       "offerName": "SEV IREN BONUS 100 LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -154576,7 +154576,7 @@
       "offerName": "SEV IREN LARGE LUCE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -154946,7 +154946,7 @@
       "offerName": "SEV IREN LUCE CONNETTIVITA",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -155192,7 +155192,7 @@
       "offerName": "SEV IREN LUCE PERTINENZE",
       "customerType": "business",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -155454,7 +155454,7 @@
       "offerName": "SEV IREN PREZZO VARIABILE X STG",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -155901,7 +155901,7 @@
       "offerName": "SEV IREN REVOLUTION SALUTE LUCE VARIABILE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -156147,7 +156147,7 @@
       "offerName": "SEV IREN SMALL LUCE MENSILE",
       "customerType": "privato",
       "firstSeen": "2026-12-12",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -156454,7 +156454,7 @@
       "offerName": "MIA GAS",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -156701,7 +156701,7 @@
       "offerName": "MIA GAS FIX 36 PLUS",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -156918,7 +156918,7 @@
       "offerName": "MIA GAS FIX 36 PRO",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -157135,7 +157135,7 @@
       "offerName": "MIA GAS FIX 36 SMART",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -157259,7 +157259,7 @@
       "offerName": "MIA GAS FIX 36 WEB",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -158821,7 +158821,7 @@
       "offerName": "MIA GAS PLUS",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -158958,7 +158958,7 @@
       "offerName": "MIA GAS PRO",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -159126,7 +159126,7 @@
       "offerName": "MIA LUCE",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -159373,7 +159373,7 @@
       "offerName": "MIA LUCE FIX 36 PLUS",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -159590,7 +159590,7 @@
       "offerName": "MIA LUCE FIX 36 PRO",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -159807,7 +159807,7 @@
       "offerName": "MIA LUCE FIX 36 SMART",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -159931,7 +159931,7 @@
       "offerName": "MIA LUCE FIX 36 WEB",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -161586,7 +161586,7 @@
       "offerName": "MIA LUCE PLUS",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -161723,7 +161723,7 @@
       "offerName": "MIA LUCE PRO",
       "customerType": "privato",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -162124,7 +162124,7 @@
       "offerName": "PROXIMA SMALL LUCE",
       "customerType": "business",
       "firstSeen": "2026-10-21",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -162510,7 +162510,7 @@
       "offerName": "Due Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -162866,7 +162866,7 @@
       "offerName": "NeN Gas",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -163252,7 +163252,7 @@
       "offerName": "Surf Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -163608,7 +163608,7 @@
       "offerName": "Due Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -163933,7 +163933,7 @@
       "offerName": "NeN Dieci Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -164289,7 +164289,7 @@
       "offerName": "NeN Luce",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -164847,7 +164847,7 @@
       "offerName": "Octopus Fissa 12M Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -166319,7 +166319,7 @@
       "offerName": "Octopus Fissa 24M Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -166838,7 +166838,7 @@
       "offerName": "Octopus Flex Gas",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -168124,7 +168124,7 @@
       "offerName": "Octopus Fissa 12M",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -168713,7 +168713,7 @@
       "offerName": "Octopus Fissa 24M",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -169821,7 +169821,7 @@
       "offerName": "Octopus Flex Mono",
       "customerType": "privato",
       "firstSeen": "2027-01-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -169944,7 +169944,7 @@
       "offerName": "Optima Solution",
       "customerType": "business",
       "firstSeen": "2026-10-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -170283,7 +170283,7 @@
       "offerName": "Poste Energia Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -170469,7 +170469,7 @@
       "offerName": "Poste Energia Luce Altri Usi",
       "customerType": "business",
       "firstSeen": "2026-12-18",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -170632,7 +170632,7 @@
       "offerName": "Pulsee Limit.e Dual Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -170797,7 +170797,7 @@
       "offerName": "Pulsee Luce e Gas Per Te Dual Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -171342,7 +171342,7 @@
       "offerName": "Pulsee Luce e Gas Relax Dual Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -171887,7 +171887,7 @@
       "offerName": "Pulsee Luce e Gas RELAX Dual Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -172432,7 +172432,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Dual Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -172680,7 +172680,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Dual Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -172845,7 +172845,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Dual Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -173373,7 +173373,7 @@
       "offerName": "Easy Gas Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -173929,7 +173929,7 @@
       "offerName": "Easy Gas Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -174190,7 +174190,7 @@
       "offerName": "Easy Gas Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -174716,7 +174716,7 @@
       "offerName": "Partner Gas Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -175272,7 +175272,7 @@
       "offerName": "Partner Gas Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -175828,7 +175828,7 @@
       "offerName": "Partner Gas Fix Plus",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -176384,7 +176384,7 @@
       "offerName": "Partner Gas Fix Plus 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -176645,7 +176645,7 @@
       "offerName": "Partner Gas Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -176876,7 +176876,7 @@
       "offerName": "Partner Gas Index Plus",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -177092,7 +177092,7 @@
       "offerName": "Pulsee Gas PER TE Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -177618,7 +177618,7 @@
       "offerName": "Pulsee Gas RELAX Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -177880,7 +177880,7 @@
       "offerName": "Pulsee Gas RELAX Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -178436,7 +178436,7 @@
       "offerName": "Pulsee Gas Semplice Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -178636,7 +178636,7 @@
       "offerName": "Pulsee Gas Semplice Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -178882,7 +178882,7 @@
       "offerName": "Pulsee Gas Semplice Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -179098,7 +179098,7 @@
       "offerName": "Pulsee Limit.e DUAL - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -179314,7 +179314,7 @@
       "offerName": "Pulsee Lounge Gas Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -179530,7 +179530,7 @@
       "offerName": "Pulsee Luce e Gas PER TE Index - G",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -180056,7 +180056,7 @@
       "offerName": "Pulsee Luce e Gas RELAX Fix - G",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -180612,7 +180612,7 @@
       "offerName": "Pulsee Luce e Gas RELAX Fix - G 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -181168,7 +181168,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Fix - G",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -181368,7 +181368,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Fix - G 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -181614,7 +181614,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Index - G",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -182140,7 +182140,7 @@
       "offerName": "Smart Gas Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -182696,7 +182696,7 @@
       "offerName": "Smart Gas Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -182972,7 +182972,7 @@
       "offerName": "Smart Gas Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -184315,7 +184315,7 @@
       "offerName": "Value Gas Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -184902,7 +184902,7 @@
       "offerName": "Easy Luce Fix 36 mesi Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -185056,7 +185056,7 @@
       "offerName": "Easy Luce Fix 60 Mesi Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -185581,7 +185581,7 @@
       "offerName": "Easy Luce Fix Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -185812,7 +185812,7 @@
       "offerName": "Easy Luce Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -186043,7 +186043,7 @@
       "offerName": "Easy Luce Limit.e",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -186522,7 +186522,7 @@
       "offerName": "Partner Luce Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -186753,7 +186753,7 @@
       "offerName": "Partner Luce Index Plus",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -186984,7 +186984,7 @@
       "offerName": "Pulsee Limit.e DUAL - Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -187215,7 +187215,7 @@
       "offerName": "Pulsee Lounge Luce Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -187446,7 +187446,7 @@
       "offerName": "Pulsee Luce e Gas PER TE Index - P",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -187986,7 +187986,7 @@
       "offerName": "Pulsee Luce e Gas RELAX Fix - P",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -188526,7 +188526,7 @@
       "offerName": "Pulsee Luce e Gas RELAX Fix - P 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -189066,7 +189066,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Fix - P",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -189282,7 +189282,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Fix - P 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -189513,7 +189513,7 @@
       "offerName": "Pulsee Luce e Gas Semplice Index - P",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -189744,7 +189744,7 @@
       "offerName": "Pulsee Luce Limit.e",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -189975,7 +189975,7 @@
       "offerName": "Pulsee Luce PER TE Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -190515,7 +190515,7 @@
       "offerName": "Pulsee Luce RELAX Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -191055,7 +191055,7 @@
       "offerName": "Pulsee Luce RELAX Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -191147,7 +191147,7 @@
       "offerName": "Pulsee Luce RELAX Fix 60 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -191687,7 +191687,7 @@
       "offerName": "Pulsee Luce Semplice Fix",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -191903,7 +191903,7 @@
       "offerName": "Pulsee Luce Semplice Fix 36 mesi",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -192134,7 +192134,7 @@
       "offerName": "Pulsee Luce Semplice Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -192721,7 +192721,7 @@
       "offerName": "Smart Luce Fix 36 mesi Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -192875,7 +192875,7 @@
       "offerName": "Smart Luce Fix 60 Mesi Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -193415,7 +193415,7 @@
       "offerName": "Smart Luce Fix Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -193646,7 +193646,7 @@
       "offerName": "Smart Luce Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -194233,7 +194233,7 @@
       "offerName": "Value Luce Fix 36 mesi Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -194820,7 +194820,7 @@
       "offerName": "Value Luce Fix Unico",
       "customerType": "privato",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -195051,7 +195051,7 @@
       "offerName": "Value Luce Index",
       "customerType": "privato",
       "firstSeen": "2026-12-03",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -195471,7 +195471,7 @@
       "offerName": "Next Energy Ventiquattro",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -195612,7 +195612,7 @@
       "offerName": "NEXT E-BUSINESS GAS SMART",
       "customerType": "business",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -195751,7 +195751,7 @@
       "offerName": "NEXT E-BUSINESS GAS SMART",
       "customerType": "business",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -195782,7 +195782,7 @@
       "offerName": "NEXT E-BUSINESS GAS SMART",
       "customerType": "business",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -196185,7 +196185,7 @@
       "offerName": "Next e-Business Ventiquattro - Gas",
       "customerType": "business",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -196865,7 +196865,7 @@
       "offerName": "NEXT ENERGY SUNLIGHT GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197267,7 +197267,7 @@
       "offerName": "NEXT ENERGY SUNLIGHT GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197360,7 +197360,7 @@
       "offerName": "NEXT ENERGY SUNLIGHT GAS",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197515,7 +197515,7 @@
       "offerName": "Next Energy Ventiquattro - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197701,7 +197701,7 @@
       "offerName": "Next Energy Ventiquattro - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197732,7 +197732,7 @@
       "offerName": "Next Energy Ventiquattro - Gas",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -197871,7 +197871,7 @@
       "offerName": "NEXT E-BUSINESS LUCE SMART",
       "customerType": "business",
       "firstSeen": "2026-12-05",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -198010,7 +198010,7 @@
       "offerName": "NEXT E-BUSINESS LUCE SMART",
       "customerType": "business",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -198041,7 +198041,7 @@
       "offerName": "NEXT E-BUSINESS LUCE SMART",
       "customerType": "business",
       "firstSeen": "2026-12-01",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -198072,7 +198072,7 @@
       "offerName": "NEXT E-BUSINESS LUCE SMART",
       "customerType": "business",
       "firstSeen": "2026-12-11",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -198954,7 +198954,7 @@
       "offerName": "Next Energy Ventiquattro - Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199264,7 +199264,7 @@
       "offerName": "Next Energy Ventiquattro - Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-19",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199295,7 +199295,7 @@
       "offerName": "Next Energy Ventiquattro - Luce",
       "customerType": "privato",
       "firstSeen": "2026-12-22",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199458,7 +199458,7 @@
       "offerName": "viviattivo lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199557,7 +199557,7 @@
       "offerName": "viviclear flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199788,7 +199788,7 @@
       "offerName": "viviconsapevole flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -199953,7 +199953,7 @@
       "offerName": "vividinamico lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -200118,7 +200118,7 @@
       "offerName": "viviplan lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -200696,7 +200696,7 @@
       "offerName": "viviweb allday fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -201851,7 +201851,7 @@
       "offerName": "viviweb allday24 flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -202318,7 +202318,7 @@
       "offerName": "viviattivo fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -202783,7 +202783,7 @@
       "offerName": "viviattivo fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -203029,7 +203029,7 @@
       "offerName": "viviattivo gas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -203275,7 +203275,7 @@
       "offerName": "viviattivo lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -203383,7 +203383,7 @@
       "offerName": "vivicaldo",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -203940,7 +203940,7 @@
       "offerName": "viviclear fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -204405,7 +204405,7 @@
       "offerName": "viviclear fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -204513,7 +204513,7 @@
       "offerName": "viviclear flex gas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -204621,7 +204621,7 @@
       "offerName": "viviclear flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -205285,7 +205285,7 @@
       "offerName": "viviconsapevole fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -205750,7 +205750,7 @@
       "offerName": "viviconsapevole fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -205858,7 +205858,7 @@
       "offerName": "viviconsapevole flex gas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -206104,7 +206104,7 @@
       "offerName": "viviconsapevole flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -206442,7 +206442,7 @@
       "offerName": "vividinamico gas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -206642,7 +206642,7 @@
       "offerName": "vividinamico lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -206873,7 +206873,7 @@
       "offerName": "viviflessibile gas business",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -207090,7 +207090,7 @@
       "offerName": "vivigold gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -207307,7 +207307,7 @@
       "offerName": "vivigold lucegas bioraria",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -207507,7 +207507,7 @@
       "offerName": "vivipertutti gas",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -207972,7 +207972,7 @@
       "offerName": "viviplan fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -208437,7 +208437,7 @@
       "offerName": "viviplan fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -208902,7 +208902,7 @@
       "offerName": "viviplan fix24 gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -209367,7 +209367,7 @@
       "offerName": "viviplan fix24 lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -209567,7 +209567,7 @@
       "offerName": "viviplan gas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -209767,7 +209767,7 @@
       "offerName": "viviplan lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -210232,7 +210232,7 @@
       "offerName": "viviplan real fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -210697,7 +210697,7 @@
       "offerName": "viviplan real fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -211162,7 +211162,7 @@
       "offerName": "viviplan real fix24 gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -211627,7 +211627,7 @@
       "offerName": "viviplan real fix24 lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -211968,7 +211968,7 @@
       "offerName": "vivipremium fix24 gas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -212309,7 +212309,7 @@
       "offerName": "vivipremium fix24 lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-31",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -212913,7 +212913,7 @@
       "offerName": "viviweb allday fix gas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -213455,7 +213455,7 @@
       "offerName": "viviweb allday fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -215771,7 +215771,7 @@
       "offerName": "viviweb allday24 flex gas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -216235,7 +216235,7 @@
       "offerName": "viviweb allday24 flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -216481,7 +216481,7 @@
       "offerName": "viviattivo luce",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -216727,7 +216727,7 @@
       "offerName": "viviattivo lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -216835,7 +216835,7 @@
       "offerName": "viviclear flex luce",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -216943,7 +216943,7 @@
       "offerName": "viviclear flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -217373,7 +217373,7 @@
       "offerName": "viviconsapevole flex luce",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -217619,7 +217619,7 @@
       "offerName": "viviconsapevole flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -217819,7 +217819,7 @@
       "offerName": "vividinamico luce",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -218019,7 +218019,7 @@
       "offerName": "vividinamico lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -218250,7 +218250,7 @@
       "offerName": "viviflessibile luce business",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -218450,7 +218450,7 @@
       "offerName": "vivipertutti luce",
       "customerType": "business",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -218650,7 +218650,7 @@
       "offerName": "viviplan luce",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -218850,7 +218850,7 @@
       "offerName": "viviplan lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-04",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -219500,7 +219500,7 @@
       "offerName": "viviweb allday 24 flex luce",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -220073,7 +220073,7 @@
       "offerName": "viviweb allday fix luce",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -220646,7 +220646,7 @@
       "offerName": "viviweb allday fix lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-30",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
@@ -222902,7 +222902,7 @@
       "offerName": "viviweb allday24 flex lucegas",
       "customerType": "privato",
       "firstSeen": "2026-12-17",
-      "lastSeen": "2027-01-01",
+      "lastSeen": "2027-01-02",
       "active": true,
       "versions": [
         {
